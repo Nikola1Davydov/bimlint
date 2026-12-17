@@ -1,0 +1,8 @@
+# A requirement either requires something or prohibits the elements, not both.
+bimlint: "0.1"
+requirements:
+  - id: proxies
+    title: No proxies
+    for: { class: IfcBuildingElementProxy }
+    prohibited: true
+    require: { "@Name": }

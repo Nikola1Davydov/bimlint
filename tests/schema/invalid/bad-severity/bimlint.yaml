@@ -1,0 +1,4 @@
+# Severities are error, warning, info or off.
+bimlint: "0.1"
+rules:
+  demo/fire: fatal

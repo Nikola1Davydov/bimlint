@@ -1,0 +1,11 @@
+# Anchors and aliases are not allowed.
+bimlint: "0.1"
+requirements:
+  - id: a
+    title: A
+    for: &walls { class: IfcWall }
+    require: { Pset_WallCommon.FireRating: }
+  - id: b
+    title: B
+    for: *walls
+    require: { Pset_WallCommon.LoadBearing: }

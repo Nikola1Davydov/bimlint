@@ -1,0 +1,614 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bimlint 0.1 — all document types",
+  "description": "Every Bimlint document type is a $def of this file. The files next to it (config, profile, requirements, mapping, exceptions, snapshot, report) only point here.",
+  "$defs": {
+    "version": {
+      "description": "Version of the Bimlint format the document is written in.",
+      "const": "0.1"
+    },
+
+    "severity": {
+      "enum": ["error", "warning", "info"]
+    },
+    "severitySetting": {
+      "description": "A severity, or off to switch a rule off.",
+      "enum": ["error", "warning", "info", "off"]
+    },
+
+    "scalar": {
+      "type": ["string", "number", "boolean"]
+    },
+    "quantity": {
+      "description": "A number, or a number with a unit such as \"150 mm\" or \"0.28 W/(m2·K)\". See the unit table of the specification.",
+      "type": ["number", "string"],
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE]-?[0-9]+)?( *[^ 0-9.\\-].*)?$"
+    },
+
+    "valueConstraint": {
+      "description": "What a property, an attribute or a material name must be. A scalar means equals, a list means in, null or {} means present and not empty.",
+      "oneOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/$defs/scalar" }, "minItems": 1 },
+        { "$ref": "#/$defs/valueConstraintObject" }
+      ]
+    },
+    "valueConstraintObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "equals": { "$ref": "#/$defs/scalar" },
+        "in": { "type": "array", "items": { "$ref": "#/$defs/scalar" }, "minItems": 1 },
+        "pattern": {
+          "description": "An XML Schema regular expression; it must match the whole value.",
+          "type": "string",
+          "minLength": 1
+        },
+        "min": { "$ref": "#/$defs/quantity" },
+        "max": { "$ref": "#/$defs/quantity" },
+        "minExclusive": { "$ref": "#/$defs/quantity" },
+        "maxExclusive": { "$ref": "#/$defs/quantity" },
+        "minLength": { "type": "integer", "minimum": 0 },
+        "maxLength": { "type": "integer", "minimum": 0 },
+        "dataType": {
+          "description": "The IFC data type the value must have, e.g. IfcLabel or IfcLengthMeasure.",
+          "type": "string",
+          "pattern": "^Ifc[A-Za-z0-9]+$"
+        },
+        "optional": {
+          "description": "Under require: check the value only when the property is present.",
+          "type": "boolean"
+        },
+        "prohibited": {
+          "description": "Under require: the property must not be present.",
+          "type": "boolean"
+        }
+      }
+    },
+    "classificationConstraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system"],
+      "properties": {
+        "system": { "type": "string", "minLength": 1 },
+        "code": { "$ref": "#/$defs/valueConstraint" }
+      }
+    },
+    "conditions": {
+      "description": "Keys: Pset.Property (a property), @Attribute (an IFC attribute), classification, material. All must hold.",
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "classification": { "$ref": "#/$defs/classificationConstraint" },
+        "material": { "$ref": "#/$defs/valueConstraint" }
+      },
+      "patternProperties": {
+        "^@[A-Za-z][A-Za-z0-9_]*$": { "$ref": "#/$defs/valueConstraint" },
+        "^[^@.][^.]*\\..+$": { "$ref": "#/$defs/valueConstraint" }
+      },
+      "additionalProperties": false
+    },
+
+    "ifcClass": {
+      "type": "string",
+      "pattern": "^Ifc[A-Za-z0-9]+$"
+    },
+    "selector": {
+      "description": "Which elements a requirement or an override is about.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class"],
+      "properties": {
+        "class": {
+          "description": "An IFC class, or a list of them. Subtypes are included unless exactClass is true.",
+          "oneOf": [
+            { "$ref": "#/$defs/ifcClass" },
+            { "type": "array", "items": { "$ref": "#/$defs/ifcClass" }, "minItems": 1 }
+          ]
+        },
+        "exactClass": { "type": "boolean" },
+        "predefinedType": {
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 }
+          ]
+        },
+        "where": { "$ref": "#/$defs/conditions" }
+      }
+    },
+
+    "phaseCondition": {
+      "description": "A phase, a list of phases, or a range {from, to} in the order of the phase scheme.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "from": { "type": "string", "minLength": 1 },
+            "to": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "when": {
+      "description": "The project context in which a requirement applies.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "phase": { "$ref": "#/$defs/phaseCondition" },
+        "discipline": {
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 }
+          ]
+        }
+      }
+    },
+    "source": {
+      "description": "Where the requirement comes from. Point to the document; do not copy its text.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "document": { "type": "string", "minLength": 1 },
+        "edition": { "type": "string" },
+        "section": { "type": "string" },
+        "page": { "type": ["string", "integer"] },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "requirementId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "for"],
+      "properties": {
+        "id": { "$ref": "#/$defs/requirementId" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "source": { "$ref": "#/$defs/source" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "when": { "$ref": "#/$defs/when" },
+        "for": { "$ref": "#/$defs/selector" },
+        "require": { "$ref": "#/$defs/conditions" },
+        "prohibited": {
+          "description": "Elements that match `for` must not exist.",
+          "type": "boolean",
+          "const": true
+        },
+        "message": { "type": "string", "minLength": 1 }
+      },
+      "oneOf": [
+        { "required": ["require"] },
+        { "required": ["prohibited"] }
+      ]
+    },
+
+    "ruleId": {
+      "description": "prefix/requirement-id, or prefix/* for every rule of a prefix.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/([a-z0-9]+(-[a-z0-9]+)*|\\*)$"
+    },
+    "ruleSettings": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/ruleId" },
+      "additionalProperties": { "$ref": "#/$defs/severitySetting" }
+    },
+    "prefix": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "extendsEntry": {
+      "description": "A profile: a registry id such as @de/bim-deutschland-muster-aia@1, or a path to a folder or a profile file.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["profile"],
+          "properties": {
+            "profile": { "type": "string", "minLength": 1 },
+            "as": { "$ref": "#/$defs/prefix" }
+          }
+        }
+      ]
+    },
+    "pathList": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 }
+      ]
+    },
+    "phaseScheme": {
+      "description": "hoai (built in), or an ordered list of phase codes.",
+      "oneOf": [
+        { "const": "hoai" },
+        { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true }
+      ]
+    },
+
+    "config": {
+      "title": "Bimlint project configuration (bimlint.yaml)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bimlint"],
+      "properties": {
+        "bimlint": { "$ref": "#/$defs/version" },
+        "extends": { "type": "array", "items": { "$ref": "#/$defs/extendsEntry" } },
+        "context": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "properties": {
+            "phase": { "type": "string", "minLength": 1 },
+            "discipline": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rules": { "$ref": "#/$defs/ruleSettings" },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["for", "rules"],
+            "properties": {
+              "for": { "$ref": "#/$defs/selector" },
+              "rules": { "$ref": "#/$defs/ruleSettings" }
+            }
+          }
+        },
+        "requirements": {
+          "description": "Requirements of this project only. Their prefix is local.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/requirement" }
+        },
+        "include": { "$ref": "#/$defs/pathList" },
+        "mapping": { "$ref": "#/$defs/pathList" },
+        "exceptions": { "$ref": "#/$defs/pathList" },
+        "baseline": { "type": "string", "minLength": 1 }
+      }
+    },
+
+    "profile": {
+      "title": "Bimlint profile (profile.yaml)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bimlint", "profile"],
+      "properties": {
+        "bimlint": { "$ref": "#/$defs/version" },
+        "profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "prefix", "version", "title"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(@[a-z0-9]+(-[a-z0-9]+)*/)?[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "prefix": { "$ref": "#/$defs/prefix" },
+            "version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+            },
+            "title": { "type": "string", "minLength": 1 },
+            "description": { "type": "string" },
+            "publisher": { "type": "string" },
+            "source": { "$ref": "#/$defs/source" },
+            "status": { "enum": ["community", "verified", "official"] },
+            "license": { "type": "string" },
+            "maintainers": { "type": "array", "items": { "type": "string" } },
+            "ifc": {
+              "type": "array",
+              "items": { "enum": ["IFC2X3", "IFC4", "IFC4X3_ADD2"] },
+              "uniqueItems": true
+            },
+            "phaseScheme": { "$ref": "#/$defs/phaseScheme" },
+            "disciplines": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          }
+        },
+        "extends": { "type": "array", "items": { "$ref": "#/$defs/extendsEntry" } },
+        "include": { "$ref": "#/$defs/pathList" },
+        "requirements": { "type": "array", "items": { "$ref": "#/$defs/requirement" } }
+      }
+    },
+
+    "requirements": {
+      "title": "Bimlint requirements file (*.requirements.yaml)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bimlint", "requirements"],
+      "properties": {
+        "bimlint": { "$ref": "#/$defs/version" },
+        "requirements": { "type": "array", "items": { "$ref": "#/$defs/requirement" }, "minItems": 1 }
+      }
+    },
+
+    "mapping": {
+      "title": "Bimlint name mapping (*.mapping.yaml)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bimlint", "mapping"],
+      "properties": {
+        "bimlint": { "$ref": "#/$defs/version" },
+        "mapping": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "properties": {
+              "description": "Canonical property (Pset.Property) to the names it has in authoring tools and in IFC exports.",
+              "type": "object",
+              "propertyNames": { "pattern": "^[^@.][^.]*\\..+$" },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "revit": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["name"],
+                    "properties": {
+                      "name": { "type": "string", "minLength": 1 },
+                      "guid": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      },
+                      "binding": { "enum": ["instance", "type"] }
+                    }
+                  },
+                  "archicad": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["name"],
+                    "properties": { "name": { "type": "string", "minLength": 1 } }
+                  },
+                  "ifc": {
+                    "description": "Other names under which the property arrives in an IFC export.",
+                    "type": "array",
+                    "items": { "type": "string", "pattern": "^[^@.][^.]*\\..+$" },
+                    "minItems": 1
+                  }
+                }
+              }
+            },
+            "classes": {
+              "description": "Authoring-tool category to IFC class, e.g. OST_Walls: IfcWall.",
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/ifcClass" }
+            }
+          }
+        }
+      }
+    },
+
+    "exceptions": {
+      "title": "Bimlint exceptions (*.exceptions.yaml)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bimlint", "exceptions"],
+      "properties": {
+        "bimlint": { "$ref": "#/$defs/version" },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rule", "elements", "reason"],
+            "properties": {
+              "rule": { "$ref": "#/$defs/ruleId" },
+              "elements": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+              "reason": { "type": "string", "minLength": 3 },
+              "by": { "type": "string" },
+              "date": { "type": "string", "format": "date" },
+              "until": { "type": "string", "format": "date" }
+            }
+          }
+        }
+      }
+    },
+
+    "baseline": {
+      "title": "Bimlint baseline (*.baseline.json)",
+      "description": "Fingerprints of diagnostics that existed when the baseline was taken. They are reported as suppressed, not as problems.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bimlint", "fingerprints"],
+      "properties": {
+        "bimlint": { "$ref": "#/$defs/version" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "fingerprints": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+          "uniqueItems": true
+        }
+      }
+    },
+
+    "modelValue": {
+      "description": "A value in a snapshot: a scalar, or an object with unit, data type and origin. Measures are in SI units.",
+      "oneOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value"],
+          "properties": {
+            "value": { "type": ["string", "number", "boolean", "null"] },
+            "unit": { "type": "string", "minLength": 1 },
+            "dataType": { "type": "string", "pattern": "^Ifc[A-Za-z0-9]+$" },
+            "origin": { "enum": ["instance", "type"] }
+          }
+        }
+      ]
+    },
+    "element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "class"],
+      "properties": {
+        "id": {
+          "description": "Stable identifier: IFC GlobalId, Revit UniqueId.",
+          "type": "string",
+          "minLength": 1
+        },
+        "class": { "$ref": "#/$defs/ifcClass" },
+        "predefinedType": { "type": "string" },
+        "attributes": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+          "additionalProperties": { "$ref": "#/$defs/modelValue" }
+        },
+        "properties": {
+          "description": "Effective properties (type values merged under instance values), keyed Pset.Property.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[^@.][^.]*\\..+$" },
+          "additionalProperties": { "$ref": "#/$defs/modelValue" }
+        },
+        "classifications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["system", "code"],
+            "properties": {
+              "system": { "type": "string" },
+              "code": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          }
+        },
+        "materials": { "type": "array", "items": { "type": "string" } },
+        "containedIn": { "type": "string" },
+        "native": {
+          "description": "Tool-specific data the adapter keeps, e.g. revit:elementId. Never read by requirements.",
+          "type": "object"
+        }
+      }
+    },
+    "snapshot": {
+      "title": "Bimlint model snapshot (*.snapshot.json)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bimlint", "model", "elements"],
+      "properties": {
+        "bimlint": { "$ref": "#/$defs/version" },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema"],
+          "properties": {
+            "schema": { "enum": ["IFC2X3", "IFC4", "IFC4X3_ADD2"] },
+            "name": { "type": "string" },
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": { "type": "string" },
+                "file": { "type": "string" },
+                "exportedAt": { "type": "string", "format": "date-time" }
+              }
+            }
+          }
+        },
+        "elements": { "type": "array", "items": { "$ref": "#/$defs/element" } }
+      }
+    },
+
+    "problem": {
+      "enum": ["missing", "empty", "value", "data-type", "prohibited-property", "prohibited-element"]
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "severity", "element", "subject", "problem", "message"],
+      "properties": {
+        "rule": { "$ref": "#/$defs/ruleId" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "element": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "class"],
+          "properties": {
+            "id": { "type": "string" },
+            "class": { "$ref": "#/$defs/ifcClass" },
+            "name": { "type": "string" }
+          }
+        },
+        "subject": {
+          "description": "The property (Pset.Property), attribute (@Name), classification or material the problem is about; null for a prohibited element.",
+          "type": ["string", "null"]
+        },
+        "problem": { "$ref": "#/$defs/problem" },
+        "expected": { "$ref": "#/$defs/valueConstraint" },
+        "actual": { "type": ["string", "number", "boolean", "null"] },
+        "message": { "type": "string" },
+        "source": { "$ref": "#/$defs/source" },
+        "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+      }
+    },
+    "report": {
+      "title": "Bimlint report (*.report.json)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bimlint", "summary", "rules", "diagnostics"],
+      "properties": {
+        "bimlint": { "$ref": "#/$defs/version" },
+        "tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+        },
+        "model": { "type": "object" },
+        "context": { "type": "object", "additionalProperties": { "type": "string" } },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["elements", "rulesApplied", "rulesSkipped", "errors", "warnings", "infos", "suppressed"],
+          "properties": {
+            "elements": { "type": "integer", "minimum": 0 },
+            "rulesApplied": { "type": "integer", "minimum": 0 },
+            "rulesSkipped": { "type": "integer", "minimum": 0 },
+            "errors": { "type": "integer", "minimum": 0 },
+            "warnings": { "type": "integer", "minimum": 0 },
+            "infos": { "type": "integer", "minimum": 0 },
+            "suppressed": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "applied"],
+            "properties": {
+              "id": { "$ref": "#/$defs/ruleId" },
+              "severity": { "$ref": "#/$defs/severitySetting" },
+              "applied": { "type": "boolean" },
+              "reason": { "enum": ["off", "phase", "discipline"] }
+            }
+          }
+        },
+        "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } },
+        "suppressed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rule", "element", "by"],
+            "properties": {
+              "rule": { "$ref": "#/$defs/ruleId" },
+              "element": { "type": "string" },
+              "by": { "enum": ["exception", "baseline"] },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

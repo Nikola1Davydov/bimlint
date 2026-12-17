@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../schemas/v0.1/profile.schema.json
+bimlint: "0.1"
+
+profile:
+  id: "@examples/getting-started"
+  prefix: demo
+  version: 0.1.0
+  title: Getting started — a small client profile
+  description: >
+    Six requirements that show every part of the format: properties, attributes,
+    classifications, subtypes, phases, units and prohibited elements.
+  publisher: Bimlint examples
+  status: community
+  license: CC-BY-4.0
+  ifc: [IFC4]
+  phaseScheme: hoai
+
+include:
+  - walls.requirements.yaml
+  - other.requirements.yaml

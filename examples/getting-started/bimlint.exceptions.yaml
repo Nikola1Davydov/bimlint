@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../schemas/v0.1/exceptions.schema.json
+bimlint: "0.1"
+
+exceptions:
+  - rule: demo/no-proxies
+    elements: [3vB2YO$MX4xv5uCqZZG05x]
+    reason: Imported manufacturer object; the client accepted it as a proxy (protocol 2026-11-03).
+    by: BIM coordinator
+    date: 2026-11-03

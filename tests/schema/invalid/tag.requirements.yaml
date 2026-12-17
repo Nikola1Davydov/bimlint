@@ -1,0 +1,7 @@
+# Tags are not allowed.
+bimlint: "0.1"
+requirements:
+  - id: fire
+    title: !!str Fire rating
+    for: { class: IfcWall }
+    require: { Pset_WallCommon.FireRating: }

@@ -1,0 +1,10 @@
+# Plain scalars are text: NO stays the country code, 1.10 stays a version.
+bimlint: 0.1
+requirements:
+  - id: country
+    title: Country code of the site
+    for: { class: IfcSite }
+    require:
+      Pset_Address.Country: NO
+      Custom_Info.SchemaVersion: 1.10
+      Pset_SiteCommon.BuildableArea: { min: 100 m2, optional: true }

@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../schemas/v0.1/config.schema.json
+bimlint: "0.1"
+
+# The client's requirements, then this office's adjustments.
+extends:
+  - ./profile
+
+context:
+  phase: LPH3
+  discipline: ARC
+
+rules:
+  # Agreed with the client: reported, but does not block the delivery.
+  demo/wall-external-u-value: warning
+
+overrides:
+  # Temporary walls are removed before handover.
+  - for:
+      class: IfcWall
+      where:
+        "@Name": { pattern: "Temp.*" }
+    rules:
+      demo/wall-fire-rating: off   # a plain string: types come from the schema, not from YAML
+
+mapping: ./revit.mapping.yaml
+exceptions: ./bimlint.exceptions.yaml

@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../../schemas/v0.1/requirements.schema.json
+bimlint: "0.1"
+
+requirements:
+  - id: wall-fire-rating
+    title: Load-bearing walls have a fire rating
+    source: { document: Example AIA, section: "4.2" }
+    severity: error
+    when:
+      phase: { from: LPH3 }
+    for:
+      class: IfcWall            # IfcWallStandardCase is a subtype and is included
+      where:
+        Pset_WallCommon.LoadBearing: true
+    require:
+      Pset_WallCommon.FireRating:
+        pattern: "(F|REI)[0-9]{2,3}"
+
+  - id: wall-external-u-value
+    title: External walls meet the thermal transmittance limit
+    source: { document: Example AIA, section: "4.3" }
+    severity: error
+    when:
+      phase: { from: LPH3 }
+    for:
+      class: IfcWall
+      where:
+        Pset_WallCommon.IsExternal: true
+    require:
+      Pset_WallCommon.ThermalTransmittance:
+        max: 0.28 W/(m2·K)
+
+  - id: wall-cost-group
+    title: Walls are classified by cost group (DIN 276)
+    source: { document: Example AIA, section: "5.1" }
+    severity: warning
+    when:
+      phase: { from: LPH5 }
+    for:
+      class: IfcWall
+    require:
+      classification:
+        system: DIN 276
+        code: { pattern: "3[0-9]{2}" }

@@ -1,0 +1,7 @@
+# Unknown keys are errors, so a typo never passes silently.
+bimlint: "0.1"
+requirements:
+  - id: fire
+    title: Fire rating
+    for: { class: IfcWall }
+    requires: { Pset_WallCommon.FireRating: }

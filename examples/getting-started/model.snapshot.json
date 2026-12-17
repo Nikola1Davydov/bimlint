@@ -1,0 +1,93 @@
+{
+  "bimlint": "0.1",
+  "model": {
+    "schema": "IFC4",
+    "name": "Getting started — office building",
+    "source": { "tool": "hand-written example" }
+  },
+  "elements": [
+    {
+      "id": "1hOSvn6df7F8_7GcBWlRGQ",
+      "class": "IfcWallStandardCase",
+      "attributes": { "Name": "AW 36.5 Mauerwerk" },
+      "properties": {
+        "Pset_WallCommon.LoadBearing": true,
+        "Pset_WallCommon.IsExternal": true,
+        "Pset_WallCommon.FireRating": { "value": "REI90", "dataType": "IfcLabel", "origin": "type" },
+        "Pset_WallCommon.ThermalTransmittance": { "value": 0.24, "unit": "W/(m2·K)", "dataType": "IfcThermalTransmittanceMeasure", "origin": "type" }
+      },
+      "classifications": [{ "system": "DIN 276", "code": "331" }]
+    },
+    {
+      "id": "2Xk9pQ3r85Hv0mLwYt1aBc",
+      "class": "IfcWall",
+      "attributes": { "Name": "IW 24 Beton" },
+      "properties": {
+        "Pset_WallCommon.LoadBearing": true,
+        "Pset_WallCommon.IsExternal": false,
+        "Pset_WallCommon.FireRating": { "value": "", "dataType": "IfcLabel" }
+      }
+    },
+    {
+      "id": "0Qd7Lm2nW9sF1eR4tY6uIo",
+      "class": "IfcWall",
+      "attributes": { "Name": "AW 30 Beton" },
+      "properties": {
+        "Pset_WallCommon.LoadBearing": true,
+        "Pset_WallCommon.IsExternal": true,
+        "Pset_WallCommon.FireRating": { "value": "F 90", "dataType": "IfcLabel" },
+        "Pset_WallCommon.ThermalTransmittance": { "value": 0.35, "unit": "W/(m2·K)", "dataType": "IfcThermalTransmittanceMeasure" }
+      }
+    },
+    {
+      "id": "3aZ8xC5vB1nM4qW7eR0tYu",
+      "class": "IfcWall",
+      "attributes": { "Name": "AW 17.5 Vorsatzschale" },
+      "properties": {
+        "Pset_WallCommon.LoadBearing": false,
+        "Pset_WallCommon.IsExternal": true
+      }
+    },
+    {
+      "id": "1Pq4Rs7Tu0Vw3Xy6Za9Bc2",
+      "class": "IfcWall",
+      "attributes": { "Name": "Temp Bauzaun" },
+      "properties": {
+        "Pset_WallCommon.LoadBearing": true,
+        "Pset_WallCommon.IsExternal": false
+      }
+    },
+    {
+      "id": "0Dr1Ab2Cd3Ef4Gh5Ij6Kl7",
+      "class": "IfcDoor",
+      "predefinedType": "DOOR",
+      "attributes": { "Name": "T 88.5", "OverallWidth": { "value": 0.885, "unit": "m", "dataType": "IfcPositiveLengthMeasure" } }
+    },
+    {
+      "id": "2Mn8Op9Qr0St1Uv2Wx3Yz4",
+      "class": "IfcDoor",
+      "predefinedType": "DOOR",
+      "attributes": { "Name": "T 101", "OverallWidth": { "value": 1.01, "unit": "m", "dataType": "IfcPositiveLengthMeasure" } }
+    },
+    {
+      "id": "3Gh5Ij6Kl7Mn8Op9Qr0St1",
+      "class": "IfcSpace",
+      "attributes": { "Name": "01.012", "LongName": "Büro" }
+    },
+    {
+      "id": "1Uv2Wx3Yz4Ab5Cd6Ef7Gh8",
+      "class": "IfcSpace",
+      "attributes": { "Name": "Büro", "LongName": "Büro Nord" }
+    },
+    {
+      "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+      "class": "IfcBuildingElementProxy",
+      "attributes": { "Name": "Generic Model 1" }
+    },
+    {
+      "id": "3vB2YO$MX4xv5uCqZZG05x",
+      "class": "IfcBuildingElementProxy",
+      "attributes": { "Name": "Hersteller Aufzug" }
+    }
+  ]
+}

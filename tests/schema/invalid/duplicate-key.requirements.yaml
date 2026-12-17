@@ -1,0 +1,8 @@
+# Duplicate keys are errors.
+bimlint: "0.1"
+requirements:
+  - id: fire
+    title: Fire rating
+    for: { class: IfcWall }
+    require: { Pset_WallCommon.FireRating: }
+    title: Again

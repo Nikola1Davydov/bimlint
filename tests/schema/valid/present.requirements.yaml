@@ -1,0 +1,9 @@
+# An empty value (null) means: present and not empty.
+bimlint: "0.1"
+requirements:
+  - id: room-number
+    title: Spaces have a number
+    for: { class: IfcSpace, exactClass: true }
+    require:
+      BIM_Raum.Raumnummer:
+      "@LongName": {}

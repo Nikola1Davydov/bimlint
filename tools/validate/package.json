@@ -1,0 +1,14 @@
+{
+  "name": "bimlint-validate",
+  "private": true,
+  "description": "Validates the Bimlint documents of this repository against the JSON Schemas.",
+  "type": "module",
+  "scripts": {
+    "validate": "node validate.mjs ../.."
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.6.1"
+  }
+}
