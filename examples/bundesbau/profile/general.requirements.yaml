@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../../schemas/v0.1/requirements.schema.json
+# Requirements for every model element and the spatial structure.
+bimlint: "0.1"
+
+requirements:
+  - id: global-id-format
+    title: Jedes Modellelement hat eine IFC-GUID mit 22 Zeichen
+    description: >
+      The GUID identifies an element and must never change. Only its form can be checked on one
+      model; uniqueness and stability across exports are not expressible yet.
+    source:
+      document: Arbeitshilfe Modellierungsvorgaben
+      edition: Oktober 2023
+      section: "2.3.1"
+      page: 18
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf
+    for:
+      class: IfcRoot
+    require:
+      "@GlobalId":
+        pattern: "[0-9A-Za-z_$]{22}"
+
+  - id: element-cost-group
+    title: Modellelemente sind nach DIN 276 klassifiziert
+    description: >
+      "Jedes Modellelement sollte nach dem vereinbarten Klassifizierungssystem der DIN 276
+      klassifiziert werden." Should, so a warning. The code pattern accepts cost groups of the
+      building (300) and technical systems (400) to the third level.
+    source:
+      document: Arbeitshilfe Modellierungsvorgaben
+      edition: Oktober 2023
+      section: "2.3.5"
+      page: 22
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf
+    severity: warning
+    for:
+      class: [IfcBuildingElement, IfcDistributionElement]
+    require:
+      classification:
+        system: DIN 276
+        code: { pattern: "[34][0-9]{2}" }
+
+  - id: wall-load-bearing-known
+    title: Bei Wänden ist angegeben, ob sie tragend sind
+    source:
+      document: Arbeitshilfe Modellierungsvorgaben
+      edition: Oktober 2023
+      section: "2.3.5"
+      page: 22
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf
+    for:
+      class: IfcWall
+    require:
+      Pset_WallCommon.LoadBearing: { dataType: IfcBoolean }
+
+  - id: wall-external-known
+    title: Bei Wänden ist angegeben, ob sie Außenwände sind
+    source:
+      document: Arbeitshilfe Modellierungsvorgaben
+      edition: Oktober 2023
+      section: "2.3.5"
+      page: 22
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf
+    for:
+      class: IfcWall
+    require:
+      Pset_WallCommon.IsExternal: { dataType: IfcBoolean }
+
+  - id: column-load-bearing-known
+    title: Bei Stützen ist angegeben, ob sie tragend sind
+    source:
+      document: Arbeitshilfe Modellierungsvorgaben
+      edition: Oktober 2023
+      section: "2.3.5"
+      page: 22
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf
+    for:
+      class: IfcColumn
+    require:
+      Pset_ColumnCommon.LoadBearing: { dataType: IfcBoolean }
+
+  - id: storey-name-no-spaces
+    title: Geschossbezeichnungen enthalten keine Leerzeichen
+    source:
+      document: Arbeitshilfe Modellierungsvorgaben
+      edition: Oktober 2023
+      section: "2.5.2"
+      page: 29
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf
+    severity: warning
+    for:
+      class: IfcBuildingStorey
+    require:
+      "@Name":
+        pattern: "[^\\s]+"
+
+  - id: proxy-named
+    title: Platzhalter-Volumenkörper (Proxy) sind eindeutig bezeichnet
+    description: >
+      The working aid asks for space reservations (maintenance and installation openings) as
+      IfcBuildingElementProxy volumes with a clear name, so proxies are not prohibited here. The
+      naming convention itself is project-specific.
+    source:
+      document: Arbeitshilfe Modellierungsvorgaben
+      edition: Oktober 2023
+      section: "2.3.5"
+      page: 24
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf
+    for:
+      class: IfcBuildingElementProxy
+    require:
+      "@Name": null

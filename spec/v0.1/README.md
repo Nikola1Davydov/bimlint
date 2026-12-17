@@ -481,3 +481,8 @@ the expected report with the same `summary` counts of elements, rules and diagno
 4. Fixes: how a requirement proposes a value (`fix`) and how adapters apply it.
 5. Rules as code: the plugin interface for requirements that data cannot express.
 6. Property names outside IFC: whether to accept bSDD URIs as canonical names.
+7. Uniqueness: requirements across elements ("room numbers are unique").
+8. Requirements on the model: an element must exist (a site, a building), header data (units,
+   georeferencing).
+9. Missing values: whether a profile can report a missing property as "not checked" instead of
+   failed, as the Bundesbau working aids do ([`examples/bundesbau`](../../examples/bundesbau)).

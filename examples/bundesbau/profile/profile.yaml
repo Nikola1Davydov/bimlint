@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../../schemas/v0.1/profile.schema.json
+bimlint: "0.1"
+
+profile:
+  id: "@examples/bundesbau-arbeitshilfen"
+  prefix: bund
+  version: 0.1.0
+  title: Bundesbau — checkable requirements of the public BIM-Handbuch working aids
+  description: >
+    An unofficial translation of the model requirements that the public working aids of
+    "BIM für Bundesbauten" (BMWSB, BMVg, BImA) state or give as examples: Muster-AIA,
+    Modellierungsvorgaben and Modellprüfung. It is a test of the format, not a client profile:
+    a real project takes its requirements from its own AIA and LOIN annex.
+  publisher: Bimlint examples (not endorsed by the publishers of the working aids)
+  source:
+    document: BIM-Handbuch für Bundesbauten — Arbeitshilfen
+    url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/
+  status: community
+  license: CC-BY-4.0
+  ifc: [IFC4]
+  phaseScheme: hoai
+
+include:
+  - general.requirements.yaml
+  - spaces.requirements.yaml
+  - doors.requirements.yaml

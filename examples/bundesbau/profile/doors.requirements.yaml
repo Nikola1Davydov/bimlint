@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=../../../schemas/v0.1/requirements.schema.json
+# The example check rules for doors of the architecture model (Modellprüfung, Abbildung 9) and the
+# example of an attribute check (section 2.3). Property set and property names are the working
+# aid's own, including its custom set ePset_EigenschaftssatzTüren.
+bimlint: "0.1"
+
+requirements:
+  - id: door-external-known
+    title: Bei Türen ist angegeben, ob sie Außenbauteile sind
+    source:
+      document: Arbeitshilfe Modellprüfung
+      edition: Juni 2023
+      section: "4.2"
+      page: 24
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf
+    when:
+      phase: { from: LPH2 }
+      discipline: ARC
+    for:
+      class: IfcDoor
+    require:
+      Pset_DoorCommon.IsExternal: { dataType: IfcBoolean }
+
+  - id: door-reference
+    title: Türen haben eine Typbezeichnung (Reference)
+    source:
+      document: Arbeitshilfe Modellprüfung
+      edition: Juni 2023
+      section: "4.2"
+      page: 25
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf
+    when:
+      discipline: ARC
+    for:
+      class: IfcDoor
+    require:
+      Pset_DoorCommon.Reference: null
+
+  - id: door-fire-rating
+    title: Türen haben eine Feuerwiderstandsklasse F30, F60 oder F90
+    description: >
+      Translated as given: every door must have one of the three values. In a real project doors
+      without fire requirements would need a value such as "ohne" or a condition in `for`.
+    source:
+      document: Arbeitshilfe Modellprüfung
+      edition: Juni 2023
+      section: "4.2"
+      page: 25
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf
+    when:
+      discipline: ARC
+    for:
+      class: IfcDoor
+    require:
+      Pset_DoorCommon.FireRating: [F30, F60, F90]
+
+  - id: door-acoustic-rating
+    title: Türen haben eine Schallschutzangabe
+    source:
+      document: Arbeitshilfe Modellprüfung
+      edition: Juni 2023
+      section: "4.2"
+      page: 25
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf
+    when:
+      discipline: ARC
+    for:
+      class: IfcDoor
+    require:
+      Pset_DoorCommon.AcousticRating: null
+
+  - id: door-handing
+    title: Türen haben einen Anschlag DIN L oder DIN R
+    source:
+      document: Arbeitshilfe Modellprüfung
+      edition: Juni 2023
+      section: "4.2"
+      page: 25
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf
+    when:
+      discipline: ARC
+    for:
+      class: IfcDoor
+    require:
+      ePset_EigenschaftssatzTüren.Anschlag: [DIN L, DIN R]
+
+  - id: door-leaf-count
+    title: Bei Türen ist die Anzahl der Flügel angegeben
+    source:
+      document: Arbeitshilfe Modellprüfung
+      edition: Juni 2023
+      section: "4.2"
+      page: 24
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf
+    when:
+      phase: { from: LPH2 }
+      discipline: ARC
+    for:
+      class: IfcDoor
+    require:
+      ePset_EigenschaftssatzTüren.Anzahl Flügel: [einflügelig, mehrflüglig]   # spelling as in the source
+
+  - id: door-operation
+    title: Bei Türen ist die Öffnungsart angegeben
+    source:
+      document: Arbeitshilfe Modellprüfung
+      edition: Juni 2023
+      section: "4.2"
+      page: 25
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf
+    when:
+      discipline: ARC
+    for:
+      class: IfcDoor
+    require:
+      ePset_EigenschaftssatzTüren.Öffnungsart: [Drehtür, Falttür, Schiebetür]
+
+  - id: door-clear-width
+    title: Die Türöffnungsbreite ist mindestens 800 mm
+    description: >
+      The working aid's example of an attribute check. It names the property only as
+      "Türöffnungsbreite"; the property set is assumed. It reports a missing value as "not
+      checked", Bimlint reports it as a failure (see README).
+    source:
+      document: Arbeitshilfe Modellprüfung
+      edition: Juni 2023
+      section: "2.3"
+      page: 9
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf
+    for:
+      class: IfcDoor
+    require:
+      ePset_EigenschaftssatzTüren.Türöffnungsbreite: { min: 800 mm }

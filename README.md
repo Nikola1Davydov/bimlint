@@ -68,6 +68,7 @@ as versioned profiles, and every model can be checked by anyone, at any time, be
 | [Specification v0.1](spec/v0.1/README.md) | The format and how models are checked |
 | [JSON Schemas](schemas/v0.1) | The contract every document is validated against |
 | [Example](examples/getting-started) | A profile, a configuration, a model and the expected report |
+| [Bundesbau example](examples/bundesbau) | The public federal BIM working aids as a profile: what translates and what does not yet |
 | [Decisions](docs/adr) | Why the format is the way it is |
 | [Strategy](docs/strategy.md) | Who it is for and how it is meant to spread |
 

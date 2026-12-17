@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../schemas/v0.1/requirements.schema.json
+bimlint: "0.1"
+
+requirements:
+  - id: space-number
+    title: Räume haben eine Raumnummer
+    description: >
+      The coding of room numbers (Raum-ID per BFR GBestand) is project-specific, so only presence is
+      checked. A project adds the pattern in its own configuration. Uniqueness is not expressible yet.
+    source:
+      document: Arbeitshilfe Modellierungsvorgaben
+      edition: Oktober 2023
+      section: "2.5.3"
+      page: 30
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf
+    for:
+      class: IfcSpace
+    require:
+      "@Name": null
+
+  - id: space-quantities
+    title: Räume haben Grundfläche, Umfang und Volumen
+    source:
+      document: Arbeitshilfe Modellierungsvorgaben
+      edition: Oktober 2023
+      section: "2.3.3"
+      page: 20
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf
+    severity: warning
+    for:
+      class: IfcSpace
+    require:
+      Qto_SpaceBaseQuantities.NetFloorArea: { minExclusive: 0 m2 }
+      Qto_SpaceBaseQuantities.GrossPerimeter: { minExclusive: 0 m }
+      Qto_SpaceBaseQuantities.NetVolume: { minExclusive: 0 m3 }
