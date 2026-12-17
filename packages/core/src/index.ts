@@ -1,0 +1,32 @@
+// Public API of @bimlint/core.
+
+import { readDocument } from "./documents.js";
+import { evaluate } from "./evaluate.js";
+import type { CheckResult, EvaluateOptions } from "./evaluate.js";
+import { loadProject } from "./load.js";
+import type { LoadOptions } from "./load.js";
+import type { Snapshot } from "./model.js";
+
+export { ConfigError } from "./errors.js";
+export { evaluate, fingerprint, TOOL } from "./evaluate.js";
+export type { CheckResult, EvaluateOptions } from "./evaluate.js";
+export { loadProject } from "./load.js";
+export type { LoadOptions, Project, Rule, LoadedProfile } from "./load.js";
+export { readDocument, parseYaml } from "./documents.js";
+export { formatConsole } from "./format.js";
+export * from "./model.js";
+
+export interface CheckOptions extends LoadOptions, EvaluateOptions {
+  /** Path of bimlint.yaml. */
+  config: string;
+  /** Path of a *.snapshot.json, or a snapshot an adapter produced in memory. */
+  snapshot: string | Snapshot;
+}
+
+/** Loads the project, reads the snapshot and checks it. Throws ConfigError when it cannot run. */
+export function check(options: CheckOptions): CheckResult {
+  const project = loadProject(options.config, options);
+  const snapshot =
+    typeof options.snapshot === "string" ? readDocument<Snapshot>(options.snapshot, "snapshot") : options.snapshot;
+  return evaluate(project, snapshot, options);
+}

@@ -56,3 +56,15 @@ changes to the format. Findings on the way:
 
 Duplicates and collisions, closed room volumes, walls from top of slab to underside of slab, file
 naming, plans derived from the model. These are for model checkers with geometry, or for the CDE.
+
+## The example model
+
+[`model.snapshot.json`](model.snapshot.json) is a small office wing with deliberate problems: a wall
+on no storey with a malformed GUID, a column without its load-bearing flag, a storey name with a
+space, two spaces with the same number (one outside any zone), and a door with a wrong fire rating,
+no handing and a clear width of 760 mm. [`expected.report.json`](expected.report.json) is the result:
+7 of 13 checked elements meet every requirement.
+
+```bash
+node ../../packages/core/dist/src/cli.js check model.snapshot.json
+```

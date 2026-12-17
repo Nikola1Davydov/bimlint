@@ -1,0 +1,251 @@
+{
+  "bimlint": "0.1",
+  "model": {
+    "schema": "IFC4",
+    "name": "Bundesbau example — office wing",
+    "source": {
+      "tool": "hand-written example"
+    }
+  },
+  "elements": [
+    {
+      "id": "2Jo69Ck7R4Btr8UBs7FS7o",
+      "class": "IfcSite",
+      "attributes": {
+        "GlobalId": "2Jo69Ck7R4Btr8UBs7FS7o",
+        "Name": "Liegenschaft"
+      }
+    },
+    {
+      "id": "0S5HbrIFdNDOlC87Q$sexw",
+      "class": "IfcBuilding",
+      "attributes": {
+        "GlobalId": "0S5HbrIFdNDOlC87Q$sexw",
+        "Name": "Gebäude A"
+      },
+      "partOf": [
+        {
+          "id": "2Jo69Ck7R4Btr8UBs7FS7o",
+          "relation": "aggregated"
+        }
+      ]
+    },
+    {
+      "id": "2cVNVAc$hva9FrLhJ_r59e",
+      "class": "IfcBuildingStorey",
+      "attributes": {
+        "GlobalId": "2cVNVAc$hva9FrLhJ_r59e",
+        "Name": "EG"
+      },
+      "partOf": [
+        {
+          "id": "0S5HbrIFdNDOlC87Q$sexw",
+          "relation": "aggregated"
+        }
+      ]
+    },
+    {
+      "id": "2i$w8BYy87dvani2xjLE$7",
+      "class": "IfcBuildingStorey",
+      "attributes": {
+        "GlobalId": "2i$w8BYy87dvani2xjLE$7",
+        "Name": "1 OG"
+      },
+      "partOf": [
+        {
+          "id": "0S5HbrIFdNDOlC87Q$sexw",
+          "relation": "aggregated"
+        }
+      ]
+    },
+    {
+      "id": "1aGVoo$ALvpZHtZrjmTJAM",
+      "class": "IfcZone",
+      "attributes": {
+        "GlobalId": "1aGVoo$ALvpZHtZrjmTJAM",
+        "Name": "Büros"
+      }
+    },
+    {
+      "id": "1TT1_NXa0IrleG6woopoDz",
+      "class": "IfcWall",
+      "attributes": {
+        "GlobalId": "1TT1_NXa0IrleG6woopoDz",
+        "Name": "AW 36.5 Mauerwerk"
+      },
+      "properties": {
+        "Pset_WallCommon.LoadBearing": true,
+        "Pset_WallCommon.IsExternal": true
+      },
+      "classifications": [
+        {
+          "system": "DIN 276",
+          "code": "331"
+        }
+      ],
+      "partOf": [
+        {
+          "id": "2cVNVAc$hva9FrLhJ_r59e",
+          "relation": "contained"
+        }
+      ]
+    },
+    {
+      "id": "37O8QuKEh6D0JCk39QmJWi",
+      "class": "IfcWall",
+      "attributes": {
+        "GlobalId": "IW-115-kopie",
+        "Name": "IW 11.5 Trockenbau"
+      },
+      "properties": {
+        "Pset_WallCommon.LoadBearing": false
+      },
+      "classifications": [
+        {
+          "system": "DIN 276",
+          "code": "342"
+        }
+      ]
+    },
+    {
+      "id": "2yFE_xzzdAIDhXzK2QkI3c",
+      "class": "IfcColumn",
+      "attributes": {
+        "GlobalId": "2yFE_xzzdAIDhXzK2QkI3c",
+        "Name": "STB 30/30"
+      },
+      "classifications": [
+        {
+          "system": "DIN 276",
+          "code": "333"
+        }
+      ],
+      "partOf": [
+        {
+          "id": "2cVNVAc$hva9FrLhJ_r59e",
+          "relation": "contained"
+        }
+      ]
+    },
+    {
+      "id": "0XkLjSgSOUpTP$j33ZyXOi",
+      "class": "IfcSpace",
+      "attributes": {
+        "GlobalId": "0XkLjSgSOUpTP$j33ZyXOi",
+        "Name": "01.001"
+      },
+      "properties": {
+        "Qto_SpaceBaseQuantities.NetFloorArea": 18.4,
+        "Qto_SpaceBaseQuantities.GrossPerimeter": 17.6,
+        "Qto_SpaceBaseQuantities.NetVolume": 50.6
+      },
+      "partOf": [
+        {
+          "id": "2cVNVAc$hva9FrLhJ_r59e",
+          "relation": "aggregated"
+        },
+        {
+          "id": "1aGVoo$ALvpZHtZrjmTJAM",
+          "relation": "group"
+        }
+      ]
+    },
+    {
+      "id": "3ikASDTyPhQz0ziAFnPzMt",
+      "class": "IfcSpace",
+      "attributes": {
+        "GlobalId": "3ikASDTyPhQz0ziAFnPzMt",
+        "Name": "01.001"
+      },
+      "properties": {
+        "Qto_SpaceBaseQuantities.NetFloorArea": 12.1,
+        "Qto_SpaceBaseQuantities.NetVolume": 33.3
+      },
+      "partOf": [
+        {
+          "id": "2cVNVAc$hva9FrLhJ_r59e",
+          "relation": "aggregated"
+        }
+      ]
+    },
+    {
+      "id": "2BoxpAKLG3JxIyiJG21DHt",
+      "class": "IfcDoor",
+      "attributes": {
+        "GlobalId": "2BoxpAKLG3JxIyiJG21DHt",
+        "Name": "T1 einflügelig"
+      },
+      "properties": {
+        "Pset_DoorCommon.IsExternal": false,
+        "Pset_DoorCommon.Reference": "T1",
+        "Pset_DoorCommon.FireRating": "F30",
+        "Pset_DoorCommon.AcousticRating": "Rw 32 dB",
+        "ePset_EigenschaftssatzTüren.Anschlag": "DIN L",
+        "ePset_EigenschaftssatzTüren.Anzahl Flügel": "einflügelig",
+        "ePset_EigenschaftssatzTüren.Öffnungsart": "Drehtür",
+        "ePset_EigenschaftssatzTüren.Türöffnungsbreite": 0.885
+      },
+      "classifications": [
+        {
+          "system": "DIN 276",
+          "code": "344"
+        }
+      ],
+      "partOf": [
+        {
+          "id": "2cVNVAc$hva9FrLhJ_r59e",
+          "relation": "contained"
+        }
+      ]
+    },
+    {
+      "id": "1R3WRbUfXrG7jwrGJ2uN0J",
+      "class": "IfcDoor",
+      "attributes": {
+        "GlobalId": "1R3WRbUfXrG7jwrGJ2uN0J",
+        "Name": "T2 Flur"
+      },
+      "properties": {
+        "Pset_DoorCommon.IsExternal": false,
+        "Pset_DoorCommon.Reference": "T1",
+        "Pset_DoorCommon.FireRating": "T30",
+        "Pset_DoorCommon.AcousticRating": "Rw 32 dB",
+        "ePset_EigenschaftssatzTüren.Anzahl Flügel": "einflügelig",
+        "ePset_EigenschaftssatzTüren.Öffnungsart": "Drehtür",
+        "ePset_EigenschaftssatzTüren.Türöffnungsbreite": 0.76
+      },
+      "classifications": [
+        {
+          "system": "DIN 276",
+          "code": "344"
+        }
+      ],
+      "partOf": [
+        {
+          "id": "2cVNVAc$hva9FrLhJ_r59e",
+          "relation": "contained"
+        }
+      ]
+    },
+    {
+      "id": "1IyF7fzD7VOZ5Cv38ufPZv",
+      "class": "IfcBuildingElementProxy",
+      "attributes": {
+        "GlobalId": "1IyF7fzD7VOZ5Cv38ufPZv",
+        "Name": "Wartungsraum Lüftungsgerät"
+      },
+      "classifications": [
+        {
+          "system": "DIN 276",
+          "code": "431"
+        }
+      ],
+      "partOf": [
+        {
+          "id": "2i$w8BYy87dvani2xjLE$7",
+          "relation": "contained"
+        }
+      ]
+    }
+  ]
+}

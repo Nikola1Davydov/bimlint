@@ -1,0 +1,33 @@
+# @bimlint/core
+
+The reference engine of [Bimlint](../../README.md): it loads a project (`bimlint.yaml`, its profiles,
+mapping, exceptions and baseline), checks a model snapshot and writes the report of
+[spec 9](../../spec/v0.1/README.md#9-report). It knows nothing of Revit or any other authoring tool:
+adapters deliver snapshots.
+
+```ts
+import { check, formatConsole } from "@bimlint/core";
+
+const { report, warnings } = check({ config: "bimlint.yaml", snapshot: "model.snapshot.json" });
+console.log(formatConsole(report));
+```
+
+`snapshot` may also be a snapshot object an adapter built in memory. A problem with the configuration
+throws `ConfigError` with the list of problems.
+
+| Module | Spec |
+| --- | --- |
+| `documents.ts` — strict YAML, types from the schema, validation | 2 |
+| `load.ts` — extends, include, prefixes, mapping, exceptions, baseline | 6, 7 |
+| `units.ts`, `pattern.ts` — quantities and XSD patterns | 5 |
+| `ifc.ts` — class hierarchy of IFC2X3, IFC4, IFC4X3_ADD2 (`data/ifc-classes.json`) | 4.1 |
+| `evaluate.ts` — selection, severities, conditions, uniqueness, compliance, report | 4, 7.3, 8, 9 |
+| `cli.ts`, `format.ts` — command line and console view | 9 |
+
+```bash
+npm ci
+npm test    # builds, then runs the unit tests and the examples as conformance cases
+```
+
+`data/ifc-classes.json` holds only the entity names and supertypes of the IFC schemas of
+buildingSMART; `npm run ifc-classes -- IFC4=<IFC4.exp> …` regenerates it from the EXPRESS files.

@@ -6,7 +6,10 @@
   },
   "model": {
     "schema": "IFC4",
-    "name": "Getting started — office building"
+    "name": "Getting started — office building",
+    "source": {
+      "tool": "hand-written example"
+    }
   },
   "context": {
     "phase": "LPH3",

@@ -1,0 +1,38 @@
+{
+  "name": "@bimlint/core",
+  "version": "0.1.0",
+  "description": "The Bimlint engine: checks a model snapshot against Bimlint profiles and writes a report.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": "./dist/src/index.js"
+  },
+  "bin": {
+    "bimlint": "./dist/src/cli.js"
+  },
+  "files": [
+    "dist/src",
+    "data",
+    "schemas"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "schemas": "node scripts/copy-schemas.mjs",
+    "build": "npm run schemas && tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"dist/test/**/*.test.js\"",
+    "ifc-classes": "node scripts/gen-ifc-classes.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}

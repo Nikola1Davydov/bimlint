@@ -31,17 +31,30 @@ rules:
 ```
 
 ```text
-$ bimlint check model.ifc
-IW 24 Beton   2Xk9pQ3r85Hv0mLwYt1aBc   error    Pset_WallCommon.FireRating is empty.         demo/wall-fire-rating
-AW 30 Beton   0Qd7Lm2nW9sF1eR4tY6uIo   error    FireRating "F 90" does not match (F|REI)…    demo/wall-fire-rating
-T 88.5        0Dr1Ab2Cd3Ef4Gh5Ij6Kl7   error    @OverallWidth 885 mm is below 900 mm.        demo/door-clear-width
-…
-5 errors, 2 warnings, 1 suppressed
+$ bimlint check model.snapshot.json
+Checked against @examples/getting-started@0.1.0 (phase LPH3, discipline ARC)
+4 of 10 checked elements meet every requirement (40 %).
+
+  ✗  33 % Load-bearing walls have a fire rating  [1 of 3]
+  ✗  33 % External walls meet the thermal transmittance limit  [1 of 3]
+  -     Walls are classified by cost group (DIN 276)  [demo/wall-cost-group, not applied: phase]
+  ✗  50 % Doors are at least 900 mm wide  [1 of 2]
+  ✗  50 % Spaces are numbered storey.number  [1 of 2]
+  ✗   0 % No proxy elements  [0 of 2, 1 accepted]
+
+Problems:
+  demo/wall-fire-rating
+    error   IfcWall IW 24 Beton (2Xk9pQ3r85Hv0mLwYt1aBc): Pset_WallCommon.FireRating is empty.
+    error   IfcWall AW 30 Beton (0Qd7Lm2nW9sF1eR4tY6uIo): Pset_WallCommon.FireRating "F 90" does not match (F|REI)[0-9]{2,3}.
+  …
+
+5 errors, 2 warnings, 0 infos, 1 suppressed; 5 rules applied, 1 skipped, 11 elements in the model.
 ```
 
-> **Status: design phase.** The format (specification, JSON Schemas, examples) is being written and
-> tested against real requirements. The checking engine and the command line come next. The output
-> above shows the intended behaviour, taken from [the example](examples/getting-started).
+> **Status: early.** The format is tested against real requirements, and the reference engine
+> ([`packages/core`](packages/core)) checks model snapshots. Reading IFC files directly comes next;
+> until then a model reaches the engine as a snapshot (`*.snapshot.json`). Registry ids such as
+> `@de/…` are not resolved yet: profiles are given by path.
 
 ## Why
 
@@ -68,6 +81,7 @@ as versioned profiles, and every model can be checked by anyone, at any time, be
 | [Specification v0.1](spec/v0.1/README.md) | The format and how models are checked |
 | [JSON Schemas](schemas/v0.1) | The contract every document is validated against |
 | [Example](examples/getting-started) | A profile, a configuration, a model and the expected report |
+| [Engine](packages/core) | The reference implementation in TypeScript: library and command line |
 | [Bundesbau example](examples/bundesbau) | The public federal BIM working aids as a profile: what translates and what does not yet |
 | [Decisions](docs/adr) | Why the format is the way it is |
 | [Strategy](docs/strategy.md) | Who it is for and how it is meant to spread |
@@ -82,6 +96,20 @@ and completes the files:
 # yaml-language-server: $schema=../../schemas/v0.1/requirements.schema.json
 ```
 
+## Run the engine
+
+```bash
+cd packages/core
+npm ci
+npm run build
+cd ../../examples/getting-started
+node ../../packages/core/dist/src/cli.js check model.snapshot.json
+```
+
+`--format json` prints the report, `-o report.json` writes it, `--phase` and `--discipline` override
+the context, `--write-baseline` records today's problems as a baseline. Exit codes: 0 no errors,
+1 errors, 2 a configuration error.
+
 ## Validate the documents
 
 ```bash
@@ -92,7 +120,7 @@ npm run validate
 
 ## Contributing
 
-Discussions on the format are welcome now, before the engine exists: open an issue. See
+Discussions on the format are welcome: open an issue. See
 [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Licence

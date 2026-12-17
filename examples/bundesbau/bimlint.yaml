@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../schemas/v0.1/config.schema.json
+bimlint: "0.1"
+
+extends:
+  - ./profile
+
+context:
+  phase: LPH3
+  discipline: ARC

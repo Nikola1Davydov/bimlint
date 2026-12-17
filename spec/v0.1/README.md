@@ -165,7 +165,7 @@ requirements:
 
 | Key | Meaning |
 | --- | --- |
-| `class` | An IFC class or a list of them. **Subtypes are included**: `IfcWall` selects `IfcWallStandardCase` too. The hierarchy is the one of the model's IFC schema. |
+| `class` | An IFC class or a list of them. **Subtypes are included**: `IfcWall` selects `IfcWallStandardCase` too. The hierarchy is the one of the model's IFC schema. A class the schema does not have (`IfcBuildingElement` in IFC4X3) selects only elements of exactly that class, and an implementation SHOULD warn. |
 | `exactClass` | `true`: only the named classes, no subtypes. |
 | `predefinedType` | A predefined type or a list of them. Compared with the element's `predefinedType`; `USERDEFINED` elements compare by their `ObjectType`. |
 | `where` | Conditions ([4.2](#42-conditions)); the element is selected only if all of them hold. |
@@ -204,8 +204,8 @@ present).
 | `{ pattern: "…" }` | The whole value matches the XML Schema regular expression ([5.4](#54-patterns)). |
 | `{ min, max, minExclusive, maxExclusive }` | Bounds; numbers MAY carry a unit: `900 mm` ([5.3](#53-units)). |
 | `{ minLength, maxLength }` | Length of a text value, in characters. |
-| `{ dataType: IfcLabel }` | The value has this IFC data type (the snapshot's `dataType`). |
-| `{ optional: true }` | Under `require`: check only when present. |
+| `{ dataType: IfcLabel }` | The value has this IFC data type (the snapshot's `dataType`). When the snapshot gives none, the kind of the value must fit: a boolean for `IfcBoolean` and `IfcLogical`, a number for measures, `IfcReal` and `IfcInteger`, text for the rest. |
+| `{ optional: true }` | Under `require`: check only when present; an empty value counts as absent. |
 | `{ prohibited: true }` | Under `require`: must not be present. |
 | `{ unique: true }` | Under `require`: no other element that the rule checks in the model has the same value ([8](#8-evaluation)). Values compare after typing; text compares exactly. |
 
@@ -369,7 +369,8 @@ A baseline (`*.baseline.json`) lists diagnostic fingerprints ([9.3](#93-fingerpr
 whose fingerprint is in the baseline are suppressed. It lets a project with many old problems adopt
 Bimlint and fail only on new ones.
 
-Suppressed diagnostics are listed in the report under `suppressed`, never silently dropped.
+Suppressed diagnostics are listed in the report under `suppressed`, never silently dropped: one
+entry per rule, element and reason.
 
 ## 8. Evaluation
 
@@ -380,14 +381,16 @@ procedure produces; it MAY compute them in any order.
    document against its schema. Any problem is a configuration error.
 2. For each rule, decide whether it applies in the context ([4.4](#44-when)). Rules that do not apply
    are listed as skipped with the reason `phase` or `discipline`; rules switched off in `rules` with
-   the reason `off`.
+   the reason `off`, unless an override switches them on for some elements. A context phase that
+   is not in the phase scheme of a rule with a phase range is a configuration error.
 3. For each applying rule and each element:
    1. The element is selected if its class matches `for.class` (with subtypes unless `exactClass`),
       its predefined type matches `for.predefinedType`, and every `for.where` condition holds.
    2. Decide the severity for the element ([7.3](#73-severity)); if `off`, go to the next element.
    3. If the rule is `prohibited`, report the element: problem `prohibited-element`, subject null.
    4. Otherwise check each `require` condition, in the order written, and report each that fails
-      with its problem:
+      with its problem. A condition gives at most one diagnostic per element; its checks run in the
+      order presence, empty, data type, value, and the first that fails is reported:
 
       | Problem | When |
       | --- | --- |
@@ -402,7 +405,7 @@ procedure produces; it MAY compute them in any order.
       the elements the rule checks, leaving out missing and empty ones. Report each element whose
       value occurs more than once: problem `duplicate`, `actual` the value. A duplicate makes every
       element that has the value fail, not only the second one: the model does not say which is
-      wrong.
+      wrong. An element that already failed the condition gets no `duplicate` for it.
 
 4. Remove diagnostics suppressed by an exception or the baseline, and list them as suppressed.
 5. Count compliance ([9.2](#92-compliance)).
@@ -483,7 +486,8 @@ The details of import and export are specified with the first implementation.
 
 An implementation conforms when it produces, for every case in `spec/v0.1/conformance/` (from the
 first engine release on; until then [`examples/getting-started`](../../examples/getting-started)),
-the expected report with the same `summary` counts of elements, rules and diagnostics, the same
+the expected report (the reference engine, [`packages/core`](../../packages/core), checks every example
+this way) with the same `summary` counts of elements, rules and diagnostics, the same
 `suppressed`, the same compliance counts if it gives them, and the same set of diagnostics compared by `rule`, `severity`, `element.id`, `subject`, `problem` and
 `fingerprint`. Messages and titles are free.
 
