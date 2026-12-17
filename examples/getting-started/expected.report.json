@@ -1,10 +1,28 @@
 {
   "bimlint": "0.1",
-  "tool": { "name": "bimlint", "version": "0.1.0" },
-  "model": { "schema": "IFC4", "name": "Getting started — office building" },
-  "context": { "phase": "LPH3", "discipline": "ARC" },
+  "tool": {
+    "name": "bimlint",
+    "version": "0.1.0"
+  },
+  "model": {
+    "schema": "IFC4",
+    "name": "Getting started — office building"
+  },
+  "context": {
+    "phase": "LPH3",
+    "discipline": "ARC"
+  },
+  "profiles": [
+    {
+      "id": "@examples/getting-started",
+      "version": "0.1.0",
+      "prefix": "demo"
+    }
+  ],
   "summary": {
     "elements": 11,
+    "elementsChecked": 10,
+    "elementsPassed": 4,
     "rulesApplied": 5,
     "rulesSkipped": 1,
     "errors": 5,
@@ -13,93 +31,232 @@
     "suppressed": 1
   },
   "rules": [
-    { "id": "demo/wall-fire-rating", "severity": "error", "applied": true },
-    { "id": "demo/wall-external-u-value", "severity": "warning", "applied": true },
-    { "id": "demo/wall-cost-group", "severity": "warning", "applied": false, "reason": "phase" },
-    { "id": "demo/door-clear-width", "severity": "error", "applied": true },
-    { "id": "demo/space-number", "severity": "error", "applied": true },
-    { "id": "demo/no-proxies", "severity": "error", "applied": true }
+    {
+      "id": "demo/wall-fire-rating",
+      "title": "Load-bearing walls have a fire rating",
+      "severity": "error",
+      "applied": true,
+      "checked": 3,
+      "passed": 1,
+      "failed": 2,
+      "suppressed": 0
+    },
+    {
+      "id": "demo/wall-external-u-value",
+      "title": "External walls meet the thermal transmittance limit",
+      "severity": "warning",
+      "applied": true,
+      "checked": 3,
+      "passed": 1,
+      "failed": 2,
+      "suppressed": 0
+    },
+    {
+      "id": "demo/wall-cost-group",
+      "title": "Walls are classified by cost group (DIN 276)",
+      "severity": "warning",
+      "applied": false,
+      "reason": "phase"
+    },
+    {
+      "id": "demo/door-clear-width",
+      "title": "Doors are at least 900 mm wide",
+      "severity": "error",
+      "applied": true,
+      "checked": 2,
+      "passed": 1,
+      "failed": 1,
+      "suppressed": 0
+    },
+    {
+      "id": "demo/space-number",
+      "title": "Spaces are numbered storey.number",
+      "severity": "error",
+      "applied": true,
+      "checked": 2,
+      "passed": 1,
+      "failed": 1,
+      "suppressed": 0
+    },
+    {
+      "id": "demo/no-proxies",
+      "title": "No proxy elements",
+      "severity": "error",
+      "applied": true,
+      "checked": 2,
+      "passed": 0,
+      "failed": 1,
+      "suppressed": 1
+    }
+  ],
+  "classes": [
+    {
+      "class": "IfcWallStandardCase",
+      "checked": 1,
+      "passed": 1
+    },
+    {
+      "class": "IfcWall",
+      "checked": 3,
+      "passed": 0
+    },
+    {
+      "class": "IfcDoor",
+      "checked": 2,
+      "passed": 1
+    },
+    {
+      "class": "IfcSpace",
+      "checked": 2,
+      "passed": 1
+    },
+    {
+      "class": "IfcBuildingElementProxy",
+      "checked": 2,
+      "passed": 1
+    }
   ],
   "diagnostics": [
     {
       "rule": "demo/wall-fire-rating",
       "severity": "error",
-      "element": { "id": "2Xk9pQ3r85Hv0mLwYt1aBc", "class": "IfcWall", "name": "IW 24 Beton" },
+      "element": {
+        "id": "2Xk9pQ3r85Hv0mLwYt1aBc",
+        "class": "IfcWall",
+        "name": "IW 24 Beton"
+      },
       "subject": "Pset_WallCommon.FireRating",
       "problem": "empty",
-      "expected": { "pattern": "(F|REI)[0-9]{2,3}" },
+      "expected": {
+        "pattern": "(F|REI)[0-9]{2,3}"
+      },
       "actual": "",
       "message": "Pset_WallCommon.FireRating is empty.",
-      "source": { "document": "Example AIA", "section": "4.2" },
+      "source": {
+        "document": "Example AIA",
+        "section": "4.2"
+      },
       "fingerprint": "e287731b4789b13f"
     },
     {
       "rule": "demo/wall-fire-rating",
       "severity": "error",
-      "element": { "id": "0Qd7Lm2nW9sF1eR4tY6uIo", "class": "IfcWall", "name": "AW 30 Beton" },
+      "element": {
+        "id": "0Qd7Lm2nW9sF1eR4tY6uIo",
+        "class": "IfcWall",
+        "name": "AW 30 Beton"
+      },
       "subject": "Pset_WallCommon.FireRating",
       "problem": "value",
-      "expected": { "pattern": "(F|REI)[0-9]{2,3}" },
+      "expected": {
+        "pattern": "(F|REI)[0-9]{2,3}"
+      },
       "actual": "F 90",
       "message": "Pset_WallCommon.FireRating \"F 90\" does not match (F|REI)[0-9]{2,3}.",
-      "source": { "document": "Example AIA", "section": "4.2" },
+      "source": {
+        "document": "Example AIA",
+        "section": "4.2"
+      },
       "fingerprint": "a821a4717096ea5a"
     },
     {
       "rule": "demo/wall-external-u-value",
       "severity": "warning",
-      "element": { "id": "0Qd7Lm2nW9sF1eR4tY6uIo", "class": "IfcWall", "name": "AW 30 Beton" },
+      "element": {
+        "id": "0Qd7Lm2nW9sF1eR4tY6uIo",
+        "class": "IfcWall",
+        "name": "AW 30 Beton"
+      },
       "subject": "Pset_WallCommon.ThermalTransmittance",
       "problem": "value",
-      "expected": { "max": "0.28 W/(m2·K)" },
+      "expected": {
+        "max": "0.28 W/(m2·K)"
+      },
       "actual": 0.35,
       "message": "Pset_WallCommon.ThermalTransmittance 0.35 W/(m2·K) is above the maximum 0.28 W/(m2·K).",
-      "source": { "document": "Example AIA", "section": "4.3" },
+      "source": {
+        "document": "Example AIA",
+        "section": "4.3"
+      },
       "fingerprint": "b484022441f1c481"
     },
     {
       "rule": "demo/wall-external-u-value",
       "severity": "warning",
-      "element": { "id": "3aZ8xC5vB1nM4qW7eR0tYu", "class": "IfcWall", "name": "AW 17.5 Vorsatzschale" },
+      "element": {
+        "id": "3aZ8xC5vB1nM4qW7eR0tYu",
+        "class": "IfcWall",
+        "name": "AW 17.5 Vorsatzschale"
+      },
       "subject": "Pset_WallCommon.ThermalTransmittance",
       "problem": "missing",
-      "expected": { "max": "0.28 W/(m2·K)" },
+      "expected": {
+        "max": "0.28 W/(m2·K)"
+      },
       "message": "Pset_WallCommon.ThermalTransmittance is missing.",
-      "source": { "document": "Example AIA", "section": "4.3" },
+      "source": {
+        "document": "Example AIA",
+        "section": "4.3"
+      },
       "fingerprint": "892f380cad655872"
     },
     {
       "rule": "demo/door-clear-width",
       "severity": "error",
-      "element": { "id": "0Dr1Ab2Cd3Ef4Gh5Ij6Kl7", "class": "IfcDoor", "name": "T 88.5" },
+      "element": {
+        "id": "0Dr1Ab2Cd3Ef4Gh5Ij6Kl7",
+        "class": "IfcDoor",
+        "name": "T 88.5"
+      },
       "subject": "@OverallWidth",
       "problem": "value",
-      "expected": { "min": "900 mm" },
+      "expected": {
+        "min": "900 mm"
+      },
       "actual": 0.885,
       "message": "@OverallWidth 885 mm is below the minimum 900 mm.",
-      "source": { "document": "Example AIA", "section": "6.1" },
+      "source": {
+        "document": "Example AIA",
+        "section": "6.1"
+      },
       "fingerprint": "f6cd5e146db75d7a"
     },
     {
       "rule": "demo/space-number",
       "severity": "error",
-      "element": { "id": "1Uv2Wx3Yz4Ab5Cd6Ef7Gh8", "class": "IfcSpace", "name": "Büro" },
+      "element": {
+        "id": "1Uv2Wx3Yz4Ab5Cd6Ef7Gh8",
+        "class": "IfcSpace",
+        "name": "Büro"
+      },
       "subject": "@Name",
       "problem": "value",
-      "expected": { "pattern": "[0-9]{2}\\.[0-9]{3}" },
+      "expected": {
+        "pattern": "[0-9]{2}\\.[0-9]{3}"
+      },
       "actual": "Büro",
       "message": "Space name must look like 01.012 (storey.number).",
-      "source": { "document": "Example AIA", "section": "3.4" },
+      "source": {
+        "document": "Example AIA",
+        "section": "3.4"
+      },
       "fingerprint": "eb756edc5f2fe643"
     },
     {
       "rule": "demo/no-proxies",
       "severity": "error",
-      "element": { "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5", "class": "IfcBuildingElementProxy", "name": "Generic Model 1" },
+      "element": {
+        "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+        "class": "IfcBuildingElementProxy",
+        "name": "Generic Model 1"
+      },
       "subject": null,
       "problem": "prohibited-element",
       "message": "IfcBuildingElementProxy elements are not allowed.",
-      "source": { "document": "Example AIA", "section": "2.1" },
+      "source": {
+        "document": "Example AIA",
+        "section": "2.1"
+      },
       "fingerprint": "fef22bbcee45ac30"
     }
   ],

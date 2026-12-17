@@ -12,6 +12,19 @@ It is also the first conformance case of the specification.
 | [`model.snapshot.json`](model.snapshot.json) | Eleven elements, as an adapter would deliver them |
 | [`expected.report.json`](expected.report.json) | The result |
 
+## Compliance, as a report for the client would say it
+
+| Requirement | Checked | Comply |
+| --- | --- | --- |
+| Load-bearing walls have a fire rating | 3 | 1 (33 %) |
+| External walls meet the thermal transmittance limit | 3 | 1 (33 %) |
+| Doors are at least 900 mm wide | 2 | 1 (50 %) |
+| Spaces are numbered storey.number | 2 | 1 (50 %) |
+| No proxy elements | 2 | 0, 1 accepted by exception |
+| Walls are classified by cost group (DIN 276) | from LPH5 | — |
+
+4 of 10 checked elements meet every requirement. Checked against `@examples/getting-started` 0.1.0, phase LPH3.
+
 ## What the result shows
 
 | Element | Rule | Result | Why |

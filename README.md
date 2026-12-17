@@ -64,6 +64,7 @@ as versioned profiles, and every model can be checked by anyone, at any time, be
 
 | | |
 | --- | --- |
+| [Architecture and principles](docs/architecture.md) | The four layers and the five rules every change keeps to |
 | [Specification v0.1](spec/v0.1/README.md) | The format and how models are checked |
 | [JSON Schemas](schemas/v0.1) | The contract every document is validated against |
 | [Example](examples/getting-started) | A profile, a configuration, a model and the expected report |

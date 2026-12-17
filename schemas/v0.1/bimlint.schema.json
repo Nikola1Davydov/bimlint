@@ -555,7 +555,7 @@
       "title": "Bimlint report (*.report.json)",
       "type": "object",
       "additionalProperties": false,
-      "required": ["bimlint", "summary", "rules", "diagnostics"],
+      "required": ["bimlint", "profiles", "summary", "rules", "classes", "diagnostics"],
       "properties": {
         "bimlint": { "$ref": "#/$defs/version" },
         "tool": {
@@ -565,12 +565,37 @@
         },
         "model": { "type": "object" },
         "context": { "type": "object", "additionalProperties": { "type": "string" } },
+        "profiles": {
+          "description": "The profiles the check used, with the exact versions, so that a result can be traced to the requirements it was checked against.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "version", "prefix"],
+            "properties": {
+              "id": { "type": "string" },
+              "version": { "type": "string" },
+              "prefix": { "$ref": "#/$defs/prefix" },
+              "source": { "$ref": "#/$defs/source" }
+            }
+          }
+        },
         "summary": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["elements", "rulesApplied", "rulesSkipped", "errors", "warnings", "infos", "suppressed"],
+          "required": ["elements", "elementsChecked", "elementsPassed", "rulesApplied", "rulesSkipped", "errors", "warnings", "infos", "suppressed"],
           "properties": {
             "elements": { "type": "integer", "minimum": 0 },
+            "elementsChecked": {
+              "description": "Elements that at least one applied rule selected.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "elementsPassed": {
+              "description": "Checked elements without any reported diagnostic.",
+              "type": "integer",
+              "minimum": 0
+            },
             "rulesApplied": { "type": "integer", "minimum": 0 },
             "rulesSkipped": { "type": "integer", "minimum": 0 },
             "errors": { "type": "integer", "minimum": 0 },
@@ -587,9 +612,28 @@
             "required": ["id", "applied"],
             "properties": {
               "id": { "$ref": "#/$defs/ruleId" },
+              "title": { "type": "string" },
               "severity": { "$ref": "#/$defs/severitySetting" },
               "applied": { "type": "boolean" },
-              "reason": { "enum": ["off", "phase", "discipline"] }
+              "reason": { "enum": ["off", "phase", "discipline"] },
+              "checked": { "description": "Elements the rule selected and did not switch off.", "type": "integer", "minimum": 0 },
+              "passed": { "type": "integer", "minimum": 0 },
+              "failed": { "type": "integer", "minimum": 0 },
+              "suppressed": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "classes": {
+          "description": "Checked and passed elements per IFC class of the model.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["class", "checked", "passed"],
+            "properties": {
+              "class": { "$ref": "#/$defs/ifcClass" },
+              "checked": { "type": "integer", "minimum": 0 },
+              "passed": { "type": "integer", "minimum": 0 }
             }
           }
         },

@@ -5,6 +5,8 @@ grouped into versioned **profiles**; a project **configuration** combines profil
 the project context; an **adapter** turns a model into a neutral list of elements; the **engine**
 applies the requirements and writes a **report**.
 
+The layers and principles this specification serves are in [`docs/architecture.md`](../../docs/architecture.md).
+
 This document is normative where it says MUST, MUST NOT, SHOULD and MAY. The JSON Schemas in
 [`schemas/v0.1`](../../schemas/v0.1) are part of it: a document that the schema rejects is invalid.
 The decisions behind the rules are in [`docs/adr`](../../docs/adr).
@@ -358,7 +360,7 @@ diagnostic still names the canonical property. Requirements always use canonical
 An exception (`*.exceptions.yaml`) names a rule, elements and a reason; diagnostics of that rule on
 those elements are suppressed. `until` MAY end an exception; after that date it no longer applies.
 
-A baseline (`*.baseline.json`) lists diagnostic fingerprints ([9.2](#92-fingerprint)). Diagnostics
+A baseline (`*.baseline.json`) lists diagnostic fingerprints ([9.3](#93-fingerprint)). Diagnostics
 whose fingerprint is in the baseline are suppressed. It lets a project with many old problems adopt
 Bimlint and fail only on new ones.
 
@@ -391,21 +393,49 @@ procedure produces; it MAY compute them in any order.
       | `prohibited-property` | `prohibited: true` and the property is present. |
 
 4. Remove diagnostics suppressed by an exception or the baseline, and list them as suppressed.
+5. Count compliance ([9.2](#92-compliance)).
 
 ## 9. Report
+
+A report answers three questions: what was checked against which requirements, how much of the
+model complies, and which elements must change. The first two are for people who do not work in
+the model (a project manager, the client); the third is for the coordinator.
+
+| Part | Content |
+| --- | --- |
+| `profiles` | Every profile used, with its **exact version** and prefix: the result can always be traced to the requirements it was checked against. |
+| `context` | The phase and discipline of the check. |
+| `summary` | Elements in the model, checked, passed; rules applied and skipped; diagnostics by severity; suppressed. |
+| `rules` | Per rule: title, severity, applied or why not, and its compliance counts. |
+| `classes` | Per IFC class of the model: elements checked and passed. |
+| `diagnostics` | The problems ([9.1](#91-diagnostics)). |
+| `suppressed` | Problems hidden by an exception or the baseline, with the reason. |
+
+Exit codes of a command-line implementation: `0` no errors; `1` at least one error; `2` a
+configuration or usage error. Formats other than JSON (console, SARIF, BCF, HTML) are views of the
+same report. A human-readable view (HTML, PDF) SHOULD lead with compliance in plain words —
+"1 of 3 load-bearing walls has a valid fire rating (33 %)" — before the list of problems.
 
 ### 9.1 Diagnostics
 
 A diagnostic has `rule`, `severity`, `element` (`id`, `class`, `name`), `subject`, `problem`,
 `expected` (the constraint), `actual` (the value found, if any), `message`, `source` and
-`fingerprint`. The report also has a `summary` with counts and the list of `rules` with whether each
-applied.
+`fingerprint`.
 
-Exit codes of a command-line implementation: `0` no errors; `1` at least one error; `2` a
-configuration or usage error. Formats other than JSON (console, SARIF, BCF, HTML) are views of the
-same report.
+### 9.2 Compliance
 
-### 9.2 Fingerprint
+- A rule **checks** an element when the rule applies, selects the element, and is not off for it.
+- For a rule, `checked` = elements it checks; `failed` = those with at least one reported diagnostic
+  of the rule; `suppressed` = those whose diagnostics of the rule were all suppressed; `passed` = the
+  rest. `passed + failed + suppressed = checked`.
+- An element is **checked** when at least one rule checks it, and **passed** when it is checked and
+  has no reported diagnostic. Suppressed diagnostics do not make an element fail.
+- `classes` counts checked and passed elements by the element's own class (`IfcWallStandardCase`
+  and `IfcWall` apart); views MAY group them.
+
+Percentages are derived (`passed / checked`) and not stored.
+
+### 9.3 Fingerprint
 
 The fingerprint identifies a diagnostic across runs: the first 16 hexadecimal digits (lowercase) of
 the SHA-256 of `rule`, `element.id` and `subject` (empty text when null), joined by a line feed
@@ -435,9 +465,9 @@ The details of import and export are specified with the first implementation.
 
 An implementation conforms when it produces, for every case in `spec/v0.1/conformance/` (from the
 first engine release on; until then [`examples/getting-started`](../../examples/getting-started)),
-the expected report with the same `summary`, `rules`, `suppressed`, and the same set of diagnostics
-compared by `rule`, `severity`, `element.id`, `subject`, `problem` and `fingerprint`. Messages are
-free.
+the expected report with the same `profiles`, `summary`, `rules`, `classes`, `suppressed`, and the
+same set of diagnostics compared by `rule`, `severity`, `element.id`, `subject`, `problem` and
+`fingerprint`. Messages and titles are free.
 
 ## 12. Open questions
 
