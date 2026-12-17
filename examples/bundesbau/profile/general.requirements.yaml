@@ -6,8 +6,8 @@ requirements:
   - id: global-id-format
     title: Jedes Modellelement hat eine IFC-GUID mit 22 Zeichen
     description: >
-      The GUID identifies an element and must never change. Only its form can be checked on one
-      model; uniqueness and stability across exports are not expressible yet.
+      The GUID identifies an element and must never change. Its form and its uniqueness
+      (global-id-unique) can be checked on one model; stability across exports cannot.
     source:
       document: Arbeitshilfe Modellierungsvorgaben
       edition: Oktober 2023
@@ -19,6 +19,34 @@ requirements:
     require:
       "@GlobalId":
         pattern: "[0-9A-Za-z_$]{22}"
+
+  - id: global-id-unique
+    title: Keine zwei Modellelemente haben dieselbe GUID
+    source:
+      document: Arbeitshilfe Modellierungsvorgaben
+      edition: Oktober 2023
+      section: "2.3.1"
+      page: 18
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf
+    for:
+      class: IfcRoot
+    require:
+      "@GlobalId":
+        unique: true
+
+  - id: element-on-storey
+    title: Bauteile sind einem Geschoss zugeordnet
+    source:
+      document: Arbeitshilfe Muster-AIA
+      edition: August 2022
+      section: "8.1"
+      page: 49
+      url: https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/BIM_AH_Muster-AIA.pdf
+    for:
+      class: [IfcBuildingElement, IfcDistributionElement]
+    require:
+      partOf:
+        class: IfcBuildingStorey
 
   - id: element-cost-group
     title: Modellelemente sind nach DIN 276 klassifiziert

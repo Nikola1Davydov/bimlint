@@ -1,0 +1,16 @@
+{
+  "bimlint": "0.1",
+  "model": { "schema": "IFC4" },
+  "elements": [
+    { "id": "0eA6m4fELI9QBIhP3wiLAp", "class": "IfcBuildingStorey", "attributes": { "Name": "EG" } },
+    { "id": "2Xk9pQ3r85Hv0mLwYt1aBc", "class": "IfcWall",
+      "partOf": [{ "id": "0eA6m4fELI9QBIhP3wiLAp", "relation": "contained" }] },
+    { "id": "1Zq8mN2bV6cX4zL0kJ9hGf", "class": "IfcOpeningElement",
+      "partOf": [{ "id": "2Xk9pQ3r85Hv0mLwYt1aBc", "relation": "aggregated" }] },
+    { "id": "0Dr1Ab2Cd3Ef4Gh5Ij6Kl7", "class": "IfcDoor",
+      "partOf": [
+        { "id": "0eA6m4fELI9QBIhP3wiLAp", "relation": "contained" },
+        { "id": "1Zq8mN2bV6cX4zL0kJ9hGf", "relation": "fills" }
+      ] }
+  ]
+}

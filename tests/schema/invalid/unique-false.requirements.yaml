@@ -1,0 +1,8 @@
+# unique only takes true.
+bimlint: "0.1"
+requirements:
+  - id: bad
+    title: Bad
+    for: { class: IfcSpace }
+    require:
+      "@Name": { unique: false }

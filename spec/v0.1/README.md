@@ -105,7 +105,8 @@ read from an IFC file or an authoring tool, normalised to the same shape.
         "Pset_WallCommon.ThermalTransmittance": { "value": 0.24, "unit": "W/(m2·K)" }
       },
       "classifications": [{ "system": "DIN 276", "code": "331" }],
-      "materials": ["Beton C30/37"]
+      "materials": ["Beton C30/37"],
+      "partOf": [{ "id": "0eA6m4fELI9QBIhP3wiLAp", "relation": "contained" }]
     }
   ]
 }
@@ -119,6 +120,7 @@ An adapter MUST deliver:
 | `class` | The IFC class of the element in the schema of the model. An authoring tool's category is mapped to an IFC class (mapping `classes`, or the tool's IFC export settings). |
 | `attributes` | IFC attributes by their IFC name (`Name`, `Description`, `ObjectType`, `Tag`, `OverallWidth`, …). |
 | `properties` | **Effective** properties, keyed `PropertySet.Property`: the values of the element's type, replaced by the element's own values where it has them. `origin` MAY say where a value came from. Quantities (`Qto_*`) are properties too. |
+| `partOf` | The **direct** relations to the elements it is part of: `contained` (IfcRelContainedInSpatialStructure), `aggregated` (IfcRelAggregates), `group` (IfcRelAssignsToGroup, e.g. an IfcZone), `nested` (IfcRelNests), `fills` (a door or window in the opening of a wall). Every element named here is itself an element of the snapshot: storeys, buildings and zones are elements too. |
 | values | Measures in **SI units** (metre, square metre, W/(m²·K), radian, …). `unit` names the SI unit and is informative. |
 
 A property that the element does not have is absent from `properties`. A property that exists
@@ -178,10 +180,12 @@ requirements:
 | `"@Name"` (starts with `@`) | The IFC attribute `Name`. |
 | `classification` | `{ system, code }`: the element has a classification reference in `system` whose code matches `code`. |
 | `material` | The element has a material whose name matches. |
+| `partOf` | `{ class, predefinedType?, relation? }`: the element is part of an element of that class (subtypes included), directly or through a chain of relations. With `relation`, only that relation counts. `partOf: { class: IfcBuildingStorey }` — the element is on a storey. |
 
 The value is a constraint ([4.3](#43-constraints)). All conditions of a map must hold.
 
-Under `where`, a condition on a property the element does not have does not hold.
+Under `where`, a condition on a property the element does not have does not hold. `unique` belongs
+to `require`; under `where` it is a configuration error.
 
 Under `require`, a condition is a requirement: the property MUST be present and not empty
 ([5.2](#52-empty-values)), and its value MUST satisfy the constraint, unless the constraint says
@@ -203,6 +207,7 @@ present).
 | `{ dataType: IfcLabel }` | The value has this IFC data type (the snapshot's `dataType`). |
 | `{ optional: true }` | Under `require`: check only when present. |
 | `{ prohibited: true }` | Under `require`: must not be present. |
+| `{ unique: true }` | Under `require`: no other element that the rule checks in the model has the same value ([8](#8-evaluation)). Values compare after typing; text compares exactly. |
 
 The keys of one object combine with AND: `{ min: 0.9 m, max: 2.5 m }`.
 
@@ -391,6 +396,13 @@ procedure produces; it MAY compute them in any order.
       | `data-type` | `dataType` is given and differs. |
       | `value` | The value does not satisfy the constraint. |
       | `prohibited-property` | `prohibited: true` and the property is present. |
+      | `not-part-of` | The element is not part of an element that `partOf` names. |
+
+   5. After all elements: for each `require` condition with `unique: true`, collect the values of
+      the elements the rule checks, leaving out missing and empty ones. Report each element whose
+      value occurs more than once: problem `duplicate`, `actual` the value. A duplicate makes every
+      element that has the value fail, not only the second one: the model does not say which is
+      wrong.
 
 4. Remove diagnostics suppressed by an exception or the baseline, and list them as suppressed.
 5. Count compliance ([9.2](#92-compliance)).
@@ -455,7 +467,9 @@ read it. A requirement maps to one IDS specification:
 | --- | --- |
 | `for.class` | entity facet of the applicability; subtypes are written out as a list unless `exactClass` |
 | `for.predefinedType` | `predefinedType` of the entity facet |
-| `for.where` | property, attribute, classification and material facets of the applicability |
+| `for.where` | property, attribute, classification, material and partOf facets of the applicability |
+| `partOf` | partOf facet; `relation` → the IFC relation (`fills` → IfcRelVoidsElement and IfcRelFillsElement) |
+| `unique` | not in IDS: the export lists it as not carried |
 | `require` | facets of the requirements; `optional` → cardinality optional, `prohibited` → prohibited |
 | `prohibited: true` | specification with applicability cardinality prohibited |
 | `in`, `pattern`, `min`/`max`, `minLength`/`maxLength` | `xs:enumeration`, `xs:pattern`, bounds, length restrictions; units converted to SI |
@@ -476,12 +490,13 @@ the expected report with the same `summary` counts of elements, rules and diagno
 ## 12. Open questions
 
 1. Registry ids: how `@scope/name@range` is resolved and published.
-2. Relations: `partOf` (element in a storey, in a system) as a condition, as IDS has it.
+2. Relations to other models: the same storey names in every discipline model.
 3. Spatial context: requirements per storey or per zone.
 4. Fixes: how a requirement proposes a value (`fix`) and how adapters apply it.
 5. Rules as code: the plugin interface for requirements that data cannot express.
 6. Property names outside IFC: whether to accept bSDD URIs as canonical names.
-7. Uniqueness: requirements across elements ("room numbers are unique").
+7. Scope of uniqueness: unique per storey or per building instead of per model; unique across
+   several properties together.
 8. Requirements on the model: an element must exist (a site, a building), header data (units,
    georeferencing).
 9. Missing values: whether a profile can report a missing property as "not checked" instead of

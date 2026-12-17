@@ -1,0 +1,16 @@
+# partOf with and without relation; unique under require.
+bimlint: "0.1"
+requirements:
+  - id: door-in-wall
+    title: Doors sit in an opening of a wall
+    for: { class: IfcDoor }
+    require:
+      partOf: { class: IfcWall, relation: fills }
+  - id: wall-on-storey-unique-tag
+    title: Walls on a storey have a unique tag
+    for:
+      class: IfcWall
+      where:
+        partOf: { class: IfcBuildingStorey }
+    require:
+      "@Tag": { unique: true }

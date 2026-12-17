@@ -23,12 +23,12 @@ That is the gap Bimlint is for. The Modellprüfung working aid says (section 2.3
 neutrale Prüfregelsprache existiert, ist ein Austausch der Prüfregeln unter den verschiedenen
 Modellcheckern nicht möglich."*
 
-## Translated: 17 requirements
+## Translated: 21 requirements
 
 | File | Requirements |
 | --- | --- |
-| [`general`](profile/general.requirements.yaml) | GUID form, DIN 276 cost group, load-bearing and external known for walls, load-bearing known for columns, storey names without spaces, proxies named |
-| [`spaces`](profile/spaces.requirements.yaml) | Room number, area, perimeter and volume |
+| [`general`](profile/general.requirements.yaml) | GUID form and uniqueness, elements on a storey, DIN 276 cost group, load-bearing and external known for walls, load-bearing known for columns, storey names without spaces, proxies named |
+| [`spaces`](profile/spaces.requirements.yaml) | Room number and its uniqueness, zone, area, perimeter and volume |
 | [`doors`](profile/doors.requirements.yaml) | The seven rules of Abbildung 9 (IsExternal, Reference, FireRating, AcousticRating, Anschlag, Anzahl Flügel, Öffnungsart), with LPH 2 where the text says so, and the 800 mm width example |
 
 Everything that is a property, attribute or classification of one element translated without
@@ -47,9 +47,6 @@ changes to the format. Findings on the way:
 
 | Requirement | Source | What the format lacks |
 | --- | --- | --- |
-| Every element is assigned to a storey | Muster-AIA 8.1, Modellierungsvorgaben 2.2.2 | Relations (`partOf`), spec open question 2 |
-| Spaces belong to a zone (`IfcZone`) | Modellierungsvorgaben 2.3.3 | Relations |
-| GUIDs and room numbers are unique | Modellierungsvorgaben 2.3.1, 2.5.3 | Rules across elements (uniqueness) |
 | The model has project, site, building, storeys | Muster-AIA 8.1, Modellprüfung 4.2 | Requirements on the model (an element must exist) |
 | Coordinates, project base point, north, units | Muster-AIA 8.3, 8.4 | Requirements on the model header |
 | A missing property is "nicht geprüft", not failed | Modellprüfung 2.3 | A third result besides passed and failed |

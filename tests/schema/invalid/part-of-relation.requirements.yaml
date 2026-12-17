@@ -1,0 +1,8 @@
+# relation must be one of the known relations.
+bimlint: "0.1"
+requirements:
+  - id: bad
+    title: Bad
+    for: { class: IfcSpace }
+    require:
+      partOf: { class: IfcBuildingStorey, relation: IfcRelContainedInSpatialStructure }

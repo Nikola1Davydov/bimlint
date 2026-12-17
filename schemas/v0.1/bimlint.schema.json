@@ -62,6 +62,11 @@
         "prohibited": {
           "description": "Under require: the property must not be present.",
           "type": "boolean"
+        },
+        "unique": {
+          "description": "Under require: no other element the rule checks has the same value.",
+          "type": "boolean",
+          "const": true
         }
       }
     },
@@ -74,13 +79,29 @@
         "code": { "$ref": "#/$defs/valueConstraint" }
       }
     },
+    "relation": {
+      "description": "How an element is part of another: spatial containment, aggregation, group (e.g. IfcZone), nesting, filling an opening.",
+      "enum": ["contained", "aggregated", "group", "nested", "fills"]
+    },
+    "partOfConstraint": {
+      "description": "The element is part of an element of this class, directly or through a chain of relations.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class"],
+      "properties": {
+        "class": { "$ref": "#/$defs/ifcClass" },
+        "predefinedType": { "type": "string", "minLength": 1 },
+        "relation": { "$ref": "#/$defs/relation" }
+      }
+    },
     "conditions": {
-      "description": "Keys: Pset.Property (a property), @Attribute (an IFC attribute), classification, material. All must hold.",
+      "description": "Keys: Pset.Property (a property), @Attribute (an IFC attribute), classification, material, partOf. All must hold.",
       "type": "object",
       "minProperties": 1,
       "properties": {
         "classification": { "$ref": "#/$defs/classificationConstraint" },
-        "material": { "$ref": "#/$defs/valueConstraint" }
+        "material": { "$ref": "#/$defs/valueConstraint" },
+        "partOf": { "$ref": "#/$defs/partOfConstraint" }
       },
       "patternProperties": {
         "^@[A-Za-z][A-Za-z0-9_]*$": { "$ref": "#/$defs/valueConstraint" },
@@ -483,7 +504,19 @@
           }
         },
         "materials": { "type": "array", "items": { "type": "string" } },
-        "containedIn": { "type": "string" },
+        "partOf": {
+          "description": "The direct relations of the element to the elements it is part of.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "relation"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "relation": { "$ref": "#/$defs/relation" }
+            }
+          }
+        },
         "native": {
           "description": "Tool-specific data the adapter keeps, e.g. revit:elementId. Never read by requirements.",
           "type": "object"
@@ -520,7 +553,7 @@
     },
 
     "problem": {
-      "enum": ["missing", "empty", "value", "data-type", "prohibited-property", "prohibited-element"]
+      "enum": ["missing", "empty", "value", "data-type", "prohibited-property", "prohibited-element", "not-part-of", "duplicate"]
     },
     "diagnostic": {
       "type": "object",
