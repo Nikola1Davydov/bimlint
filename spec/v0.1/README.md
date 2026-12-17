@@ -401,6 +401,8 @@ A report answers three questions: what was checked against which requirements, h
 model complies, and which elements must change. The first two are for people who do not work in
 the model (a project manager, the client); the third is for the coordinator.
 
+`bimlint`, `summary` and `diagnostics` are required; the other parts are optional.
+
 | Part | Content |
 | --- | --- |
 | `profiles` | Every profile used, with its **exact version** and prefix: the result can always be traced to the requirements it was checked against. |
@@ -413,7 +415,7 @@ the model (a project manager, the client); the third is for the coordinator.
 
 Exit codes of a command-line implementation: `0` no errors; `1` at least one error; `2` a
 configuration or usage error. Formats other than JSON (console, SARIF, BCF, HTML) are views of the
-same report. A human-readable view (HTML, PDF) SHOULD lead with compliance in plain words —
+same report. A human-readable view (HTML, PDF) MAY lead with compliance in plain words —
 "1 of 3 load-bearing walls has a valid fire rating (33 %)" — before the list of problems.
 
 ### 9.1 Diagnostics
@@ -423,6 +425,8 @@ A diagnostic has `rule`, `severity`, `element` (`id`, `class`, `name`), `subject
 `fingerprint`.
 
 ### 9.2 Compliance
+
+Compliance counts are optional. A report that gives them counts them like this:
 
 - A rule **checks** an element when the rule applies, selects the element, and is not off for it.
 - For a rule, `checked` = elements it checks; `failed` = those with at least one reported diagnostic
@@ -465,8 +469,8 @@ The details of import and export are specified with the first implementation.
 
 An implementation conforms when it produces, for every case in `spec/v0.1/conformance/` (from the
 first engine release on; until then [`examples/getting-started`](../../examples/getting-started)),
-the expected report with the same `profiles`, `summary`, `rules`, `classes`, `suppressed`, and the
-same set of diagnostics compared by `rule`, `severity`, `element.id`, `subject`, `problem` and
+the expected report with the same `summary` counts of elements, rules and diagnostics, the same
+`suppressed`, the same compliance counts if it gives them, and the same set of diagnostics compared by `rule`, `severity`, `element.id`, `subject`, `problem` and
 `fingerprint`. Messages and titles are free.
 
 ## 12. Open questions

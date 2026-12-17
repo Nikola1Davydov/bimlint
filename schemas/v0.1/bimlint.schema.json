@@ -555,7 +555,7 @@
       "title": "Bimlint report (*.report.json)",
       "type": "object",
       "additionalProperties": false,
-      "required": ["bimlint", "profiles", "summary", "rules", "classes", "diagnostics"],
+      "required": ["bimlint", "summary", "diagnostics"],
       "properties": {
         "bimlint": { "$ref": "#/$defs/version" },
         "tool": {
@@ -583,7 +583,7 @@
         "summary": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["elements", "elementsChecked", "elementsPassed", "rulesApplied", "rulesSkipped", "errors", "warnings", "infos", "suppressed"],
+          "required": ["elements", "rulesApplied", "rulesSkipped", "errors", "warnings", "infos", "suppressed"],
           "properties": {
             "elements": { "type": "integer", "minimum": 0 },
             "elementsChecked": {
