@@ -1,0 +1,19 @@
+{
+  "name": "bimlint",
+  "version": "0.1.0",
+  "description": "Checks building models (IFC or Bimlint snapshots) against Bimlint profiles.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "bimlint": "./dist/src/cli.js" },
+  "files": ["dist/src"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && npm run test:only",
+    "test:only": "node --test \"dist/test/**/*.test.js\""
+  },
+  "dependencies": {
+    "@bimlint/core": "0.1.0",
+    "@bimlint/ifc": "0.1.0"
+  }
+}

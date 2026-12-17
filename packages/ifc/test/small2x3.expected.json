@@ -1,0 +1,81 @@
+{
+  "bimlint": "0.1",
+  "model": {
+    "schema": "IFC2X3",
+    "name": "Old project",
+    "source": {
+      "tool": "@bimlint/ifc",
+      "file": "small2x3.ifc"
+    }
+  },
+  "elements": [
+    {
+      "id": "0YvctVUKr0kugbFTf53O9L",
+      "class": "IfcProject",
+      "attributes": {
+        "GlobalId": "0YvctVUKr0kugbFTf53O9L",
+        "Name": "Old project"
+      }
+    },
+    {
+      "id": "0eA6m4fELI9QBIhP3wiLAp",
+      "class": "IfcBuildingStorey",
+      "attributes": {
+        "GlobalId": "0eA6m4fELI9QBIhP3wiLAp",
+        "Name": "EG",
+        "CompositionType": "ELEMENT",
+        "Elevation": {
+          "value": 0,
+          "dataType": "IfcLengthMeasure",
+          "unit": "m"
+        }
+      },
+      "partOf": [
+        {
+          "id": "0YvctVUKr0kugbFTf53O9L",
+          "relation": "aggregated"
+        }
+      ]
+    },
+    {
+      "id": "2Xk9pQ3r85Hv0mLwYt1aBc",
+      "class": "IfcWallStandardCase",
+      "attributes": {
+        "GlobalId": "2Xk9pQ3r85Hv0mLwYt1aBc",
+        "Name": "AW 30"
+      },
+      "properties": {
+        "Pset_WallCommon.Width": {
+          "value": 0.3,
+          "dataType": "IfcLengthMeasure",
+          "unit": "m",
+          "origin": "instance"
+        },
+        "Pset_WallCommon.Slope": {
+          "value": 1.57079632679,
+          "dataType": "IfcPlaneAngleMeasure",
+          "unit": "rad",
+          "origin": "instance"
+        },
+        "Pset_WallCommon.LoadBearing": {
+          "value": true,
+          "dataType": "IfcBoolean",
+          "origin": "instance"
+        }
+      },
+      "classifications": [
+        {
+          "system": "DIN 276",
+          "code": "331",
+          "name": "Tragende Außenwände"
+        }
+      ],
+      "partOf": [
+        {
+          "id": "0eA6m4fELI9QBIhP3wiLAp",
+          "relation": "contained"
+        }
+      ]
+    }
+  ]
+}

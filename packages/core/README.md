@@ -22,12 +22,14 @@ throws `ConfigError` with the list of problems.
 | `units.ts`, `pattern.ts` — quantities and XSD patterns | 5 |
 | `ifc.ts` — class hierarchy of IFC2X3, IFC4, IFC4X3_ADD2 (`data/ifc-classes.json`) | 4.1 |
 | `evaluate.ts` — selection, severities, conditions, uniqueness, compliance, report | 4, 7.3, 8, 9 |
-| `cli.ts`, `format.ts` — command line and console view | 9 |
+| `format.ts` — the console view | 9 |
 
 ```bash
-npm ci
-npm test    # builds, then runs the unit tests and the examples as conformance cases
+npm ci      # at the root of the repository (npm workspaces)
+npm test    # builds every package, then runs the unit tests and the examples as conformance cases
 ```
+
+The command line is the package [`bimlint`](../cli).
 
 `data/ifc-classes.json` holds only the entity names and supertypes of the IFC schemas of
 buildingSMART; `npm run ifc-classes -- IFC4=<IFC4.exp> …` regenerates it from the EXPRESS files.

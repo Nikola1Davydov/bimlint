@@ -1,0 +1,63 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');
+FILE_NAME('small.ifc','2026-12-17T12:00:00',('Bimlint'),('Bimlint'),'hand-written','hand-written','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+/* Units: millimetres, so the adapter must convert lengths to metres. */
+#1=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);
+#2=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);
+#3=IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.);
+#4=IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.);
+#5=IFCUNITASSIGNMENT((#1,#2,#3,#4));
+#10=IFCPROJECT('0YvctVUKr0kugbFTf53O9L',$,'Small project',$,$,$,$,$,#5);
+#11=IFCSITE('2AQjI5WAX8QvLu9Gm0VhPi',$,'Site',$,$,$,$,$,.ELEMENT.,$,$,$,$,$);
+#12=IFCBUILDING('1Rb0XoNnz4BAZbvJRV3yvN',$,'Building A',$,$,$,$,$,.ELEMENT.,$,$,$);
+#13=IFCBUILDINGSTOREY('0eA6m4fELI9QBIhP3wiLAp',$,'EG',$,$,$,$,$,.ELEMENT.,0.);
+#14=IFCRELAGGREGATES('3bQ9Ut0OzBRA2oYVm2Ihd1',$,$,$,#10,(#11));
+#15=IFCRELAGGREGATES('0nLxdi0gH2qPFp0B0dJXrZ',$,$,$,#11,(#12));
+#16=IFCRELAGGREGATES('2LmM9GOsj7jRvTUYgNlrwE',$,$,$,#12,(#13));
+/* A wall with a type: type values under instance values. */
+#20=IFCWALL('2Xk9pQ3r85Hv0mLwYt1aBc',$,'IW 24 Beton',$,$,$,$,'W-01',.SOLIDWALL.);
+#21=IFCWALLTYPE('1fC2vKk1n6aBqA0e8zT7mJ',$,'Beton 24',$,$,(#24),$,$,$,.SOLIDWALL.);
+#22=IFCPROPERTYSINGLEVALUE('FireRating',$,IFCLABEL('REI60'),$);
+#23=IFCPROPERTYSINGLEVALUE('ThermalTransmittance',$,IFCTHERMALTRANSMITTANCEMEASURE(0.24),$);
+#24=IFCPROPERTYSET('3nWkt8Dt95JAf_v3iZVZW9',$,'Pset_WallCommon',$,(#22,#23));
+#25=IFCRELDEFINESBYTYPE('1hOSvn6df7F8_7GcBWlRGQ',$,$,$,(#20),#21);
+#26=IFCPROPERTYSINGLEVALUE('LoadBearing',$,IFCBOOLEAN(.T.),$);
+#27=IFCPROPERTYSINGLEVALUE('FireRating',$,IFCLABEL('REI90'),$);
+#28=IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.F.),$);
+#29=IFCPROPERTYSET('0Qd7Lm2nW9sF1eR4tY6uIo',$,'Pset_WallCommon',$,(#26,#27,#28));
+#30=IFCRELDEFINESBYPROPERTIES('3aZ8xC5vB1nM4qW7eR0tYu',$,$,$,(#20),#29);
+#31=IFCCLASSIFICATION($,$,$,'DIN 276',$,$,$);
+#32=IFCCLASSIFICATIONREFERENCE($,'331','Tragende Außenwände',#31,$,$);
+#33=IFCRELASSOCIATESCLASSIFICATION('1Pq4Rs7Tu0Vw3Xy6Za9Bc2',$,$,$,(#20),#32);
+#34=IFCMATERIAL('Beton C30/37',$,$);
+#35=IFCMATERIALLAYER(#34,240.,$,$,$,$,$);
+#36=IFCMATERIALLAYERSET((#35),'Beton 24',$);
+#37=IFCMATERIALLAYERSETUSAGE(#36,.AXIS2.,.POSITIVE.,0.,$);
+#38=IFCRELASSOCIATESMATERIAL('0Dr1Ab2Cd3Ef4Gh5Ij6Kl7',$,$,$,(#20),#37);
+/* A door in an opening of the wall; its width is in millimetres. */
+#40=IFCOPENINGELEMENT('1Zq8mN2bV6cX4zL0kJ9hGf',$,'Opening',$,$,$,$,$,.OPENING.);
+#41=IFCRELVOIDSELEMENT('2Uv2Wx3Yz4Ab5Cd6Ef7Gh8',$,$,$,#20,#40);
+#42=IFCDOOR('0Kl9Mn0Op1Qr2St3Uv4Wx5',$,'T 88.5',$,$,$,$,$,2135.,885.,.DOOR.,$,$);
+#43=IFCRELFILLSELEMENT('3vB2YO$MX4xv5uCqZZG05x',$,$,$,#40,#42);
+#44=IFCRELCONTAINEDINSPATIALSTRUCTURE('2i$w8BYy87dvani2xjLE$7',$,$,$,(#20,#42,#50),#13);
+/* A space with quantities, in a zone. */
+#45=IFCSPACE('0XkLjSgSOUpTP$j33ZyXOi',$,'01.012','Büro',$,$,$,$,.ELEMENT.,.INTERNAL.,$);
+#46=IFCQUANTITYAREA('NetFloorArea',$,$,18.4,$);
+#47=IFCQUANTITYLENGTH('GrossPerimeter',$,$,17600.,$);
+#48=IFCELEMENTQUANTITY('3ikASDTyPhQz0ziAFnPzMt',$,'Qto_SpaceBaseQuantities',$,$,(#46,#47));
+#49=IFCRELDEFINESBYPROPERTIES('1R3WRbUfXrG7jwrGJ2uN0J',$,$,$,(#45),#48);
+/* A proxy with a property that exists without a value. */
+#50=IFCBUILDINGELEMENTPROXY('37O8QuKEh6D0JCk39QmJWi',$,'Generic Model 1',$,$,$,$,$,$);
+#51=IFCPROPERTYSINGLEVALUE('Status',$,$,$);
+#52=IFCPROPERTYENUMERATEDVALUE('Fabrikat',$,(IFCLABEL('Hersteller A')),$);
+#53=IFCPROPERTYSET('2yFE_xzzdAIDhXzK2QkI3c',$,'Office_Proxy',$,(#51,#52));
+#54=IFCRELDEFINESBYPROPERTIES('0eW1YqGh95Ue0e1hKk3ZcY',$,$,$,(#50),#53);
+#55=IFCRELAGGREGATES('2i9oVJ7cr0lA$Ym6aoTQ7c',$,$,$,#13,(#45));
+#56=IFCZONE('1vO1KB3sP4mAebG3nKD0Nf',$,'Büros',$,$,$);
+#57=IFCRELASSIGNSTOGROUP('0kF7lWJIb7qRsKz2oo2r9K',$,$,$,(#45),$,#56);
+ENDSEC;
+END-ISO-10303-21;

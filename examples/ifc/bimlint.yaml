@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../schemas/v0.1/config.schema.json
+# A hand-written IFC4 file, checked against the Bundesbau profile.
+bimlint: "0.1"
+
+extends:
+  - ../bundesbau/profile
+
+context:
+  phase: LPH3
+  discipline: ARC

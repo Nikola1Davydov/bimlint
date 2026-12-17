@@ -120,11 +120,16 @@ An adapter MUST deliver:
 | `class` | The IFC class of the element in the schema of the model. An authoring tool's category is mapped to an IFC class (mapping `classes`, or the tool's IFC export settings). |
 | `attributes` | IFC attributes by their IFC name (`Name`, `Description`, `ObjectType`, `Tag`, `OverallWidth`, …). |
 | `properties` | **Effective** properties, keyed `PropertySet.Property`: the values of the element's type, replaced by the element's own values where it has them. `origin` MAY say where a value came from. Quantities (`Qto_*`) are properties too. |
-| `partOf` | The **direct** relations to the elements it is part of: `contained` (IfcRelContainedInSpatialStructure), `aggregated` (IfcRelAggregates), `group` (IfcRelAssignsToGroup, e.g. an IfcZone), `nested` (IfcRelNests), `fills` (a door or window in the opening of a wall). Every element named here is itself an element of the snapshot: storeys, buildings and zones are elements too. |
+| `partOf` | The **direct** relations to the elements it is part of: `contained` (IfcRelContainedInSpatialStructure), `aggregated` (IfcRelAggregates), `group` (IfcRelAssignsToGroup, e.g. an IfcZone), `nested` (IfcRelNests), `fills` (IfcRelFillsElement from a door or window to its opening, and IfcRelVoidsElement from the opening to the element it voids, so a door is part of its wall). Every element named here is itself an element of the snapshot: storeys, buildings and zones are elements too. |
 | values | Measures in **SI units** (metre, square metre, W/(m²·K), radian, …). `unit` names the SI unit and is informative. |
 
 A property that the element does not have is absent from `properties`. A property that exists
 without a value has the value `null`.
+
+An adapter for IFC files ([`packages/ifc`](../../packages/ifc)) makes every object of the model an
+element (products, spatial elements, groups such as zones, and the project), with its direct IFC
+attributes, the properties and quantities of its type replaced by its own, and its measures
+converted from the model's units to SI.
 
 `native` holds tool data an adapter wants to keep (`revit:elementId` to select an element later).
 Requirements never read it.

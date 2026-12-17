@@ -9,9 +9,6 @@
   "exports": {
     ".": "./dist/src/index.js"
   },
-  "bin": {
-    "bimlint": "./dist/src/cli.js"
-  },
   "files": [
     "dist/src",
     "data",
@@ -23,7 +20,8 @@
   "scripts": {
     "schemas": "node scripts/copy-schemas.mjs",
     "build": "npm run schemas && tsc -p tsconfig.json",
-    "test": "npm run build && node --test \"dist/test/**/*.test.js\"",
+    "test": "npm run build && npm run test:only",
+    "test:only": "node --test \"dist/test/**/*.test.js\"",
     "ifc-classes": "node scripts/gen-ifc-classes.mjs"
   },
   "dependencies": {

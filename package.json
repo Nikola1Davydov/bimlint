@@ -1,0 +1,10 @@
+{
+  "name": "bimlint-workspace",
+  "private": true,
+  "description": "Bimlint: the engine, the IFC adapter and the command line.",
+  "workspaces": ["packages/core", "packages/ifc", "packages/cli"],
+  "scripts": {
+    "build": "npm run build -w @bimlint/core && npm run build -w @bimlint/ifc && npm run build -w bimlint",
+    "test": "npm run build && npm run test:only -w @bimlint/core && npm run test:only -w @bimlint/ifc && npm run test:only -w bimlint"
+  }
+}

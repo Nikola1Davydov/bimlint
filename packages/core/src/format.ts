@@ -26,6 +26,10 @@ export function formatConsole(report: Report): string {
       lines.push(`  -     ${r.title ?? r.id}  [${r.id}, not applied: ${r.reason}]`);
       continue;
     }
+    if (!r.checked) {
+      lines.push(`  ·     ${r.title ?? r.id}  [no elements to check]`);
+      continue;
+    }
     const mark = r.failed ? "✗" : "✓";
     const extra = r.suppressed ? `, ${r.suppressed} accepted` : "";
     lines.push(`  ${mark} ${percent(r.passed ?? 0, r.checked ?? 0).padStart(5)} ${r.title ?? r.id}  [${r.passed} of ${r.checked}${extra}]`);

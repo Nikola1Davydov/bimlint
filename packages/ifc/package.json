@@ -1,0 +1,21 @@
+{
+  "name": "@bimlint/ifc",
+  "version": "0.1.0",
+  "description": "Bimlint adapter for IFC files: reads IFC2X3, IFC4 and IFC4X3 into a Bimlint snapshot.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": { ".": "./dist/src/index.js" },
+  "files": ["dist/src"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && npm run test:only",
+    "test:only": "node --test \"dist/test/**/*.test.js\""
+  },
+  "dependencies": {
+    "@bimlint/core": "0.1.0",
+    "web-ifc": "0.0.81"
+  }
+}

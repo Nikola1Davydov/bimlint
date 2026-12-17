@@ -42,3 +42,12 @@ export class IfcClasses {
     return false;
   }
 }
+
+const typeNames = new Map(
+  (JSON.parse(readFileSync(join(here, "..", "..", "data", "ifc-types.json"), "utf8")) as string[]).map((n) => [n.toUpperCase(), n]),
+);
+
+/** The defined type (IfcLabel, IfcLengthMeasure, …) as IFC spells it, from any letter case. */
+export function ifcTypeName(name: string): string | undefined {
+  return typeNames.get(name.toUpperCase());
+}

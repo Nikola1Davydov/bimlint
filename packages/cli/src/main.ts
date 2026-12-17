@@ -1,17 +1,18 @@
-#!/usr/bin/env node
-// bimlint check <snapshot.json> [--config bimlint.yaml] [--phase P] [--discipline D]
-//                [--format console|json] [--output report.json] [--write-baseline file]
+// bimlint check <model.ifc | model.snapshot.json> [options]
+// bimlint snapshot <model.ifc> [-o model.snapshot.json]
 // Exit codes (spec 9): 0 no errors, 1 at least one error, 2 a configuration or usage error.
 
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { ConfigError } from "./errors.js";
-import { formatConsole } from "./format.js";
-import { check, TOOL } from "./index.js";
+import { check, ConfigError, formatConsole, readDocument, TOOL } from "@bimlint/core";
+import type { Snapshot } from "@bimlint/core";
+import { readIfcFile } from "@bimlint/ifc";
 
-const usage = `Usage: bimlint check <model.snapshot.json> [options]
+const usage = `Usage:
+  bimlint check <model.ifc | model.snapshot.json> [options]
+  bimlint snapshot <model.ifc> [-o model.snapshot.json]
 
-Options:
+Options of check:
   -c, --config <file>          bimlint.yaml (default: ./bimlint.yaml)
       --phase <code>           overrides context.phase
       --discipline <code>      overrides context.discipline
@@ -21,7 +22,19 @@ Options:
   -h, --help
   -v, --version`;
 
-function main(argv: string[]): number {
+/** Reads a model: an IFC file through the adapter, anything else as a snapshot document. */
+export async function readModel(path: string): Promise<Snapshot> {
+  if (/\.ifc$/i.test(path)) {
+    try {
+      return await readIfcFile(path);
+    } catch (e) {
+      throw new ConfigError(`${path}: ${(e as Error).message}`);
+    }
+  }
+  return readDocument<Snapshot>(path, "snapshot");
+}
+
+export async function main(argv: string[]): Promise<number> {
   let parsed;
   try {
     parsed = parseArgs({
@@ -47,7 +60,8 @@ function main(argv: string[]): number {
     console.log(TOOL.version);
     return 0;
   }
-  if (values.help || positionals[0] !== "check" || positionals.length !== 2) {
+  const [command, model] = positionals;
+  if (values.help || !["check", "snapshot"].includes(command ?? "") || positionals.length !== 2) {
     (values.help ? console.log : console.error)(usage);
     return values.help ? 0 : 2;
   }
@@ -56,12 +70,20 @@ function main(argv: string[]): number {
     return 2;
   }
 
-  const context: Record<string, string> = {};
-  if (values.phase) context["phase"] = values.phase;
-  if (values.discipline) context["discipline"] = values.discipline;
-
   try {
-    const { report, warnings, fingerprints } = check({ config: values.config!, snapshot: positionals[1]!, context });
+    const snapshot = await readModel(model!);
+    if (command === "snapshot") {
+      const json = JSON.stringify(snapshot, null, 2) + "\n";
+      if (values.output) writeFileSync(values.output, json);
+      else process.stdout.write(json);
+      return 0;
+    }
+
+    const context: Record<string, string> = {};
+    if (values.phase) context["phase"] = values.phase;
+    if (values.discipline) context["discipline"] = values.discipline;
+
+    const { report, warnings, fingerprints } = check({ config: values.config!, snapshot, context });
     for (const w of warnings) console.error(`warning: ${w}`);
     const json = JSON.stringify(report, null, 2) + "\n";
     if (values.output) writeFileSync(values.output, json);
@@ -79,5 +101,3 @@ function main(argv: string[]): number {
     throw e;
   }
 }
-
-process.exitCode = main(process.argv.slice(2));

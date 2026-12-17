@@ -1,0 +1,231 @@
+{
+  "bimlint": "0.1",
+  "model": {
+    "schema": "IFC4",
+    "name": "Small project",
+    "source": {
+      "tool": "@bimlint/ifc",
+      "file": "small.ifc"
+    }
+  },
+  "elements": [
+    {
+      "id": "0YvctVUKr0kugbFTf53O9L",
+      "class": "IfcProject",
+      "attributes": {
+        "GlobalId": "0YvctVUKr0kugbFTf53O9L",
+        "Name": "Small project"
+      }
+    },
+    {
+      "id": "2AQjI5WAX8QvLu9Gm0VhPi",
+      "class": "IfcSite",
+      "attributes": {
+        "GlobalId": "2AQjI5WAX8QvLu9Gm0VhPi",
+        "Name": "Site",
+        "CompositionType": "ELEMENT"
+      },
+      "partOf": [
+        {
+          "id": "0YvctVUKr0kugbFTf53O9L",
+          "relation": "aggregated"
+        }
+      ]
+    },
+    {
+      "id": "1Rb0XoNnz4BAZbvJRV3yvN",
+      "class": "IfcBuilding",
+      "attributes": {
+        "GlobalId": "1Rb0XoNnz4BAZbvJRV3yvN",
+        "Name": "Building A",
+        "CompositionType": "ELEMENT"
+      },
+      "partOf": [
+        {
+          "id": "2AQjI5WAX8QvLu9Gm0VhPi",
+          "relation": "aggregated"
+        }
+      ]
+    },
+    {
+      "id": "0eA6m4fELI9QBIhP3wiLAp",
+      "class": "IfcBuildingStorey",
+      "attributes": {
+        "GlobalId": "0eA6m4fELI9QBIhP3wiLAp",
+        "Name": "EG",
+        "CompositionType": "ELEMENT",
+        "Elevation": {
+          "value": 0,
+          "dataType": "IfcLengthMeasure",
+          "unit": "m"
+        }
+      },
+      "partOf": [
+        {
+          "id": "1Rb0XoNnz4BAZbvJRV3yvN",
+          "relation": "aggregated"
+        }
+      ]
+    },
+    {
+      "id": "2Xk9pQ3r85Hv0mLwYt1aBc",
+      "class": "IfcWall",
+      "predefinedType": "SOLIDWALL",
+      "attributes": {
+        "GlobalId": "2Xk9pQ3r85Hv0mLwYt1aBc",
+        "Name": "IW 24 Beton",
+        "Tag": "W-01"
+      },
+      "properties": {
+        "Pset_WallCommon.FireRating": {
+          "value": "REI90",
+          "dataType": "IfcLabel",
+          "origin": "instance"
+        },
+        "Pset_WallCommon.ThermalTransmittance": {
+          "value": 0.24,
+          "dataType": "IfcThermalTransmittanceMeasure",
+          "origin": "type"
+        },
+        "Pset_WallCommon.LoadBearing": {
+          "value": true,
+          "dataType": "IfcBoolean",
+          "origin": "instance"
+        },
+        "Pset_WallCommon.IsExternal": {
+          "value": false,
+          "dataType": "IfcBoolean",
+          "origin": "instance"
+        }
+      },
+      "classifications": [
+        {
+          "system": "DIN 276",
+          "code": "331",
+          "name": "Tragende Außenwände"
+        }
+      ],
+      "materials": [
+        "Beton C30/37"
+      ],
+      "partOf": [
+        {
+          "id": "0eA6m4fELI9QBIhP3wiLAp",
+          "relation": "contained"
+        }
+      ]
+    },
+    {
+      "id": "1Zq8mN2bV6cX4zL0kJ9hGf",
+      "class": "IfcOpeningElement",
+      "predefinedType": "OPENING",
+      "attributes": {
+        "GlobalId": "1Zq8mN2bV6cX4zL0kJ9hGf",
+        "Name": "Opening"
+      },
+      "partOf": [
+        {
+          "id": "2Xk9pQ3r85Hv0mLwYt1aBc",
+          "relation": "fills"
+        }
+      ]
+    },
+    {
+      "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+      "class": "IfcDoor",
+      "predefinedType": "DOOR",
+      "attributes": {
+        "GlobalId": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+        "Name": "T 88.5",
+        "OverallHeight": {
+          "value": 2.135,
+          "dataType": "IfcPositiveLengthMeasure",
+          "unit": "m"
+        },
+        "OverallWidth": {
+          "value": 0.885,
+          "dataType": "IfcPositiveLengthMeasure",
+          "unit": "m"
+        }
+      },
+      "partOf": [
+        {
+          "id": "1Zq8mN2bV6cX4zL0kJ9hGf",
+          "relation": "fills"
+        },
+        {
+          "id": "0eA6m4fELI9QBIhP3wiLAp",
+          "relation": "contained"
+        }
+      ]
+    },
+    {
+      "id": "0XkLjSgSOUpTP$j33ZyXOi",
+      "class": "IfcSpace",
+      "predefinedType": "INTERNAL",
+      "attributes": {
+        "GlobalId": "0XkLjSgSOUpTP$j33ZyXOi",
+        "Name": "01.012",
+        "Description": "Büro",
+        "CompositionType": "ELEMENT"
+      },
+      "properties": {
+        "Qto_SpaceBaseQuantities.NetFloorArea": {
+          "value": 18.4,
+          "dataType": "IfcAreaMeasure",
+          "unit": "m2",
+          "origin": "instance"
+        },
+        "Qto_SpaceBaseQuantities.GrossPerimeter": {
+          "value": 17.6,
+          "dataType": "IfcLengthMeasure",
+          "unit": "m",
+          "origin": "instance"
+        }
+      },
+      "partOf": [
+        {
+          "id": "0eA6m4fELI9QBIhP3wiLAp",
+          "relation": "aggregated"
+        },
+        {
+          "id": "1vO1KB3sP4mAebG3nKD0Nf",
+          "relation": "group"
+        }
+      ]
+    },
+    {
+      "id": "37O8QuKEh6D0JCk39QmJWi",
+      "class": "IfcBuildingElementProxy",
+      "attributes": {
+        "GlobalId": "37O8QuKEh6D0JCk39QmJWi",
+        "Name": "Generic Model 1"
+      },
+      "properties": {
+        "Office_Proxy.Status": {
+          "value": null,
+          "origin": "instance"
+        },
+        "Office_Proxy.Fabrikat": {
+          "value": "Hersteller A",
+          "dataType": "IfcLabel",
+          "origin": "instance"
+        }
+      },
+      "partOf": [
+        {
+          "id": "0eA6m4fELI9QBIhP3wiLAp",
+          "relation": "contained"
+        }
+      ]
+    },
+    {
+      "id": "1vO1KB3sP4mAebG3nKD0Nf",
+      "class": "IfcZone",
+      "attributes": {
+        "GlobalId": "1vO1KB3sP4mAebG3nKD0Nf",
+        "Name": "Büros"
+      }
+    }
+  ]
+}

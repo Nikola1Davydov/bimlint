@@ -1,0 +1,563 @@
+{
+  "bimlint": "0.1",
+  "tool": {
+    "name": "bimlint",
+    "version": "0.1.0"
+  },
+  "model": {
+    "schema": "IFC4",
+    "name": "Small project",
+    "source": {
+      "tool": "@bimlint/ifc",
+      "file": "model.ifc"
+    }
+  },
+  "context": {
+    "phase": "LPH3",
+    "discipline": "ARC"
+  },
+  "profiles": [
+    {
+      "id": "@examples/bundesbau-arbeitshilfen",
+      "version": "0.1.0",
+      "prefix": "bund",
+      "source": {
+        "document": "BIM-Handbuch für Bundesbauten — Arbeitshilfen",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/"
+      }
+    }
+  ],
+  "summary": {
+    "elements": 10,
+    "elementsChecked": 10,
+    "elementsPassed": 7,
+    "rulesApplied": 21,
+    "rulesSkipped": 0,
+    "errors": 8,
+    "warnings": 3,
+    "infos": 0,
+    "suppressed": 0
+  },
+  "rules": [
+    {
+      "id": "bund/global-id-format",
+      "title": "Jedes Modellelement hat eine IFC-GUID mit 22 Zeichen",
+      "severity": "error",
+      "applied": true,
+      "checked": 10,
+      "passed": 10,
+      "failed": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/global-id-unique",
+      "title": "Keine zwei Modellelemente haben dieselbe GUID",
+      "severity": "error",
+      "applied": true,
+      "checked": 10,
+      "passed": 10,
+      "failed": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/element-on-storey",
+      "title": "Bauteile sind einem Geschoss zugeordnet",
+      "severity": "error",
+      "applied": true,
+      "checked": 3,
+      "passed": 3,
+      "failed": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/element-cost-group",
+      "title": "Modellelemente sind nach DIN 276 klassifiziert",
+      "severity": "warning",
+      "applied": true,
+      "checked": 3,
+      "passed": 1,
+      "failed": 2,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/wall-load-bearing-known",
+      "title": "Bei Wänden ist angegeben, ob sie tragend sind",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 1,
+      "failed": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/wall-external-known",
+      "title": "Bei Wänden ist angegeben, ob sie Außenwände sind",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 1,
+      "failed": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/column-load-bearing-known",
+      "title": "Bei Stützen ist angegeben, ob sie tragend sind",
+      "severity": "error",
+      "applied": true,
+      "checked": 0,
+      "passed": 0,
+      "failed": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/storey-name-no-spaces",
+      "title": "Geschossbezeichnungen enthalten keine Leerzeichen",
+      "severity": "warning",
+      "applied": true,
+      "checked": 1,
+      "passed": 1,
+      "failed": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/proxy-named",
+      "title": "Platzhalter-Volumenkörper (Proxy) sind eindeutig bezeichnet",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 1,
+      "failed": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/space-number",
+      "title": "Räume haben eine Raumnummer",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 1,
+      "failed": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/space-number-unique",
+      "title": "Raumnummern sind eindeutig",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 1,
+      "failed": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/space-in-zone",
+      "title": "Räume sind einer Raumgruppe (IfcZone) zugeordnet",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 1,
+      "failed": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/space-quantities",
+      "title": "Räume haben Grundfläche, Umfang und Volumen",
+      "severity": "warning",
+      "applied": true,
+      "checked": 1,
+      "passed": 0,
+      "failed": 1,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/door-external-known",
+      "title": "Bei Türen ist angegeben, ob sie Außenbauteile sind",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 0,
+      "failed": 1,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/door-reference",
+      "title": "Türen haben eine Typbezeichnung (Reference)",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 0,
+      "failed": 1,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/door-fire-rating",
+      "title": "Türen haben eine Feuerwiderstandsklasse F30, F60 oder F90",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 0,
+      "failed": 1,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/door-acoustic-rating",
+      "title": "Türen haben eine Schallschutzangabe",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 0,
+      "failed": 1,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/door-handing",
+      "title": "Türen haben einen Anschlag DIN L oder DIN R",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 0,
+      "failed": 1,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/door-leaf-count",
+      "title": "Bei Türen ist die Anzahl der Flügel angegeben",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 0,
+      "failed": 1,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/door-operation",
+      "title": "Bei Türen ist die Öffnungsart angegeben",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 0,
+      "failed": 1,
+      "suppressed": 0
+    },
+    {
+      "id": "bund/door-clear-width",
+      "title": "Die Türöffnungsbreite ist mindestens 800 mm",
+      "severity": "error",
+      "applied": true,
+      "checked": 1,
+      "passed": 0,
+      "failed": 1,
+      "suppressed": 0
+    }
+  ],
+  "classes": [
+    {
+      "class": "IfcProject",
+      "checked": 1,
+      "passed": 1
+    },
+    {
+      "class": "IfcSite",
+      "checked": 1,
+      "passed": 1
+    },
+    {
+      "class": "IfcBuilding",
+      "checked": 1,
+      "passed": 1
+    },
+    {
+      "class": "IfcBuildingStorey",
+      "checked": 1,
+      "passed": 1
+    },
+    {
+      "class": "IfcWall",
+      "checked": 1,
+      "passed": 1
+    },
+    {
+      "class": "IfcOpeningElement",
+      "checked": 1,
+      "passed": 1
+    },
+    {
+      "class": "IfcDoor",
+      "checked": 1,
+      "passed": 0
+    },
+    {
+      "class": "IfcSpace",
+      "checked": 1,
+      "passed": 0
+    },
+    {
+      "class": "IfcBuildingElementProxy",
+      "checked": 1,
+      "passed": 0
+    },
+    {
+      "class": "IfcZone",
+      "checked": 1,
+      "passed": 1
+    }
+  ],
+  "diagnostics": [
+    {
+      "rule": "bund/element-cost-group",
+      "severity": "warning",
+      "element": {
+        "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+        "class": "IfcDoor",
+        "name": "T 88.5"
+      },
+      "subject": "classification",
+      "problem": "missing",
+      "message": "classification DIN 276 is missing.",
+      "source": {
+        "document": "Arbeitshilfe Modellierungsvorgaben",
+        "edition": "Oktober 2023",
+        "section": "2.3.5",
+        "page": "22",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf"
+      },
+      "fingerprint": "18976b531f5942e9"
+    },
+    {
+      "rule": "bund/element-cost-group",
+      "severity": "warning",
+      "element": {
+        "id": "37O8QuKEh6D0JCk39QmJWi",
+        "class": "IfcBuildingElementProxy",
+        "name": "Generic Model 1"
+      },
+      "subject": "classification",
+      "problem": "missing",
+      "message": "classification DIN 276 is missing.",
+      "source": {
+        "document": "Arbeitshilfe Modellierungsvorgaben",
+        "edition": "Oktober 2023",
+        "section": "2.3.5",
+        "page": "22",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf"
+      },
+      "fingerprint": "558ccff0577fed37"
+    },
+    {
+      "rule": "bund/space-quantities",
+      "severity": "warning",
+      "element": {
+        "id": "0XkLjSgSOUpTP$j33ZyXOi",
+        "class": "IfcSpace",
+        "name": "01.012"
+      },
+      "subject": "Qto_SpaceBaseQuantities.NetVolume",
+      "problem": "missing",
+      "expected": {
+        "minExclusive": "0 m3"
+      },
+      "message": "Qto_SpaceBaseQuantities.NetVolume is missing.",
+      "source": {
+        "document": "Arbeitshilfe Modellierungsvorgaben",
+        "edition": "Oktober 2023",
+        "section": "2.3.3",
+        "page": "20",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-10_BIM_AH_Modellierungsvorgaben.pdf"
+      },
+      "fingerprint": "1e7895540a8e5f9b"
+    },
+    {
+      "rule": "bund/door-external-known",
+      "severity": "error",
+      "element": {
+        "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+        "class": "IfcDoor",
+        "name": "T 88.5"
+      },
+      "subject": "Pset_DoorCommon.IsExternal",
+      "problem": "missing",
+      "expected": {
+        "dataType": "IfcBoolean"
+      },
+      "message": "Pset_DoorCommon.IsExternal is missing.",
+      "source": {
+        "document": "Arbeitshilfe Modellprüfung",
+        "edition": "Juni 2023",
+        "section": "4.2",
+        "page": "24",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf"
+      },
+      "fingerprint": "ba03bcbebdbc3267"
+    },
+    {
+      "rule": "bund/door-reference",
+      "severity": "error",
+      "element": {
+        "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+        "class": "IfcDoor",
+        "name": "T 88.5"
+      },
+      "subject": "Pset_DoorCommon.Reference",
+      "problem": "missing",
+      "message": "Pset_DoorCommon.Reference is missing.",
+      "source": {
+        "document": "Arbeitshilfe Modellprüfung",
+        "edition": "Juni 2023",
+        "section": "4.2",
+        "page": "25",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf"
+      },
+      "fingerprint": "5baaa984bfa616cf"
+    },
+    {
+      "rule": "bund/door-fire-rating",
+      "severity": "error",
+      "element": {
+        "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+        "class": "IfcDoor",
+        "name": "T 88.5"
+      },
+      "subject": "Pset_DoorCommon.FireRating",
+      "problem": "missing",
+      "expected": {
+        "in": [
+          "F30",
+          "F60",
+          "F90"
+        ]
+      },
+      "message": "Pset_DoorCommon.FireRating is missing.",
+      "source": {
+        "document": "Arbeitshilfe Modellprüfung",
+        "edition": "Juni 2023",
+        "section": "4.2",
+        "page": "25",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf"
+      },
+      "fingerprint": "4272a41b78992938"
+    },
+    {
+      "rule": "bund/door-acoustic-rating",
+      "severity": "error",
+      "element": {
+        "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+        "class": "IfcDoor",
+        "name": "T 88.5"
+      },
+      "subject": "Pset_DoorCommon.AcousticRating",
+      "problem": "missing",
+      "message": "Pset_DoorCommon.AcousticRating is missing.",
+      "source": {
+        "document": "Arbeitshilfe Modellprüfung",
+        "edition": "Juni 2023",
+        "section": "4.2",
+        "page": "25",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf"
+      },
+      "fingerprint": "05d7113b16c83318"
+    },
+    {
+      "rule": "bund/door-handing",
+      "severity": "error",
+      "element": {
+        "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+        "class": "IfcDoor",
+        "name": "T 88.5"
+      },
+      "subject": "ePset_EigenschaftssatzTüren.Anschlag",
+      "problem": "missing",
+      "expected": {
+        "in": [
+          "DIN L",
+          "DIN R"
+        ]
+      },
+      "message": "ePset_EigenschaftssatzTüren.Anschlag is missing.",
+      "source": {
+        "document": "Arbeitshilfe Modellprüfung",
+        "edition": "Juni 2023",
+        "section": "4.2",
+        "page": "25",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf"
+      },
+      "fingerprint": "4452c19939cf6a8d"
+    },
+    {
+      "rule": "bund/door-leaf-count",
+      "severity": "error",
+      "element": {
+        "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+        "class": "IfcDoor",
+        "name": "T 88.5"
+      },
+      "subject": "ePset_EigenschaftssatzTüren.Anzahl Flügel",
+      "problem": "missing",
+      "expected": {
+        "in": [
+          "einflügelig",
+          "mehrflüglig"
+        ]
+      },
+      "message": "ePset_EigenschaftssatzTüren.Anzahl Flügel is missing.",
+      "source": {
+        "document": "Arbeitshilfe Modellprüfung",
+        "edition": "Juni 2023",
+        "section": "4.2",
+        "page": "24",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf"
+      },
+      "fingerprint": "1304a4167f27e1e6"
+    },
+    {
+      "rule": "bund/door-operation",
+      "severity": "error",
+      "element": {
+        "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+        "class": "IfcDoor",
+        "name": "T 88.5"
+      },
+      "subject": "ePset_EigenschaftssatzTüren.Öffnungsart",
+      "problem": "missing",
+      "expected": {
+        "in": [
+          "Drehtür",
+          "Falttür",
+          "Schiebetür"
+        ]
+      },
+      "message": "ePset_EigenschaftssatzTüren.Öffnungsart is missing.",
+      "source": {
+        "document": "Arbeitshilfe Modellprüfung",
+        "edition": "Juni 2023",
+        "section": "4.2",
+        "page": "25",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf"
+      },
+      "fingerprint": "9f6fb8db1de9901b"
+    },
+    {
+      "rule": "bund/door-clear-width",
+      "severity": "error",
+      "element": {
+        "id": "0Kl9Mn0Op1Qr2St3Uv4Wx5",
+        "class": "IfcDoor",
+        "name": "T 88.5"
+      },
+      "subject": "ePset_EigenschaftssatzTüren.Türöffnungsbreite",
+      "problem": "missing",
+      "expected": {
+        "min": "800 mm"
+      },
+      "message": "ePset_EigenschaftssatzTüren.Türöffnungsbreite is missing.",
+      "source": {
+        "document": "Arbeitshilfe Modellprüfung",
+        "edition": "Juni 2023",
+        "section": "2.3",
+        "page": "9",
+        "url": "https://fib-bund.de/Inhalt/Themen/BIM_fuer_Bundesbauten/2023-06_BIM_AH_Modellpr%C3%BCfung.pdf"
+      },
+      "fingerprint": "54a3c402a0b3ec92"
+    }
+  ],
+  "suppressed": []
+}
