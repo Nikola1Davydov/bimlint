@@ -14,6 +14,8 @@ export { loadProject } from "./load.js";
 export type { LoadOptions, Project, Rule, LoadedProfile } from "./load.js";
 export { readDocument, parseYaml } from "./documents.js";
 export { formatConsole } from "./format.js";
+export { exportIds } from "./ids.js";
+export type { IdsExport, IdsExportOptions, NotCarried } from "./ids.js";
 export { IfcClasses, ifcTypeName } from "./ifc.js";
 export { parseQuantity, unitOf } from "./units.js";
 export * from "./model.js";

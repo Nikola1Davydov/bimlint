@@ -148,6 +148,24 @@ describe("partOf", () => {
     assert.deepEqual(problems(d), ["local/z d1 partOf not-part-of"]);
   });
 
+  test("contained: a part of an aggregate is where the aggregate is contained", () => {
+    // Found by the cross-check with IDS (tools/ids-crosscheck): IFC contains the whole, not its parts.
+    const m = [
+      ...model,
+      { id: "asm", class: "IfcElementAssembly", partOf: [{ id: "eg", relation: "contained" }] },
+      { id: "b1", class: "IfcBeam", partOf: [{ id: "asm", relation: "aggregated" }] },
+      { id: "sp", class: "IfcSpace", partOf: [{ id: "eg", relation: "aggregated" }] },
+      { id: "b2", class: "IfcBeam", partOf: [{ id: "sp", relation: "contained" }] },
+    ] as never[];
+    const req = (cls: string) => `  - id: c\n    title: t\n    for: { class: IfcBeam }\n    require:\n      partOf: { class: ${cls}, relation: contained }\n`;
+    // b2 is contained in a space; the space's place on the storey does not count.
+    assert.deepEqual(problems(run(req("IfcBuildingStorey"), m)), ["local/c b2 partOf not-part-of"]);
+    assert.deepEqual(problems(run(req("IfcSpace"), m)), ["local/c b1 partOf not-part-of"]);
+    // Without a relation, any chain counts: both beams are on the storey.
+    const any = `  - id: c\n    title: t\n    for: { class: IfcBeam }\n    require:\n      partOf: { class: IfcBuildingStorey }\n`;
+    assert.deepEqual(problems(run(any, m)), []);
+  });
+
   test("as a condition of where", () => {
     const r = run(`  - id: w\n    title: t\n    for:\n      class: IfcWall\n      where:\n        partOf: { class: IfcSite }\n    prohibited: true\n`, model);
     assert.deepEqual(problems(r), ["local/w w1 null prohibited-element"]);

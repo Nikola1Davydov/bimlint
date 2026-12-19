@@ -1,0 +1,25 @@
+{
+  "comment": "Documented differences between Bimlint and ifctester on model.ifc. Every other difference fails the cross-check.",
+  "differences": [
+    {
+      "rule": "local/reference-present",
+      "element": "0000000000000000000004",
+      "why": "blank text: Bimlint treats text of only white space as empty (spec 5.2), IDS as a value"
+    },
+    {
+      "rule": "local/reference-identifier",
+      "element": "0000000000000000000004",
+      "why": "blank text: Bimlint reports it as empty before it checks the data type (spec 5.2, 8), IDS checks the data type of the value"
+    },
+    {
+      "rule": "local/reference-optional-pattern",
+      "element": "0000000000000000000004",
+      "why": "blank text: an optional Bimlint condition treats an empty value as absent (spec 4.3), IDS checks the pattern on it"
+    },
+    {
+      "rule": "local/overall-width",
+      "element": "000000000000000000000B",
+      "why": "ifctester 0.9 compares attribute measures in the model's units (799 mm passes min 0.8); IDS 1.0 and Bimlint use SI units, so 0.799 m fails"
+    }
+  ]
+}

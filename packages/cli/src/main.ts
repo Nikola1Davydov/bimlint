@@ -1,16 +1,18 @@
 // bimlint check <model.ifc | model.snapshot.json> [options]
 // bimlint snapshot <model.ifc> [-o model.snapshot.json]
+// bimlint ids [-c bimlint.yaml] [--schema IFC4] [-o requirements.ids]
 // Exit codes (spec 9): 0 no errors, 1 at least one error, 2 a configuration or usage error.
 
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { check, ConfigError, formatConsole, readDocument, TOOL } from "@bimlint/core";
-import type { Snapshot } from "@bimlint/core";
+import { check, ConfigError, exportIds, formatConsole, loadProject, readDocument, TOOL } from "@bimlint/core";
+import type { IfcSchema, Snapshot } from "@bimlint/core";
 import { readIfcFile } from "@bimlint/ifc";
 
 const usage = `Usage:
   bimlint check <model.ifc | model.snapshot.json> [options]
   bimlint snapshot <model.ifc> [-o model.snapshot.json]
+  bimlint ids [options]          writes the rules that apply in the context as IDS 1.0
 
 Options of check:
   -c, --config <file>          bimlint.yaml (default: ./bimlint.yaml)
@@ -19,6 +21,9 @@ Options of check:
   -f, --format <console|json>  output format (default: console)
   -o, --output <file>          write the JSON report to a file as well
       --write-baseline <file>  write the fingerprints of all problems as a baseline
+
+Options of ids: -c, --phase, --discipline, -o as above, and
+      --schema <IFC2X3|IFC4|IFC4X3_ADD2>  the IFC schema of the IDS (default: IFC4)
   -h, --help
   -v, --version`;
 
@@ -47,6 +52,7 @@ export async function main(argv: string[]): Promise<number> {
         format: { type: "string", short: "f", default: "console" },
         output: { type: "string", short: "o" },
         "write-baseline": { type: "string" },
+        schema: { type: "string", default: "IFC4" },
         help: { type: "boolean", short: "h" },
         version: { type: "boolean", short: "v" },
       },
@@ -61,7 +67,8 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const [command, model] = positionals;
-  if (values.help || !["check", "snapshot"].includes(command ?? "") || positionals.length !== 2) {
+  const arity = command === "ids" ? 1 : 2;
+  if (values.help || !["check", "snapshot", "ids"].includes(command ?? "") || positionals.length !== arity) {
     (values.help ? console.log : console.error)(usage);
     return values.help ? 0 : 2;
   }
@@ -70,7 +77,32 @@ export async function main(argv: string[]): Promise<number> {
     return 2;
   }
 
+  const context: Record<string, string> = {};
+  if (values.phase) context["phase"] = values.phase;
+  if (values.discipline) context["discipline"] = values.discipline;
+
   try {
+    if (command === "ids") {
+      const schema = values.schema as IfcSchema;
+      if (!["IFC2X3", "IFC4", "IFC4X3_ADD2"].includes(schema)) {
+        console.error(`unknown schema ${schema}\n\n${usage}`);
+        return 2;
+      }
+      const project = loadProject(values.config!, { context });
+      let result;
+      try {
+        result = exportIds(project, { schema });
+      } catch (e) {
+        throw new ConfigError((e as Error).message);
+      }
+      for (const n of result.notCarried) {
+        console.error(`not carried: ${n.rule}: ${n.what}${n.ruleDropped ? " (rule not exported)" : ""}`);
+      }
+      if (values.output) writeFileSync(values.output, result.xml);
+      else process.stdout.write(result.xml);
+      return 0;
+    }
+
     const snapshot = await readModel(model!);
     if (command === "snapshot") {
       const json = JSON.stringify(snapshot, null, 2) + "\n";
@@ -78,10 +110,6 @@ export async function main(argv: string[]): Promise<number> {
       else process.stdout.write(json);
       return 0;
     }
-
-    const context: Record<string, string> = {};
-    if (values.phase) context["phase"] = values.phase;
-    if (values.discipline) context["discipline"] = values.discipline;
 
     const { report, warnings, fingerprints } = check({ config: values.config!, snapshot, context });
     for (const w of warnings) console.error(`warning: ${w}`);

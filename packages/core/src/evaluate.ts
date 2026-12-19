@@ -272,8 +272,36 @@ export class Evaluator {
     return first;
   }
 
+  private matchesPart(parent: Element, c: PartOfConstraint): boolean {
+    return this.classes.isA(parent.class, c.class) && (!c.predefinedType || parent.predefinedType === c.predefinedType);
+  }
+
+  /**
+   * The spatial containers of an element (spec 4.2): where it is contained, or, for a part of an
+   * aggregate that is not contained itself, where the aggregate is, as IFC places such parts.
+   */
+  private containers(el: Element, seen = new Set<string>()): Element[] {
+    if (seen.has(el.id)) return [];
+    seen.add(el.id);
+    const links = el.partOf ?? [];
+    const contained = links.filter((l) => l.relation === "contained");
+    const via = contained.length ? contained : links.filter((l) => l.relation === "aggregated");
+    const result: Element[] = [];
+    for (const l of via) {
+      const parent = this.byId.get(l.id);
+      if (!parent) {
+        this.warn(`element ${el.id} is part of ${l.id}, which is not in the snapshot`);
+        continue;
+      }
+      if (contained.length) result.push(parent);
+      else result.push(...this.containers(parent, seen));
+    }
+    return result;
+  }
+
   /** True when the element is part of an element of the class, directly or through a chain. */
   private isPartOf(el: Element, c: PartOfConstraint): boolean {
+    if (c.relation === "contained") return this.containers(el).some((p) => this.matchesPart(p, c));
     const seen = new Set<string>([el.id]);
     let frontier = [el];
     while (frontier.length) {
@@ -288,9 +316,7 @@ export class Evaluator {
             this.warn(`element ${e.id} is part of ${rel.id}, which is not in the snapshot`);
             continue;
           }
-          if (this.classes.isA(parent.class, c.class) && (!c.predefinedType || parent.predefinedType === c.predefinedType)) {
-            return true;
-          }
+          if (this.matchesPart(parent, c)) return true;
           next.push(parent);
         }
       }

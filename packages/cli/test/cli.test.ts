@@ -28,3 +28,12 @@ test("usage and configuration errors exit with 2", async () => {
   assert.equal(await main(["check", join(example, "model.ifc"), "-c", join(example, "missing.yaml")]), 2);
   assert.equal(await main(["check", join(example, "model.ifc"), "-f", "xml"]), 2);
 });
+
+test("ids: the example's rules as IDS, for a schema", async () => {
+  const out = join(mkdtempSync(join(tmpdir(), "bimlint-cli-")), "requirements.ids");
+  assert.equal(await main(["ids", "-c", join(example, "bimlint.yaml"), "--schema", "IFC4", "-o", out]), 0);
+  const xml = readFileSync(out, "utf8");
+  assert.equal((xml.match(/<specification /g) ?? []).length, 21);
+  assert.match(xml, /identifier="bund\/door-clear-width"/);
+  assert.equal(await main(["ids", "-c", join(example, "bimlint.yaml"), "--schema", "IFC5"]), 2);
+});

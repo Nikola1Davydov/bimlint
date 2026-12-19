@@ -41,6 +41,13 @@ export class IfcClasses {
     }
     return false;
   }
+
+  /** `cls` and all its subtypes, as the schema spells them; only `cls` when the schema does not know it. */
+  subtypes(cls: string): string[] {
+    const root = this.canonical(cls);
+    if (!root) return [cls];
+    return [...this.supertypes.keys()].filter((n) => this.isA(n, root));
+  }
 }
 
 const typeNames = new Map(

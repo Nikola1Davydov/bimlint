@@ -185,7 +185,7 @@ requirements:
 | `"@Name"` (starts with `@`) | The IFC attribute `Name`. |
 | `classification` | `{ system, code }`: the element has a classification reference in `system` whose code matches `code`. |
 | `material` | The element has a material whose name matches. |
-| `partOf` | `{ class, predefinedType?, relation? }`: the element is part of an element of that class (subtypes included), directly or through a chain of relations. With `relation`, only that relation counts. `partOf: { class: IfcBuildingStorey }` — the element is on a storey. |
+| `partOf` | `{ class, predefinedType?, relation? }`: the element is part of an element of that class (subtypes included), directly or through a chain of relations. With `relation`, only that relation counts, through a chain of it, except `contained`: the element's **container** is of that class, where the container is the spatial element the element is contained in or, for a part of an aggregate that is not contained itself, the container of the aggregate (IFC contains the whole, not its parts). The container's own place in the spatial structure does not count: a wall contained in a storey is not `contained` in the building. `partOf: { class: IfcBuildingStorey }` — the element is on a storey. |
 
 The value is a constraint ([4.3](#43-constraints)). All conditions of a map must hold.
 
@@ -466,6 +466,38 @@ the SHA-256 of `rule`, `element.id` and `subject` (empty text when null), joined
 (`\n`), in UTF-8. It does not change when the value changes, so a baseline keeps suppressing a
 problem until it is fixed.
 
+### 9.4 What a report claims
+
+A report claims exactly this: every rule it lists as applied was evaluated, by the procedure of
+[section 8](#8-evaluation), on every element of the **snapshot** that the rule selects; an element
+it checked without a diagnostic of the rule satisfies the rule's conditions **as the snapshot shows
+them**. Everything else is an assumption, and a report, its views and its users SHOULD NOT claim
+more:
+
+- **The snapshot is not the model.** The adapter that made it is trusted. The IFC adapter
+  ([section 3](#3-model-snapshot)) reads the file with web-ifc and converts measures with the units
+  it finds in the project; relationship objects, property sets and type objects are not elements
+  (a rule for `IfcRoot` checks objects only), geometry is not read, and properties other than
+  single values, enumerated values and quantities (bounded, list, table, reference and complex
+  properties) are absent, so a requirement on them reports them as missing.
+- **A rule that checked no element says nothing.** `checked: 0` is not a pass; views show it as
+  "no elements to check", not as compliance.
+- **A profile is a translation.** A requirement says what its `source` says only as far as its
+  author translated it; the source document governs. Requirements that data cannot express are not
+  in the profile at all.
+- **Suppressed problems are still problems.** Exceptions and the baseline hide them from the result,
+  and the report lists them (`suppressed`).
+- **One model cannot show history.** Whether an id is stable between exports, or a value changed
+  since the last delivery, is not checked.
+
+The reference engine also trusts the tables it is built from: the IFC class hierarchies and defined
+types generated from the EXPRESS schemas, the units of [5.3](#53-units), and its translation of XML
+Schema patterns to JavaScript expressions. It is tested two ways: against the conformance cases
+([section 11](#11-conformance)), and against an independent implementation of IDS, the IDS checker of
+IfcOpenShell (ifctester), on the same IFC files ([`tools/ids-crosscheck`](../../tools/ids-crosscheck)):
+for every rule that IDS can carry, both must select the same elements and fail the same ones, or the
+difference is documented there.
+
 ## 10. IDS
 
 Bimlint exports and imports [IDS 1.0](https://github.com/buildingSMART/IDS) for checking tools that
@@ -485,7 +517,23 @@ read it. A requirement maps to one IDS specification:
 | `when` | not in IDS: an export is made **for a context**, and contains the rules that apply in it |
 | `severity`, overrides, exceptions, baseline | not in IDS: not exported |
 
-The details of import and export are specified with the first implementation.
+Export (`bimlint ids`, [`packages/core/src/ids.ts`](../../packages/core/src/ids.ts)) is made for an IFC
+schema as well as a context: subtypes are listed from that schema, rules that do not apply or are
+`off` are left out, and every specification gets the rule id as its `identifier`. A part of a rule
+that IDS cannot say is reported as **not carried** instead of being dropped silently: `unique`,
+the IFC aliases of a property from the mapping, a `dataType` on an attribute, overrides; a rule
+that cannot be written at all (an `optional` or `prohibited` condition under `where`, numeric and
+text constraints on one value) is not exported and is reported too.
+
+What an IDS checker reports for an exported rule differs from Bimlint in these points, all found by
+the cross-check:
+
+| Case | Bimlint | IDS 1.0 |
+| --- | --- | --- |
+| Text of only white space | empty ([5.2](#52-empty-values)): fails a required condition, absent for an optional one | a value |
+| Rule for `IfcRoot` or another class above `IfcObjectDefinition` | checks the elements of the snapshot | also checks relationships, property sets and type objects |
+
+Import is specified with its implementation.
 
 ## 11. Conformance
 

@@ -7,6 +7,8 @@
 - Run `npm run validate` in `tools/validate` after every change to a document or schema. Files in a
   folder named `invalid` must be rejected; add one there for each rule the schema enforces.
 - Run `npm test` at the root after every change to the code: it builds and tests every package.
+- After a change to the engine, the IDS export or the IFC adapter, run the IDS cross-check
+  (`tools/ids-crosscheck/README.md`). A new difference is fixed or documented with its reason.
 - `packages/core` knows no file format of any tool; adapters (`packages/ifc`, later Revit) produce
   snapshots. Never make the core depend on an adapter.
 - Expected reports (`*.report.json`) are the conformance cases: `npm test` checks

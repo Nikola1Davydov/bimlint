@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../../schemas/v0.1/config.schema.json
+# Requirements for model.ifc: each one aims at the edge cases of make_model.py.
+bimlint: "0.1"
+
+requirements:
+  - id: reference-present
+    title: Walls have a reference
+    for: { class: IfcWall }
+    require:
+      Pset_WallCommon.Reference: null
+
+  - id: reference-optional-pattern
+    title: A reference, if there is one, starts with a letter
+    for: { class: IfcWall }
+    require:
+      Pset_WallCommon.Reference: { pattern: "[A-Z].*", optional: true }
+
+  - id: reference-identifier
+    title: The reference is an IfcIdentifier
+    for: { class: IfcWall }
+    require:
+      Pset_WallCommon.Reference: { dataType: IfcIdentifier }
+
+  - id: load-bearing-true
+    title: Walls are load-bearing
+    for: { class: IfcWall }
+    require:
+      Pset_WallCommon.LoadBearing: true
+
+  - id: load-bearing-boolean
+    title: Load-bearing is a boolean
+    for: { class: IfcWall }
+    require:
+      Pset_WallCommon.LoadBearing: { dataType: IfcBoolean }
+
+  - id: fire-rating
+    title: Fire rating from the type or the wall
+    for: { class: IfcWall }
+    require:
+      Pset_WallCommon.FireRating: [REI30, REI60]
+
+  - id: external-walls-referenced
+    title: External walls have a reference
+    for:
+      class: IfcWall
+      where:
+        Pset_WallCommon.IsExternal: true
+    require:
+      Pset_WallCommon.Reference: { pattern: "AW-.*" }
+
+  - id: clear-width
+    title: Clear width at least 800 mm
+    for: { class: IfcDoor }
+    require:
+      Pset_DoorCommon_X.ClearWidth: { min: 800 mm }
+
+  - id: overall-width
+    title: Overall width attribute at least 0.8 m
+    for: { class: IfcDoor }
+    require:
+      "@OverallWidth": { min: 0.8 m }
+
+  - id: handing
+    title: Handing L or R
+    for: { class: IfcDoor }
+    require:
+      Pset_X.Handing: [L, R]
+
+  - id: column-named
+    title: Columns have a name
+    for: { class: IfcColumn }
+    require:
+      "@Name": null
+
+  - id: pendulum-columns
+    title: User-defined column types are named
+    for: { class: IfcColumn, predefinedType: Pendelstütze }
+    require:
+      "@Name": { pattern: "col-.*" }
+
+  - id: beam-on-storey
+    title: Beams are on a storey
+    for: { class: IfcBeam }
+    require:
+      partOf: { class: IfcBuildingStorey }
+
+  - id: beam-contained-on-storey
+    title: Beams are contained in a storey
+    for: { class: IfcBeam }
+    require:
+      partOf: { class: IfcBuildingStorey, relation: contained }
+
+  - id: slab-cost-group
+    title: Slabs have a DIN 276 cost group
+    for: { class: IfcSlab }
+    require:
+      classification:
+        system: DIN 276
+        code: { pattern: "[34][0-9]{2}" }
+
+  - id: covering-material
+    title: Coverings have a material
+    for: { class: IfcCovering }
+    require:
+      material: null
+
+  - id: covering-screed
+    title: Coverings have screed or concrete
+    for: { class: IfcCovering }
+    require:
+      material: [Estrich, Beton C30/37]
+
+  - id: no-proxies
+    title: No proxies
+    for: { class: IfcBuildingElementProxy }
+    prohibited: true
+
+  - id: no-handing-on-walls
+    title: Walls have no handing
+    for: { class: IfcWall }
+    require:
+      Pset_X.Handing: { prohibited: true }
