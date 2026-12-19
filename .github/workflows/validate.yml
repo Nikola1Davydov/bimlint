@@ -57,3 +57,10 @@ jobs:
         run: python -I tools/ids-crosscheck/crosscheck.py tools/ids-crosscheck/cases/model.ifc -c tools/ids-crosscheck/cases/bimlint.yaml --expect tools/ids-crosscheck/cases/cases.json
       - name: IFC example
         run: python -I tools/ids-crosscheck/crosscheck.py examples/ifc/model.ifc -c examples/ifc/bimlint.yaml
+      - name: Public Revit models (Duplex, Medical-Dental Clinic)
+        run: |
+          python -I tools/ids-crosscheck/revit/fetch.py "$RUNNER_TEMP/revit"
+          for m in Duplex_A_20110907 Clinic_Architectural; do
+            python -I tools/ids-crosscheck/crosscheck.py "$RUNNER_TEMP/revit/$m.ifc" -c tools/ids-crosscheck/revit/bimlint.yaml --expect tools/ids-crosscheck/revit/differences.json
+            python -I tools/ids-crosscheck/crosscheck.py "$RUNNER_TEMP/revit/$m.ifc" -c examples/ifc/bimlint.yaml
+          done

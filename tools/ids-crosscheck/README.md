@@ -14,7 +14,7 @@ spec says (spec 9.4), and a disagreement is one of three things:
   the aggregate is, as in IFC; fixed in the engine and spec 4.2),
 - a difference of meaning that spec 10 documents (text of only white space is empty in Bimlint),
 - a gap in ifctester (0.9 compares attribute measures in the model's units, not in SI as IDS 1.0
-  says).
+  says, and compares a list of numbers exactly instead of within 1e-6).
 
 Rules or parts of rules that IDS cannot say (`unique`, overrides, …) are listed as not carried.
 Elements outside a snapshot (relationships, property sets, type objects), which IDS also selects
@@ -32,6 +32,17 @@ python -m venv .venv && .venv/bin/pip install -r tools/ids-crosscheck/requiremen
 
 Exit code 0 means agreement or only documented differences; 1 an unexplained difference.
 `--json out.json` writes the comparison.
+
+## Rule sets
+
+| Folder | Model | Documented differences |
+| --- | --- | --- |
+| `cases/` | `cases/model.ifc`, edge cases written by `make_model.py` | `cases/cases.json` |
+| `revit/` | public Revit 2011 exports (Duplex, Medical-Dental Clinic), downloaded by `revit/fetch.py` | `revit/differences.json` |
+| `examples/ifc` | the IFC example of the repository with the Bundesbau profile | none |
+
+A documented difference names a rule and an element, or only a rule when it holds for every
+element of the rule.
 
 ## Cases
 

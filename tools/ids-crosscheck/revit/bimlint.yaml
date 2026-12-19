@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=../../../schemas/v0.1/config.schema.json
+# Rules for IFC2X3 exports of Revit (Coordination View 2.0), aimed at the data such files carry:
+# Revit parameters as properties, lengths with boundary values, OmniClass numbers that are often
+# empty, curtain walls whose panels are parts of an aggregate, doors in openings, material layers.
+# The models are not in the repository; see README.md for the ones this was run on.
+bimlint: "0.1"
+
+requirements:
+  - id: door-width-min
+    title: Door type width at least 800 mm (0.8 exactly is a boundary)
+    for: { class: IfcDoor }
+    require:
+      PSet_Revit_Type_Dimensions.Width: { min: 800 mm }
+
+  - id: door-width-above
+    title: Door type width above 800 mm
+    for: { class: IfcDoor }
+    require:
+      PSet_Revit_Type_Dimensions.Width: { minExclusive: 0.8 m }
+
+  - id: door-width-one-metre
+    title: Door type width exactly 1 m (the model writes the integer 1)
+    for: { class: IfcDoor }
+    require:
+      PSet_Revit_Type_Dimensions.Width: 1 m
+
+  - id: door-overall-width
+    title: Door overall width at least 0.8 m
+    for: { class: IfcDoor }
+    require:
+      "@OverallWidth": { min: 0.8 m }
+
+  - id: door-in-wall
+    title: Doors fill an opening in a wall
+    for: { class: IfcDoor }
+    require:
+      partOf: { class: IfcWall, relation: fills }
+
+  - id: door-fire-rating
+    title: Door fire rating is a known class
+    for: { class: IfcDoor }
+    require:
+      Pset_DoorCommon.FireRating: [20 min, 45 min, 60 min, 90 min]
+
+  - id: door-fire-exit-boolean
+    title: IsFireExit is a boolean
+    for: { class: IfcDoor }
+    require:
+      PSet_Revit_Type_Other.IsFireExit: { dataType: IfcBoolean }
+
+  - id: wall-width-standard
+    title: Wall types are 124 mm or 54 mm thick
+    for: { class: IfcWall }
+    require:
+      PSet_Revit_Type_Construction.Width: [124 mm, 54 mm]
+
+  - id: external-walls-bear-load
+    title: External walls are load-bearing
+    for:
+      class: IfcWall
+      where:
+        Pset_WallCommon.IsExternal: true
+    require:
+      Pset_WallCommon.LoadBearing: true
+
+  - id: wall-load-bearing-boolean
+    title: LoadBearing is a boolean
+    for: { class: IfcWall }
+    require:
+      Pset_WallCommon.LoadBearing: { dataType: IfcBoolean }
+
+  - id: wall-material
+    title: Walls are plasterboard, studs or masonry
+    for: { class: IfcWall }
+    require:
+      material: [Plasterboard, Metal - Stud Layer, Masonry - Concrete Block]
+
+  - id: element-material
+    title: Building elements have a material
+    for: { class: IfcBuildingElement }
+    require:
+      material: null
+
+  - id: element-contained-on-storey
+    title: Building elements are contained in a storey
+    for: { class: IfcBuildingElement }
+    require:
+      partOf: { class: IfcBuildingStorey, relation: contained }
+
+  - id: element-on-storey
+    title: Building elements are on a storey, through any relation
+    for: { class: IfcBuildingElement }
+    require:
+      partOf: { class: IfcBuildingStorey }
+
+  - id: omniclass-number
+    title: Type OmniClass numbers are Table 23 codes
+    for: { class: [IfcDoor, IfcWindow, IfcFurnishingElement] }
+    require:
+      PSet_Revit_Type_Identity Data.OmniClass Number: { pattern: "23(\\.[0-9]{2})+" }
+
+  - id: omniclass-optional
+    title: An OmniClass number, if given, is a Table 23 code
+    for: { class: [IfcDoor, IfcWindow, IfcFurnishingElement] }
+    require:
+      PSet_Revit_Type_Identity Data.OmniClass Number: { pattern: "23(\\.[0-9]{2})+", optional: true }
+
+  - id: space-reference
+    title: Spaces have a reference
+    for: { class: IfcSpace }
+    require:
+      Pset_SpaceCommon.Reference: null
+
+  - id: space-area
+    title: Spaces have at least 2 m²
+    for: { class: IfcSpace }
+    require:
+      PSet_Revit_Dimensions.Area: { min: 2 m2 }
+
+  - id: space-name
+    title: Space numbers are a letter or digit code
+    for: { class: IfcSpace }
+    require:
+      "@Name": { pattern: "[0-9A-Z]{2,4}[0-9]{1,2}" }
+
+  - id: space-long-name
+    title: Spaces have a long name of at most 20 characters
+    for: { class: IfcSpace }
+    require:
+      "@LongName": { maxLength: 20 }
+
+  - id: space-number-label
+    title: The Revit room number is an IfcLabel
+    for: { class: IfcSpace }
+    require:
+      PSet_Revit_Identity Data.Number: { dataType: IfcLabel }
+
+  - id: no-proxies
+    title: No proxies
+    for: { class: IfcBuildingElementProxy }
+    prohibited: true

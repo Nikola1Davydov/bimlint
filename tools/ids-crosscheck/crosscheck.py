@@ -4,10 +4,10 @@ Bimlint checks an IFC model against a configuration; the same configuration is e
 1.0 and checked by ifctester (IfcOpenShell), an independent implementation. For every exported
 rule the two must agree on which elements were checked and which failed. A disagreement is
 either a bug, a difference of meaning that the spec documents, or a part of a rule that IDS cannot
-carry; cases.json lists the documented ones for the test models.
+carry; the documented ones are listed per rule set (cases/cases.json, revit/differences.json).
 
 Usage:
-  python -I crosscheck.py <model.ifc> -c <bimlint.yaml> [--expect cases.json] [--json out.json]
+  python -I crosscheck.py <model.ifc> -c <bimlint.yaml> [--expect differences.json] [--json out.json]
 
 Exit codes: 0 agreement (or only documented differences), 1 an unexplained difference,
 2 a usage or tool error.
@@ -135,7 +135,8 @@ def main() -> int:
             lines.append(f"  checked: bimlint {r['checked']['bimlint']}, ids {r['checked']['ids']}" + (f"  [documented: {why}]" if why else ""))
             unexplained += why is None
         for d in r["differences"]:
-            why = expected.get((r["rule"], d["element"]))
+            # A documented difference names one element, or none for every element of the rule.
+            why = expected.get((r["rule"], d["element"])) or expected.get((r["rule"], None))
             lines.append(f"  {d['element']}: bimlint {d['bimlint']}; ids {d['ids']}" + (f"  [documented: {why}]" if why else ""))
             unexplained += why is None
         status = "differs" if lines else "agrees"

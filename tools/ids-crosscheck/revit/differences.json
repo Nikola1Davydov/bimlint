@@ -1,0 +1,9 @@
+{
+  "comment": "Documented differences between Bimlint and ifctester on the Revit models of README.md. Every other difference fails the cross-check.",
+  "differences": [
+    {
+      "rule": "local/wall-width-standard",
+      "why": "ifctester 0.9 compares an xs:enumeration of numbers exactly, so Revit's 0.05400000000000001 is not 54 mm; it compares a single value within 1e-6, as IDS 1.0 says for real numbers and as Bimlint does everywhere (spec 5.1)"
+    }
+  ]
+}

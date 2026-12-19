@@ -174,7 +174,10 @@ export class Evaluator {
       return { problem: "value", actual: v, message: `${label} ${show(v, q)} is not ${String(c.equals)}.` };
     }
     if (c.in !== undefined && !c.in.some((l) => this.literalMatches(l, found, rule))) {
-      return { problem: "value", actual: v, message: `${label} ${show(v)} is not one of ${c.in.map(String).join(", ")}.` };
+      // A number is shown in the unit of the first literal that has one: "54.1 mm is not one of 54 mm, …".
+      const withUnit = typeof v === "number" ? c.in.find((l) => typeof l === "string" && parseQuantity(l)?.unit) : undefined;
+      const q = withUnit !== undefined ? this.quantity(withUnit as string, found, rule) : undefined;
+      return { problem: "value", actual: v, message: `${label} ${show(v, q)} is not one of ${c.in.map(String).join(", ")}.` };
     }
     if (c.pattern !== undefined) {
       let re: RegExp;
