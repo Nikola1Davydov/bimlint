@@ -51,3 +51,15 @@ test("check -f sarif: SARIF with the line of each element in the IFC file", asyn
     assert.match(loc.physicalLocation.artifactLocation.uri, /model\.ifc$/);
   }
 });
+
+test("init writes a configuration that checks a model, and never overwrites one", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-cli-"));
+  const config = join(dir, "bimlint.yaml");
+  assert.equal(await main(["init", "-c", config]), 0);
+  assert.equal(await main(["init", "-c", config]), 2);
+  const out = join(dir, "report.json");
+  const code = await main(["check", join(example, "model.ifc"), "-c", config, "-f", "json", "-o", out]);
+  const report = JSON.parse(readFileSync(out, "utf8"));
+  assert.equal(report.summary.rulesApplied, 6);
+  assert.equal(code, report.summary.errors > 0 ? 1 : 0);
+});

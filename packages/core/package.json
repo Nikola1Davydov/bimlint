@@ -3,6 +3,23 @@
   "version": "0.1.0",
   "description": "The Bimlint engine: checks a model snapshot against Bimlint profiles and writes a report.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nikola1Davydov/bimlint.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/Nikola1Davydov/bimlint/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/Nikola1Davydov/bimlint/issues"
+  },
+  "keywords": [
+    "bim",
+    "ifc",
+    "linter",
+    "requirements",
+    "aia",
+    "ids"
+  ],
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
@@ -12,7 +29,8 @@
   "files": [
     "dist/src",
     "data",
-    "schemas"
+    "schemas",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=22"
@@ -22,7 +40,8 @@
     "build": "npm run schemas && tsc -p tsconfig.json",
     "test": "npm run build && npm run test:only",
     "test:only": "node --test \"dist/test/**/*.test.js\"",
-    "ifc-classes": "node scripts/gen-ifc-classes.mjs"
+    "ifc-classes": "node scripts/gen-ifc-classes.mjs",
+    "prepack": "node -e \"require('node:fs').copyFileSync('../../LICENSE','LICENSE')\""
   },
   "dependencies": {
     "ajv": "^8.20.0",
@@ -32,5 +51,8 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -1,17 +1,20 @@
 // bimlint check <model.ifc | model.snapshot.json> [options]
 // bimlint snapshot <model.ifc> [-o model.snapshot.json]
 // bimlint ids [-c bimlint.yaml] [--schema IFC4] [-o requirements.ids]
+// bimlint init [-c bimlint.yaml]
 // Exit codes (spec 9): 0 no errors, 1 at least one error, 2 a configuration or usage error.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { check, ConfigError, exportIds, formatConsole, formatSarif, loadProject, readDocument, TOOL } from "@bimlint/core";
 import type { IfcSchema, Snapshot } from "@bimlint/core";
 import { readIfcFile } from "@bimlint/ifc";
+import { INIT_CONFIG } from "./init.js";
 
 const usage = `Usage:
+  bimlint init                   writes a bimlint.yaml to start with
   bimlint check <model.ifc | model.snapshot.json> [options]
   bimlint snapshot <model.ifc> [-o model.snapshot.json]
   bimlint ids [options]          writes the rules that apply in the context as IDS 1.0
@@ -96,8 +99,8 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const [command, model] = positionals;
-  const arity = command === "ids" ? 1 : 2;
-  if (values.help || !["check", "snapshot", "ids"].includes(command ?? "") || positionals.length !== arity) {
+  const arity = command === "ids" || command === "init" ? 1 : 2;
+  if (values.help || !["check", "snapshot", "ids", "init"].includes(command ?? "") || positionals.length !== arity) {
     (values.help ? console.log : console.error)(usage);
     return values.help ? 0 : 2;
   }
@@ -109,6 +112,16 @@ export async function main(argv: string[]): Promise<number> {
   const context: Record<string, string> = {};
   if (values.phase) context["phase"] = values.phase;
   if (values.discipline) context["discipline"] = values.discipline;
+
+  if (command === "init") {
+    if (existsSync(values.config!)) {
+      console.error(`${values.config} exists; nothing written`);
+      return 2;
+    }
+    writeFileSync(values.config!, INIT_CONFIG);
+    console.log(`wrote ${values.config}; check a model with: bimlint check <model.ifc>`);
+    return 0;
+  }
 
   try {
     if (command === "ids") {

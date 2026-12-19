@@ -1,0 +1,40 @@
+name: release
+
+# Publishes the packages to npm when a version tag (v0.1.0, …) is pushed.
+# Needs the repository secret NPM_TOKEN (an npm automation token of an account that may publish
+# bimlint and the @bimlint scope).
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm test
+      - name: The tag matches every package version
+        run: |
+          for p in core ifc cli; do
+            v=$(node -p "require('./packages/$p/package.json').version")
+            test "v$v" = "$GITHUB_REF_NAME" || { echo "packages/$p is $v, tag is $GITHUB_REF_NAME"; exit 1; }
+          done
+      # In dependency order: the command line needs the other two on the registry.
+      - run: npm publish -w @bimlint/core --provenance
+        env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+      - run: npm publish -w @bimlint/ifc --provenance
+        env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+      - run: npm publish -w bimlint --provenance
+        env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }

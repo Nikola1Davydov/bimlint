@@ -1,0 +1,71 @@
+# Bimlint – Schnellstart
+
+Bimlint prüft BIM-Modelle gegen die Informationsanforderungen des Auftraggebers (AIA). Die
+Anforderungen stehen in lesbaren YAML-Dateien; geprüft wird offline, das Modell verlässt den Rechner nicht.
+
+## Voraussetzung
+
+[Node.js](https://nodejs.org) 22 oder neuer.
+
+## In zwei Schritten
+
+```bash
+npx bimlint init                 # legt bimlint.yaml mit typischen Anforderungen an
+npx bimlint check modell.ifc     # prüft ein IFC-Modell (IFC2X3, IFC4, IFC4.3)
+```
+
+Ausgabe (gekürzt):
+
+```text
+Checked against project requirements (phase LPH3, discipline ARC)
+178 of 178 checked elements meet every requirement (100 %).
+
+  ✓ 100 % Building elements are on a storey  [157 of 157]
+  ✓ 100 % Walls say whether they are load-bearing  [57 of 57]
+  …
+```
+
+Exit-Code 0: keine Fehler, 1: mindestens ein Fehler, 2: Konfigurations- oder Aufruffehler.
+
+## Die Konfiguration anpassen
+
+`bimlint.yaml` enthält:
+
+- `context`: Leistungsphase (`LPH1` bis `LPH9`) und Fachdisziplin (`ARC`, `TRW`, `HLS`, …). Anforderungen
+  mit `when` gelten nur in bestimmten Phasen oder Disziplinen.
+- `requirements`: eigene Anforderungen des Projekts. Eine Anforderung sagt, für welche Elemente sie
+  gilt (`for`) und was sie verlangt (`require`):
+
+  ```yaml
+  - id: wall-fire-rating
+    title: Tragende Wände haben eine Feuerwiderstandsklasse
+    for:
+      class: IfcWall
+      where: { Pset_WallCommon.LoadBearing: true }
+    require:
+      Pset_WallCommon.FireRating: { pattern: "(F|REI)[0-9]{2,3}" }
+  ```
+
+- `extends`: Profile mit den Anforderungen eines Auftraggebers, als Pfad zu einem Profilordner
+  (z. B. das [Bundesbau-Beispiel](../../examples/bundesbau)). Profile über eine Registry-Kennung
+  (`@de/…`) kommen später.
+- `rules`: Schweregrad je Regel (`error`, `warning`, `info`, `off`), z. B. wenn mit dem Auftraggeber
+  eine Abweichung vereinbart ist.
+
+Die vollständige Beschreibung steht in der [Spezifikation](../../spec/v0.1/README.md) (Englisch).
+
+## Weitere Befehle
+
+| Befehl | Zweck |
+| --- | --- |
+| `bimlint check modell.ifc --sarif bericht.sarif` | Bericht im SARIF-Format für GitHub Code Scanning und Editoren |
+| `bimlint check modell.ifc -f json -o bericht.json` | Bericht als JSON |
+| `bimlint ids -o anforderungen.ids` | Anforderungen als IDS 1.0 für andere Prüfwerkzeuge |
+| `bimlint snapshot modell.ifc` | zeigt, was Bimlint im Modell sieht |
+| `bimlint check modell.ifc --write-baseline bimlint.baseline.json` | bestehende Probleme als Ausgangsstand festhalten |
+
+## Was ein Bericht aussagt
+
+Bimlint prüft die alphanumerischen Informationen des Modells (Klassen, Attribute, Eigenschaften,
+Klassifikationen, räumliche Zuordnung), keine Geometrie. „0 Fehler“ heißt: die geprüften Anforderungen
+sind erfüllt, nicht, dass das Modell vollständig ist. Details: Spezifikation, Abschnitt 9.4.

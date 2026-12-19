@@ -3,19 +3,45 @@
   "version": "0.1.0",
   "description": "Bimlint adapter for IFC files: reads IFC2X3, IFC4 and IFC4X3 into a Bimlint snapshot.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nikola1Davydov/bimlint.git",
+    "directory": "packages/ifc"
+  },
+  "homepage": "https://github.com/Nikola1Davydov/bimlint/tree/main/packages/ifc#readme",
+  "bugs": {
+    "url": "https://github.com/Nikola1Davydov/bimlint/issues"
+  },
+  "keywords": [
+    "bim",
+    "ifc",
+    "web-ifc",
+    "linter"
+  ],
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
-  "exports": { ".": "./dist/src/index.js" },
-  "files": ["dist/src"],
-  "engines": { "node": ">=22" },
+  "exports": {
+    ".": "./dist/src/index.js"
+  },
+  "files": [
+    "dist/src",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && npm run test:only",
-    "test:only": "node --test \"dist/test/**/*.test.js\""
+    "test:only": "node --test \"dist/test/**/*.test.js\"",
+    "prepack": "node -e \"require('node:fs').copyFileSync('../../LICENSE','LICENSE')\""
   },
   "dependencies": {
     "@bimlint/core": "0.1.0",
     "web-ifc": "0.0.81"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

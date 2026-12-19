@@ -1,6 +1,6 @@
 # @bimlint/ifc
 
-Reads IFC files (IFC2X3, IFC4, IFC4X3_ADD2) into a Bimlint [snapshot](../../spec/v0.1/README.md#3-model-snapshot),
+Reads IFC files (IFC2X3, IFC4, IFC4X3_ADD2) into a Bimlint [snapshot](https://github.com/Nikola1Davydov/bimlint/blob/main/spec/v0.1/README.md#3-model-snapshot),
 with [web-ifc](https://github.com/ThatOpen/engine_web-ifc) (MPL-2.0).
 
 ```ts

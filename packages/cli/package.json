@@ -3,17 +3,46 @@
   "version": "0.1.0",
   "description": "Checks building models (IFC or Bimlint snapshots) against Bimlint profiles.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nikola1Davydov/bimlint.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/Nikola1Davydov/bimlint/tree/main/packages/cli#readme",
+  "bugs": {
+    "url": "https://github.com/Nikola1Davydov/bimlint/issues"
+  },
+  "keywords": [
+    "bim",
+    "ifc",
+    "linter",
+    "cli",
+    "aia",
+    "ids",
+    "sarif"
+  ],
   "type": "module",
-  "bin": { "bimlint": "./dist/src/cli.js" },
-  "files": ["dist/src"],
-  "engines": { "node": ">=22" },
+  "bin": {
+    "bimlint": "./dist/src/cli.js"
+  },
+  "files": [
+    "dist/src",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && npm run test:only",
-    "test:only": "node --test \"dist/test/**/*.test.js\""
+    "test:only": "node --test \"dist/test/**/*.test.js\"",
+    "prepack": "node -e \"require('node:fs').copyFileSync('../../LICENSE','LICENSE')\""
   },
   "dependencies": {
     "@bimlint/core": "0.1.0",
     "@bimlint/ifc": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

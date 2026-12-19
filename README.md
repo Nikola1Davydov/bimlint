@@ -51,9 +51,22 @@ Problems:
 5 errors, 2 warnings, 0 infos, 1 suppressed; 5 rules applied, 1 skipped, 11 elements in the model.
 ```
 
-> **Status: early.** The format is tested against real requirements; the engine checks IFC files
-> (IFC2X3, IFC4, IFC4.3) and model snapshots. Not yet: profiles by registry id (`@de/…`; give a path),
-> IDS export, adapters for authoring tools.
+> **Status: 0.1, early.** The format is tested against real requirements; the engine checks IFC files
+> (IFC2X3, IFC4, IFC4.3) and model snapshots, writes reports as text, JSON and SARIF, and exports IDS 1.0.
+> Its verdicts are cross-checked against [ifctester](tools/ids-crosscheck) on public models.
+> Not yet: profiles by registry id (`@de/…`; give a path), IDS import, adapters for authoring tools.
+
+## Quick start
+
+Node.js 22 or later.
+
+```bash
+npx bimlint init                 # writes bimlint.yaml with a few typical requirements
+npx bimlint check model.ifc      # checks a model against it
+```
+
+Edit `bimlint.yaml`: add the client's requirements, or point `extends` at a profile folder.
+Auf Deutsch: [Schnellstart](docs/de/schnellstart.md).
 
 ## Why
 
@@ -69,7 +82,7 @@ as versioned profiles, and every model can be checked by anyone, at any time, be
 - **Context-aware**: one profile knows what applies in which phase and discipline.
 - **Fits real projects**: severities, per-element overrides, documented exceptions, and a baseline
   for projects that already have many problems.
-- **Works with IDS**: exports IDS 1.0 for checking tools, imports IDS as requirements.
+- **Works with IDS**: exports IDS 1.0 for checking tools; importing IDS as requirements is planned.
 - **Offline and free**: models never leave your machine. MIT licence.
 
 ## Documents
@@ -96,7 +109,7 @@ and completes the files:
 # yaml-language-server: $schema=../../schemas/v0.1/requirements.schema.json
 ```
 
-## Run it
+## Run it from the repository
 
 ```bash
 npm ci
@@ -106,7 +119,8 @@ node ../../packages/cli/dist/src/cli.js check model.ifc
 ```
 
 `bimlint check` takes an IFC file or a snapshot (`*.snapshot.json`); `bimlint snapshot model.ifc`
-shows what the engine sees of a model. `--format json` prints the report, `-o report.json` writes it,
+shows what the engine sees of a model; `bimlint ids` exports the rules as IDS 1.0; `-f sarif` or
+`--sarif report.sarif` writes the report for GitHub code scanning and editors. `--format json` prints the report, `-o report.json` writes it,
 `--phase` and `--discipline` override the context, `--write-baseline` records today's problems as a
 baseline. Exit codes: 0 no errors, 1 errors, 2 a configuration error.
 
@@ -115,6 +129,10 @@ baseline. Exit codes: 0 no errors, 1 errors, 2 a configuration error.
 | [`packages/core`](packages/core) | `@bimlint/core`: the engine, as a library. Knows no file format of any tool. |
 | [`packages/ifc`](packages/ifc) | `@bimlint/ifc`: IFC file → snapshot, with [web-ifc](https://github.com/ThatOpen/engine_web-ifc). |
 | [`packages/cli`](packages/cli) | `bimlint`: the command line. |
+
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Validate the documents
 

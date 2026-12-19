@@ -1,8 +1,8 @@
 # @bimlint/core
 
-The reference engine of [Bimlint](../../README.md): it loads a project (`bimlint.yaml`, its profiles,
+The reference engine of [Bimlint](https://github.com/Nikola1Davydov/bimlint#readme): it loads a project (`bimlint.yaml`, its profiles,
 mapping, exceptions and baseline), checks a model snapshot and writes the report of
-[spec 9](../../spec/v0.1/README.md#9-report). It knows nothing of Revit or any other authoring tool:
+[spec 9](https://github.com/Nikola1Davydov/bimlint/blob/main/spec/v0.1/README.md#9-report). It knows nothing of Revit or any other authoring tool:
 adapters deliver snapshots.
 
 ```ts
@@ -29,7 +29,7 @@ npm ci      # at the root of the repository (npm workspaces)
 npm test    # builds every package, then runs the unit tests and the examples as conformance cases
 ```
 
-The command line is the package [`bimlint`](../cli).
+The command line is the package [`bimlint`](https://www.npmjs.com/package/bimlint).
 
 `data/ifc-classes.json` holds only the entity names and supertypes of the IFC schemas of
 buildingSMART; `npm run ifc-classes -- IFC4=<IFC4.exp> …` regenerates it from the EXPRESS files.
