@@ -130,6 +130,19 @@ export class Evaluator {
     this.warnings.push(message);
   }
 
+  /** Spec 6: warn when a profile is written for other IFC schemas than the model's. */
+  private checkSchemas(): void {
+    const family = (s: string) => s.toUpperCase().replace(/_(ADD|TC)\d+$/, "");
+    const model = family(this.snapshot.model.schema);
+    for (const p of this.project.profiles) {
+      if (!p.ifc?.length || p.ifc.some((s) => family(s) === model)) continue;
+      this.warn(
+        `${p.id} is written for ${p.ifc.join(", ")}, the model is ${this.snapshot.model.schema}: ` +
+          `names it uses (quantity sets, classes, properties) may not exist in this model`,
+      );
+    }
+  }
+
   /** A typed comparison of a literal with a model value (spec 5.1). */
   private quantity(literal: string | number, found: Found, rule: Rule): Quantity | undefined {
     let q: Quantity | undefined;
@@ -440,6 +453,7 @@ export class Evaluator {
   // The procedure of spec 8
 
   run(): CheckResult {
+    this.checkSchemas();
     const elements = this.snapshot.elements;
     const order = new Map(elements.map((e, i) => [e.id, i]));
     const diagnostics: Diagnostic[] = [];

@@ -37,6 +37,8 @@ export interface LoadedProfile {
   prefix: string;
   source?: Source;
   path: string;
+  /** The IFC schemas the profile is written for (`profile.ifc`). */
+  ifc?: string[];
 }
 
 export interface Project {
@@ -58,7 +60,7 @@ function list(p: PathList | undefined): string[] {
 }
 
 function isPath(entry: string): boolean {
-  return entry.startsWith("./") || entry.startsWith("../") || entry.startsWith("/") || isAbsolute(entry);
+  return entry === "." || entry === ".." || entry.startsWith("./") || entry.startsWith("../") || entry.startsWith("/") || isAbsolute(entry);
 }
 
 /** Expands a path relative to `base`; `*` matches within one folder (spec 6). */
@@ -159,6 +161,7 @@ export function loadProject(configPath: string, options: LoadOptions = {}): Proj
       prefix,
       ...(doc.profile.source ? { source: doc.profile.source } : {}),
       path: file,
+      ...(doc.profile.ifc ? { ifc: doc.profile.ifc } : {}),
     });
     for (const { file: f, reqs } of loadRequirementFiles(list(doc.include), dirname(file))) {
       addRequirements(reqs, prefix, f, doc.profile.id, scheme);

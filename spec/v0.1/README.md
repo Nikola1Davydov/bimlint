@@ -307,6 +307,10 @@ include:
   edition of the source document and changes independently.
 - `status`: `community` (written by anyone), `verified` (checked on real models by its maintainers),
   `official` (published by the issuer of the source document).
+- `ifc` lists the IFC schemas the profile is written for. Schemas compare without their addendum
+  (`IFC4X3_ADD2` is `IFC4X3`). When the model's schema is not in the list, an implementation SHOULD
+  warn: names differ between schemas (IFC2X3 exports write `BaseQuantities` where IFC4 has
+  `Qto_*BaseQuantities`), so failures may come from the schema, not from the model.
 
 ## 7. Configuration
 
@@ -332,7 +336,7 @@ baseline: ./bimlint.baseline.json
 
 ### 7.1 `extends`
 
-An entry is a path (starts with `./`, `../` or `/`: a profile folder or a `profile.yaml`) or a
+An entry is a path (`.`, `..`, or starts with `./`, `../` or `/`: a profile folder or a `profile.yaml`) or a
 registry id (`@scope/name@range`). How registry ids are resolved is not part of 0.1; an
 implementation MAY resolve them from a folder of profiles. `as` replaces the prefix of the profile's
 own rules. Two profiles with the same prefix are a configuration error, as is a cycle of `extends`.

@@ -269,3 +269,36 @@ describe("configuration (spec 7)", () => {
     assert.throws(() => check({ config: join(dir, "bimlint.yaml"), snapshot: { bimlint: "0.1", model: { schema: "IFC4" }, elements: [] } }), /anchor/);
   });
 });
+
+describe("profiles", () => {
+  const profileFiles = {
+    "profile/profile.yaml": `bimlint: "0.1"
+profile: { id: "@test/p", prefix: p, version: 1.0.0, title: T, ifc: [IFC4, IFC4X3_ADD2] }
+requirements:
+  - id: wall-named
+    title: Walls are named
+    for: { class: IfcWall }
+    require: { "@Name": null }
+`,
+    "profile/tests/bimlint.yaml": `bimlint: "0.1"\nextends: [..]\n`,
+  };
+  const wall = [{ id: "w", class: "IfcWall" }];
+
+  test("'..' and '.' are paths to a profile folder (spec 7.1)", () => {
+    const dir = project({ ...profileFiles, "profile/bimlint.yaml": `bimlint: "0.1"\nextends: [.]\n` });
+    for (const config of ["profile/tests/bimlint.yaml", "profile/bimlint.yaml"]) {
+      const r = check({ config: join(dir, config), snapshot: { bimlint: "0.1", model: { schema: "IFC4" }, elements: wall } });
+      assert.deepEqual(problems(r), ["p/wall-named w @Name missing"]);
+    }
+  });
+
+  test("a model in a schema the profile is not written for is warned about (spec 6)", () => {
+    const dir = project(profileFiles);
+    const config = join(dir, "profile/tests/bimlint.yaml");
+    const warnings = (schema: "IFC2X3" | "IFC4" | "IFC4X3_ADD2") =>
+      check({ config, snapshot: { bimlint: "0.1", model: { schema }, elements: wall } }).warnings.join("\n");
+    assert.match(warnings("IFC2X3"), /@test\/p is written for IFC4, IFC4X3_ADD2, the model is IFC2X3/);
+    assert.equal(warnings("IFC4"), "");
+    assert.equal(warnings("IFC4X3_ADD2"), "");
+  });
+});

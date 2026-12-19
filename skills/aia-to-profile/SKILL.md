@@ -103,7 +103,7 @@ maps the common German terms. Rules:
   <topic>.requirements.yaml       # one file per element group or chapter: general, walls, doors, spaces, tga…
   README.md                       # the translation report (step 7)
   tests/
-    bimlint.yaml                  # extends: [../profile.yaml] and a context; used by every command of step 6
+    bimlint.yaml                  # extends: [..] and a context; used by every command of step 6
     cases.snapshot.json           # the test elements
 ```
 

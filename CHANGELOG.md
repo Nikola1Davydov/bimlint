@@ -23,7 +23,15 @@ The first release of the format and its reference implementation.
 - `@bimlint/core`: the engine. Checks a snapshot against a project and writes the report as text,
   JSON or SARIF 2.1.0; exports the rules of a context as IDS 1.0 and lists what IDS cannot carry.
 - `@bimlint/ifc`: reads IFC2X3, IFC4 and IFC4X3 files into a snapshot (web-ifc).
-- `bimlint`: the command line: `init`, `check`, `snapshot`, `ids`.
+- `bimlint`: the command line: `init`, `check`, `snapshot`, `ids`. Warns when a profile is written
+  for another IFC schema than the model's; `extends` takes `.` and `..` as paths.
+
+### Agent skills
+
+- `aia-to-profile`: translates an AIA, BAP or LOIN table into a profile, with tests and a
+  translation report that lists what was not translated and the questions for the client.
+- `explain-report`: explains a report: the causes behind the problems and where to fix them in
+  Revit, ArchiCAD or the IFC export.
 
 ### Verification
 

@@ -44,9 +44,9 @@ version), `summary`, `rules` and `classes`. Say in one or two sentences what was
   `context.phase` skips every rule with a phase).
 - `classes` shows which kinds of elements passed. "524 of 3299 passed" can mean that only furniture
   and openings, which few rules check, passed; say which classes pass and which do not.
-- Compare the model's IFC schema (`model.schema`) with the profile's (`ifc` in its `profile.yaml`). A
-  profile written for IFC4 checked on an IFC2X3 model fails on names IFC2X3 exports do not use
-  (`Qto_*` quantity sets, some classes): a cause of its own.
+- Compare the model's IFC schema (`model.schema`) with the profile's (`ifc` in its `profile.yaml`;
+  the check also warns about it on stderr). A profile written for IFC4 checked on an IFC2X3 model
+  fails on names IFC2X3 exports do not use (`Qto_*` quantity sets, some classes): a cause of its own.
 - Note where the model comes from. A model made for another country or standard (US OmniClass,
   English names, another client's property sets) checked against a German profile fails on almost
   everything for that reason alone: say it first, so the numbers are not read as bad modelling.
