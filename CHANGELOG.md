@@ -3,7 +3,7 @@
 All notable changes. Versions follow [Semantic Versioning](https://semver.org); the format version
 (`bimlint: "0.1"`) is versioned separately in [spec](spec).
 
-## 0.1.0 – unreleased
+## 0.1.0 – 2026-12-19
 
 The first release of the format and its reference implementation.
 
