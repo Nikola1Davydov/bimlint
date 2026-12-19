@@ -37,3 +37,17 @@ test("ids: the example's rules as IDS, for a schema", async () => {
   assert.match(xml, /identifier="bund\/door-clear-width"/);
   assert.equal(await main(["ids", "-c", join(example, "bimlint.yaml"), "--schema", "IFC5"]), 2);
 });
+
+test("check -f sarif: SARIF with the line of each element in the IFC file", async () => {
+  const out = join(mkdtempSync(join(tmpdir(), "bimlint-cli-")), "report.sarif");
+  const code = await main(["check", join(example, "model.ifc"), "-c", join(example, "bimlint.yaml"), "--sarif", out, "-f", "json"]);
+  assert.equal(code, 1);
+  const run = JSON.parse(readFileSync(out, "utf8")).runs[0];
+  const ifc = readFileSync(join(example, "model.ifc"), "utf8").split(/\r?\n/);
+  for (const r of run.results) {
+    const loc = r.locations[0];
+    const line = ifc[loc.physicalLocation.region.startLine - 1]!;
+    assert.ok(line.includes(`'${loc.logicalLocations[0].fullyQualifiedName}'`), line);
+    assert.match(loc.physicalLocation.artifactLocation.uri, /model\.ifc$/);
+  }
+});

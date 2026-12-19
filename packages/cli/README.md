@@ -4,12 +4,26 @@ The command line of [Bimlint](../../README.md).
 
 ```text
 bimlint check <model.ifc | model.snapshot.json> [-c bimlint.yaml] [--phase LPH3] [--discipline ARC]
-              [-f console|json] [-o report.json] [--write-baseline bimlint.baseline.json]
+              [-f console|json|sarif] [-o report.json] [--sarif report.sarif]
+              [--write-baseline bimlint.baseline.json]
 bimlint snapshot <model.ifc> [-o model.snapshot.json]
 bimlint ids [-c bimlint.yaml] [--phase LPH3] [--discipline ARC] [--schema IFC4] [-o requirements.ids]
 ```
 
 Exit codes: 0 no errors, 1 at least one error, 2 a configuration or usage error.
+
+`-f sarif` prints the report as SARIF 2.1.0 (spec 9.5), `--sarif <file>` writes it as well. Each
+problem points at the line of the model file where the element is written, so an editor or GitHub
+opens the IFC file at the element. Checking models in a repository with GitHub code scanning (once
+the package is published to npm):
+
+```yaml
+- run: npx bimlint check models/building.ifc --sarif bimlint.sarif || true
+- uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: bimlint.sarif
+    category: bimlint
+```
 
 `ids` writes the rules that apply in the context as IDS 1.0 for one IFC schema (spec 10). What IDS
 cannot carry (`unique`, overrides, …) is listed on stderr as "not carried", never dropped silently.

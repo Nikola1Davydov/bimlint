@@ -498,6 +498,19 @@ IfcOpenShell (ifctester), on the same IFC files ([`tools/ids-crosscheck`](../../
 for every rule that IDS can carry, both must select the same elements and fail the same ones, or the
 difference is documented there.
 
+### 9.5 SARIF
+
+A SARIF 2.1.0 view ([OASIS](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html)) lets
+code scanning, editors and CI systems show the diagnostics. It is one log with one run:
+
+| Report | SARIF |
+| --- | --- |
+| `rules[]` | `tool.driver.rules[]`: `id`, title as `shortDescription`, source URL as `helpUri`, severity as `defaultConfiguration.level`; a rule that does not apply has `enabled: false` |
+| diagnostic | result: `ruleId`, level (`error`, `warning`, `info` → `note`), message, `partialFingerprints["bimlint/v1"]` = fingerprint, problem, subject, expected, actual and source as properties |
+| `element` | a logical location (`fullyQualifiedName` = the element id) and, when the model file is known, a physical location in it, with the line where the element is written if the implementation finds it |
+| `suppressed[]` | a result with level `none` and a suppression of kind `external` with the reason as justification |
+| `profiles`, `context`, `summary` | properties of the run |
+
 ## 10. IDS
 
 Bimlint exports and imports [IDS 1.0](https://github.com/buildingSMART/IDS) for checking tools that

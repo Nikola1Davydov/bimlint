@@ -3,9 +3,11 @@
 // bimlint ids [-c bimlint.yaml] [--schema IFC4] [-o requirements.ids]
 // Exit codes (spec 9): 0 no errors, 1 at least one error, 2 a configuration or usage error.
 
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { isAbsolute, relative, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { check, ConfigError, exportIds, formatConsole, loadProject, readDocument, TOOL } from "@bimlint/core";
+import { check, ConfigError, exportIds, formatConsole, formatSarif, loadProject, readDocument, TOOL } from "@bimlint/core";
 import type { IfcSchema, Snapshot } from "@bimlint/core";
 import { readIfcFile } from "@bimlint/ifc";
 
@@ -18,8 +20,9 @@ Options of check:
   -c, --config <file>          bimlint.yaml (default: ./bimlint.yaml)
       --phase <code>           overrides context.phase
       --discipline <code>      overrides context.discipline
-  -f, --format <console|json>  output format (default: console)
+  -f, --format <console|json|sarif>  output format (default: console)
   -o, --output <file>          write the JSON report to a file as well
+      --sarif <file>           write the report as SARIF 2.1.0 to a file as well
       --write-baseline <file>  write the fingerprints of all problems as a baseline
 
 Options of ids: -c, --phase, --discipline, -o as above, and
@@ -39,6 +42,31 @@ export async function readModel(path: string): Promise<Snapshot> {
   return readDocument<Snapshot>(path, "snapshot");
 }
 
+/** The model file as a SARIF consumer opens it, and the line of each element in it. */
+export function sarifOptions(modelPath: string) {
+  const abs = resolve(modelPath);
+  const rel = relative(process.cwd(), abs);
+  const artifactUri = rel && !rel.startsWith("..") && !isAbsolute(rel) ? rel.split(sep).join("/") : pathToFileURL(abs).href;
+  const lines = new Map<string, number>();
+  const text = readFileSync(abs, "utf8").split(/\r?\n/);
+  if (/\.ifc$/i.test(modelPath)) {
+    // STEP: the entity line, #12=IFCWALL('2Xk9pQ3r85Hv0mLwYt1aBc',…
+    const re = /^#\d+\s*=\s*IFC\w+\s*\(\s*'([0-9A-Za-z_$]{22})'/i;
+    text.forEach((line, i) => {
+      const m = re.exec(line);
+      if (m && !lines.has(m[1]!)) lines.set(m[1]!, i + 1);
+    });
+  } else {
+    // A snapshot: the "id" of an element is followed by its "class" (partOf entries have a relation).
+    const re = /"id"\s*:\s*"((?:[^"\\]|\\.)*)"/;
+    text.forEach((line, i) => {
+      const m = re.exec(line);
+      if (m && !lines.has(m[1]!) && (/"class"\s*:/.test(line) || /^\s*"class"\s*:/.test(text[i + 1] ?? ""))) lines.set(m[1]!, i + 1);
+    });
+  }
+  return { artifactUri, lineOf: (id: string) => lines.get(id), informationUri: "https://github.com/Nikola1Davydov/bimlint" };
+}
+
 export async function main(argv: string[]): Promise<number> {
   let parsed;
   try {
@@ -52,6 +80,7 @@ export async function main(argv: string[]): Promise<number> {
         format: { type: "string", short: "f", default: "console" },
         output: { type: "string", short: "o" },
         "write-baseline": { type: "string" },
+        sarif: { type: "string" },
         schema: { type: "string", default: "IFC4" },
         help: { type: "boolean", short: "h" },
         version: { type: "boolean", short: "v" },
@@ -72,7 +101,7 @@ export async function main(argv: string[]): Promise<number> {
     (values.help ? console.log : console.error)(usage);
     return values.help ? 0 : 2;
   }
-  if (values.format !== "console" && values.format !== "json") {
+  if (!["console", "json", "sarif"].includes(values.format!)) {
     console.error(`unknown format ${values.format}\n\n${usage}`);
     return 2;
   }
@@ -119,7 +148,12 @@ export async function main(argv: string[]): Promise<number> {
       const baseline = { bimlint: "0.1", createdAt: new Date().toISOString(), fingerprints };
       writeFileSync(values["write-baseline"], JSON.stringify(baseline, null, 2) + "\n");
     }
-    process.stdout.write(values.format === "json" ? json : formatConsole(report) + "\n");
+    let sarif: string | undefined;
+    if (values.format === "sarif" || values.sarif) {
+      sarif = JSON.stringify(formatSarif(report, sarifOptions(model!)), null, 2) + "\n";
+      if (values.sarif) writeFileSync(values.sarif, sarif);
+    }
+    process.stdout.write(values.format === "json" ? json : values.format === "sarif" ? sarif! : formatConsole(report) + "\n");
     return report.summary.errors > 0 ? 1 : 0;
   } catch (e) {
     if (e instanceof ConfigError) {

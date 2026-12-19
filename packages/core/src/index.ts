@@ -15,6 +15,8 @@ export type { LoadOptions, Project, Rule, LoadedProfile } from "./load.js";
 export { readDocument, parseYaml } from "./documents.js";
 export { formatConsole } from "./format.js";
 export { exportIds } from "./ids.js";
+export { formatSarif } from "./sarif.js";
+export type { SarifOptions } from "./sarif.js";
 export type { IdsExport, IdsExportOptions, NotCarried } from "./ids.js";
 export { IfcClasses, ifcTypeName } from "./ifc.js";
 export { parseQuantity, unitOf } from "./units.js";
