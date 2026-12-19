@@ -53,6 +53,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: pip install -r tools/ids-crosscheck/requirements.txt
+      - name: Skill scripts
+        run: python -I -m unittest discover -s skills/office-mapping/tests
       - name: Edge cases
         run: python -I tools/ids-crosscheck/crosscheck.py tools/ids-crosscheck/cases/model.ifc -c tools/ids-crosscheck/cases/bimlint.yaml --expect tools/ids-crosscheck/cases/cases.json
       - name: IFC example

@@ -7,6 +7,7 @@ Skills for AI agents (Claude Code, Codex and others that read the
 | --- | --- |
 | [`aia-to-profile`](aia-to-profile/SKILL.md) | Turns the information requirements of a client or project (AIA, BAP, LOIN tables) into a Bimlint profile, with tests and a translation report that lists what was not translated and the questions for the client |
 | [`explain-report`](explain-report/SKILL.md) | Explains a Bimlint report: a summary for the project, and for the coordinator the causes behind the problems, most effective fix first, with where to change it in Revit, ArchiCAD or the IFC export |
+| [`office-mapping`](office-mapping/SKILL.md) | Writes an office's mapping: where its models keep the properties a profile asks for (Revit and ArchiCAD parameters, IFC export names), each with its evidence, verified by a second check, and the list of what the export must change |
 
 ## Use
 

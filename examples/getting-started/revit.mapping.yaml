@@ -2,7 +2,8 @@
 bimlint: "0.1"
 
 # How this office's Revit parameters and IFC export name the properties
-# that the requirements ask for. Used by adapters, never by requirements.
+# that the requirements ask for. Requirements never use these names: the check reads the `ifc`
+# names when an element lacks the canonical property, and adapters will read the `revit` names.
 mapping:
   properties:
     Pset_WallCommon.FireRating:
