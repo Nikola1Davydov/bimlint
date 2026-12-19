@@ -96,6 +96,7 @@ as versioned profiles, and every model can be checked by anyone, at any time, be
 | [Engine](packages/core) | The reference implementation in TypeScript, with the [IFC adapter](packages/ifc) and the [command line](packages/cli) |
 | [IFC example](examples/ifc) | A hand-written IFC4 file checked against the Bundesbau profile |
 | [Bundesbau example](examples/bundesbau) | The public federal BIM working aids as a profile: what translates and what does not yet |
+| [Agent skills](skills) | For AI agents: translate an AIA into a profile, explain a report |
 | [Decisions](docs/adr) | Why the format is the way it is |
 | [Strategy](docs/strategy.md) | Who it is for and how it is meant to spread |
 
