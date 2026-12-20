@@ -1,10 +1,10 @@
 // Loading a project: the configuration, its profiles (recursively), requirements, mapping,
 // exceptions and baseline (spec 6 and 7).
 
-import { existsSync, readdirSync, statSync } from "node:fs";
-import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { readDocument } from "./documents.js";
 import { ConfigError } from "./errors.js";
+import { projectFs } from "./fs.js";
+import type { ProjectFs } from "./fs.js";
 import type {
   BaselineDocument,
   ConfigDocument,
@@ -59,36 +59,37 @@ function list(p: PathList | undefined): string[] {
   return Array.isArray(p) ? p : [p];
 }
 
-function isPath(entry: string): boolean {
-  return entry === "." || entry === ".." || entry.startsWith("./") || entry.startsWith("../") || entry.startsWith("/") || isAbsolute(entry);
+function isPath(entry: string, fs: ProjectFs): boolean {
+  return entry === "." || entry === ".." || entry.startsWith("./") || entry.startsWith("../") || entry.startsWith("/") || fs.isAbsolute(entry);
 }
 
 /** Expands a path relative to `base`; `*` matches within one folder (spec 6). */
-export function expandGlob(base: string, pattern: string): string[] {
+export function expandGlob(base: string, pattern: string, fs?: ProjectFs): string[] {
+  const files = projectFs(fs);
   const parts = pattern.split(/[\\/]/);
-  let current = [isAbsolute(pattern) ? sep : base];
+  let current = [files.isAbsolute(pattern) ? files.sep : base];
   for (const part of parts) {
     if (part === "" || part === ".") continue;
     const next: string[] = [];
     for (const dir of current) {
       if (!part.includes("*")) {
-        next.push(join(dir, part));
+        next.push(files.join(dir, part));
         continue;
       }
       const re = new RegExp("^" + part.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join("[^/\\\\]*") + "$");
-      if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
-      for (const name of readdirSync(dir).sort()) if (re.test(name)) next.push(join(dir, name));
+      if (!files.isDirectory(dir)) continue;
+      for (const name of files.list(dir).sort()) if (re.test(name)) next.push(files.join(dir, name));
     }
     current = next;
   }
   return current;
 }
 
-function profileFile(path: string): string {
-  if (existsSync(path) && statSync(path).isDirectory()) {
+function profileFile(path: string, fs: ProjectFs): string {
+  if (fs.isDirectory(path)) {
     for (const name of ["profile.yaml", "profile.yml"]) {
-      const file = join(path, name);
-      if (existsSync(file)) return file;
+      const file = fs.join(path, name);
+      if (fs.exists(file)) return file;
     }
     throw new ConfigError(`${path}: no profile.yaml in this folder`);
   }
@@ -98,11 +99,17 @@ function profileFile(path: string): string {
 export interface LoadOptions {
   /** Overrides keys of the configuration's context (command-line options). */
   context?: Record<string, string>;
+  /** Where the project's files are read from; the disk in Node when not given. */
+  fs?: ProjectFs;
 }
 
 export function loadProject(configPath: string, options: LoadOptions = {}): Project {
+  const fs = projectFs(options.fs);
+  const dirname = (path: string) => fs.dirname(path);
+  const resolve = (...parts: string[]) => fs.resolve(...parts);
+  const read = <T>(path: string, type: Parameters<typeof readDocument>[1]) => readDocument<T>(path, type, fs);
   const configFile = resolve(configPath);
-  const config = readDocument<ConfigDocument>(configFile, "config");
+  const config = read<ConfigDocument>(configFile, "config");
   const base = dirname(configFile);
 
   const rules: Rule[] = [];
@@ -122,10 +129,10 @@ export function loadProject(configPath: string, options: LoadOptions = {}): Proj
   const loadRequirementFiles = (paths: string[], dir: string): { file: string; reqs: Requirement[] }[] => {
     const out: { file: string; reqs: Requirement[] }[] = [];
     for (const pattern of paths) {
-      const files = expandGlob(dir, pattern);
+      const files = expandGlob(dir, pattern, fs);
       if (files.length === 0) throw new ConfigError(`${dir}: include ${pattern} matches no file`);
       for (const file of files) {
-        out.push({ file, reqs: readDocument<{ requirements: Requirement[] }>(file, "requirements").requirements });
+        out.push({ file, reqs: read<{ requirements: Requirement[] }>(file, "requirements").requirements });
       }
     }
     return out;
@@ -135,10 +142,10 @@ export function loadProject(configPath: string, options: LoadOptions = {}): Proj
     for (const entry of entries ?? []) {
       const ref = typeof entry === "string" ? entry : entry.profile;
       const as = typeof entry === "string" ? undefined : entry.as;
-      if (!isPath(ref)) {
+      if (!isPath(ref, fs)) {
         throw new ConfigError(`${from}: registry profiles (${ref}) are not supported yet; give a path such as ./profiles/client`);
       }
-      loadProfile(profileFile(resolve(dirname(from), ref)), as, chain);
+      loadProfile(profileFile(resolve(dirname(from), ref), fs), as, chain);
     }
   };
 
@@ -146,7 +153,7 @@ export function loadProject(configPath: string, options: LoadOptions = {}): Proj
     if (chain.includes(file)) throw new ConfigError(`${file}: extends forms a cycle (${[...chain, file].join(" -> ")})`);
     if (loaded.has(file)) return; // reached twice through extends: loaded once
     loaded.add(file);
-    const doc = readDocument<ProfileDocument>(file, "profile");
+    const doc = read<ProfileDocument>(file, "profile");
     // Profiles it builds on come first; their rules keep their own prefix.
     loadExtends(doc.extends, file, [...chain, file]);
     const prefix = as ?? doc.profile.prefix;
@@ -187,7 +194,7 @@ export function loadProject(configPath: string, options: LoadOptions = {}): Proj
 
   const aliases = new Map<string, string[]>();
   for (const path of list(config.mapping)) {
-    const m = readDocument<MappingDocument>(resolve(base, path), "mapping");
+    const m = read<MappingDocument>(resolve(base, path), "mapping");
     for (const [canonical, names] of Object.entries(m.mapping.properties ?? {})) {
       if (names.ifc) aliases.set(canonical, [...(aliases.get(canonical) ?? []), ...names.ifc]);
     }
@@ -196,14 +203,14 @@ export function loadProject(configPath: string, options: LoadOptions = {}): Proj
   const exceptions: ExceptionsDocument["exceptions"] = [];
   for (const path of list(config.exceptions)) {
     const file = resolve(base, path);
-    for (const e of readDocument<ExceptionsDocument>(file, "exceptions").exceptions) {
+    for (const e of read<ExceptionsDocument>(file, "exceptions").exceptions) {
       if (!ruleIds.has(e.rule)) throw new ConfigError(`${file}: exception for rule ${e.rule}, which no profile defines`);
       exceptions.push(e);
     }
   }
 
   const baseline = new Set<string>(
-    config.baseline ? readDocument<BaselineDocument>(resolve(base, config.baseline), "baseline").fingerprints : [],
+    config.baseline ? read<BaselineDocument>(resolve(base, config.baseline), "baseline").fingerprints : [],
   );
 
   return {

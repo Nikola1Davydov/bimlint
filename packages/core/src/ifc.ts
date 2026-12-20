@@ -1,15 +1,10 @@
 // IFC class hierarchy of each schema, generated from the EXPRESS files (scripts/gen-ifc-classes.mjs).
 
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import classes from "../data/ifc-classes.json" with { type: "json" };
+import types from "../data/ifc-types.json" with { type: "json" };
 import type { IfcSchema } from "./model.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const data = JSON.parse(readFileSync(join(here, "..", "..", "data", "ifc-classes.json"), "utf8")) as Record<
-  IfcSchema,
-  Record<string, string | null>
->;
+const data = classes as unknown as Record<IfcSchema, Record<string, string | null>>;
 
 export class IfcClasses {
   private readonly supertypes: Map<string, string | null>;
@@ -51,7 +46,7 @@ export class IfcClasses {
 }
 
 const typeNames = new Map(
-  (JSON.parse(readFileSync(join(here, "..", "..", "data", "ifc-types.json"), "utf8")) as string[]).map((n) => [n.toUpperCase(), n]),
+  (types as string[]).map((n) => [n.toUpperCase(), n]),
 );
 
 /** The defined type (IfcLabel, IfcLengthMeasure, …) as IFC spells it, from any letter case. */

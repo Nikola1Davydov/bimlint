@@ -3,6 +3,15 @@
 All notable changes. Versions follow [Semantic Versioning](https://semver.org); the format version
 (`bimlint: "0.1"`) is versioned separately in [spec](spec).
 
+## Unreleased
+
+- The engine runs in a browser: `@bimlint/core` reads files through `options.fs` (`MemoryFs` for
+  files in memory, the disk in Node), carries its schemas and IFC class data as modules and computes
+  fingerprints without `node:crypto` (unchanged values). `@bimlint/ifc` reads IFC bytes in a
+  browser; `configureWebIfc` says where `web-ifc.wasm` is served. Both packages have a `browser`
+  entry, which bundlers pick by themselves.
+- `tools/browser-smoke` bundles both for the browser and checks `examples/ifc` in Chromium (CI).
+
 ## 0.1.1 – 2026-12-21
 
 - The `bimlint` command is declared as `dist/src/cli.js`: npm 12 drops a bin path written with a

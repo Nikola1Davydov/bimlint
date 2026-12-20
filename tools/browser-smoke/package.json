@@ -1,0 +1,13 @@
+{
+  "name": "bimlint-browser-smoke",
+  "private": true,
+  "description": "Bundles the browser entries of @bimlint/core and @bimlint/ifc and checks the IFC example in Chromium.",
+  "type": "module",
+  "scripts": {
+    "smoke": "node smoke.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.63.0"
+  }
+}

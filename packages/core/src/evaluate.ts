@@ -1,6 +1,6 @@
 // Evaluation of a project against a snapshot (spec 8) and the report (spec 9).
 
-import { createHash } from "node:crypto";
+import { sha256Hex } from "./sha256.js";
 import { ConfigError } from "./errors.js";
 import { IfcClasses } from "./ifc.js";
 import type { Project, Rule } from "./load.js";
@@ -661,7 +661,7 @@ export class Evaluator {
 
 /** The first 16 hex digits of SHA-256 of rule, element id and subject (spec 9.3). */
 export function fingerprint(rule: string, elementId: string, subject: string | null): string {
-  return createHash("sha256").update(`${rule}\n${elementId}\n${subject ?? ""}`, "utf8").digest("hex").slice(0, 16);
+  return sha256Hex(`${rule}\n${elementId}\n${subject ?? ""}`).slice(0, 16);
 }
 
 export function evaluate(project: Project, snapshot: Snapshot, options: EvaluateOptions = {}): CheckResult {

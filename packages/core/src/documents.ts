@@ -1,15 +1,23 @@
 // Reading Bimlint documents: the strict YAML rules (spec 2.1), types from the schema (spec 2.2)
 // and validation against the JSON Schemas.
 
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import type { ValidateFunction } from "ajv";
 import addFormatsModule from "ajv-formats";
 import { parseAllDocuments, visit, isAlias, Scalar } from "yaml";
 import type { Node } from "yaml";
 import { ConfigError } from "./errors.js";
+import { projectFs } from "./fs.js";
+import type { ProjectFs } from "./fs.js";
+import bimlintSchema from "../schemas/v0.1/bimlint.schema.json" with { type: "json" };
+import baselineSchema from "../schemas/v0.1/baseline.schema.json" with { type: "json" };
+import configSchema from "../schemas/v0.1/config.schema.json" with { type: "json" };
+import exceptionsSchema from "../schemas/v0.1/exceptions.schema.json" with { type: "json" };
+import mappingSchema from "../schemas/v0.1/mapping.schema.json" with { type: "json" };
+import profileSchema from "../schemas/v0.1/profile.schema.json" with { type: "json" };
+import reportSchema from "../schemas/v0.1/report.schema.json" with { type: "json" };
+import requirementsSchema from "../schemas/v0.1/requirements.schema.json" with { type: "json" };
+import snapshotSchema from "../schemas/v0.1/snapshot.schema.json" with { type: "json" };
 
 export type DocumentType =
   | "config"
@@ -26,14 +34,22 @@ const addFormats = ((addFormatsModule as unknown as { default?: unknown }).defau
   ajv: Ajv2020,
 ) => Ajv2020;
 
-const here = dirname(fileURLToPath(import.meta.url));
-// dist/src -> package root
-const schemaDir = join(here, "..", "..", "schemas", "v0.1");
+// The schemas are part of the module, so the engine needs no files of its own.
+const schemas: Record<DocumentType, object> = {
+  baseline: baselineSchema,
+  config: configSchema,
+  exceptions: exceptionsSchema,
+  mapping: mappingSchema,
+  profile: profileSchema,
+  report: reportSchema,
+  requirements: requirementsSchema,
+  snapshot: snapshotSchema,
+};
 
 function makeAjv(coerceTypes: boolean): Ajv2020 {
   const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, coerceTypes, allowUnionTypes: true });
   addFormats(ajv);
-  ajv.addSchema(JSON.parse(readFileSync(join(schemaDir, "bimlint.schema.json"), "utf8")), "bimlint.schema.json");
+  ajv.addSchema(bimlintSchema, "bimlint.schema.json");
   return ajv;
 }
 
@@ -48,7 +64,7 @@ function validator(type: DocumentType, coerce: boolean): ValidateFunction {
   let v = compiled.get(key);
   if (!v) {
     const ajv = coerce ? (yamlAjv ??= makeAjv(true)) : (jsonAjv ??= makeAjv(false));
-    v = ajv.compile(JSON.parse(readFileSync(join(schemaDir, `${type}.schema.json`), "utf8")));
+    v = ajv.compile(schemas[type]);
     compiled.set(key, v);
   }
   return v;
@@ -96,10 +112,11 @@ export function validateDocument<T>(data: unknown, type: DocumentType, file: str
 }
 
 /** Reads and validates a document file: YAML or JSON by its extension. */
-export function readDocument<T>(path: string, type: DocumentType): T {
+export function readDocument<T>(path: string, type: DocumentType, fs?: ProjectFs): T {
+  const files = projectFs(fs);
   let text: string;
   try {
-    text = readFileSync(path, "utf8");
+    text = files.readText(path);
   } catch {
     throw new ConfigError(`${path}: cannot be read`);
   }

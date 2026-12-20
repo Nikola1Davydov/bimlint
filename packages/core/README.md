@@ -15,9 +15,27 @@ console.log(formatConsole(report));
 `snapshot` may also be a snapshot object an adapter built in memory. A problem with the configuration
 throws `ConfigError` with the list of problems.
 
+### In a browser
+
+The engine reads files only through `options.fs` (a `ProjectFs`). In Node it is the disk; in a
+browser — or a WebView, a worker, any runtime without `node:fs` — give the project's files as a
+`MemoryFs`. Bundlers pick the browser entry by the `browser` condition; `@bimlint/core/browser`
+names it directly.
+
+```ts
+import { check, MemoryFs } from "@bimlint/core";
+
+const fs = new MemoryFs({ "/project/bimlint.yaml": configText, "/project/profile/profile.yaml": profileText });
+const { report } = check({ config: "/project/bimlint.yaml", snapshot, fs });
+```
+
+Paths in a `MemoryFs` are POSIX paths; relative ones lie under `/`. Fingerprints are the same in
+every runtime (SHA-256 without `node:crypto`).
+
 | Module | Spec |
 | --- | --- |
 | `documents.ts` — strict YAML, types from the schema, validation | 2 |
+| `fs.ts`, `node-fs.ts` — where files come from: `MemoryFs`, the disk | 6 |
 | `load.ts` — extends, include, prefixes, mapping, exceptions, baseline | 6, 7 |
 | `units.ts`, `pattern.ts` — quantities and XSD patterns | 5 |
 | `ifc.ts` — class hierarchy of IFC2X3, IFC4, IFC4X3_ADD2 (`data/ifc-classes.json`) | 4.1 |

@@ -5,8 +5,6 @@
 // effective properties (the type's, replaced by its own), quantities, classifications, materials
 // and its relations to the elements it is part of. Measures are converted to SI units.
 
-import { readFileSync } from "node:fs";
-import { basename } from "node:path";
 import { IfcClasses, ifcTypeName } from "@bimlint/core";
 import type { Element, IfcSchema, ModelScalar, ModelValue, Relation, Snapshot } from "@bimlint/core";
 import { IfcAPI } from "web-ifc";
@@ -295,13 +293,29 @@ class Reader {
   }
 }
 
-let api: IfcAPI | undefined;
+export interface WebIfcOptions {
+  /** The folder web-ifc.wasm is served from (a URL in a browser), when it is not next to the script. */
+  wasmPath?: string;
+  /** Use the single-threaded build: pages without cross-origin isolation have no shared memory. */
+  singleThread?: boolean;
+}
 
-async function ifcApi(): Promise<IfcAPI> {
-  if (!api) {
-    api = new IfcAPI();
-    await api.Init();
-  }
+let api: Promise<IfcAPI> | undefined;
+let settings: WebIfcOptions = {};
+
+/** Says where web-ifc finds its WebAssembly; call it before the first readIfc. */
+export function configureWebIfc(options: WebIfcOptions): void {
+  if (api) throw new Error("configureWebIfc comes before the first readIfc");
+  settings = { ...options };
+}
+
+function ifcApi(): Promise<IfcAPI> {
+  api ??= (async () => {
+    const a = new IfcAPI();
+    if (settings.wasmPath !== undefined) a.SetWasmPath(settings.wasmPath, true);
+    await a.Init(undefined, settings.singleThread);
+    return a;
+  })();
   return api;
 }
 
@@ -315,9 +329,4 @@ export async function readIfc(data: Uint8Array, options: ReadOptions = {}): Prom
   } finally {
     a.CloseModel(model);
   }
-}
-
-/** Reads an IFC file into a snapshot. */
-export async function readIfcFile(path: string): Promise<Snapshot> {
-  return readIfc(new Uint8Array(readFileSync(path)), { fileName: basename(path) });
 }

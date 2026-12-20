@@ -11,6 +11,17 @@ const snapshot = await readIfcFile("model.ifc");
 const { report } = evaluate(loadProject("bimlint.yaml"), snapshot);
 ```
 
+In a browser, read the bytes of the file with `readIfc`; serve `web-ifc.wasm` (from the `web-ifc`
+package) and say where it lies before the first call. Without cross-origin isolation (GitHub Pages,
+most hosts) use the single-threaded build:
+
+```ts
+import { configureWebIfc, readIfc } from "@bimlint/ifc"; // the bundler picks the browser entry
+
+configureWebIfc({ wasmPath: "/assets/", singleThread: true });
+const snapshot = await readIfc(new Uint8Array(await file.arrayBuffer()), { fileName: file.name });
+```
+
 | Snapshot | From the IFC file |
 | --- | --- |
 | elements | every `IfcObject` (products, spatial elements, zones and other groups) and the `IfcProject` |
