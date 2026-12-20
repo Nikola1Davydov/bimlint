@@ -3,6 +3,13 @@
 All notable changes. Versions follow [Semantic Versioning](https://semver.org); the format version
 (`bimlint: "0.1"`) is versioned separately in [spec](spec).
 
+## 0.1.1 – 2026-12-21
+
+- The `bimlint` command is declared as `dist/src/cli.js`: npm 12 drops a bin path written with a
+  leading `./` when it publishes.
+- Releases are staged on npm from GitHub Actions without a token (trusted publishing) and published
+  once a maintainer approves them.
+
 ## 0.1.0 – 2026-12-19
 
 The first release of the format and its reference implementation.

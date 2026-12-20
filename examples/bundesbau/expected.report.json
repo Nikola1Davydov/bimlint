@@ -2,7 +2,7 @@
   "bimlint": "0.1",
   "tool": {
     "name": "bimlint",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "model": {
     "schema": "IFC4",

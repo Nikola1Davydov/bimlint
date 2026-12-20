@@ -1,6 +1,6 @@
 {
   "name": "bimlint",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Checks building models (IFC or Bimlint snapshots) against Bimlint profiles.",
   "license": "MIT",
   "repository": {
@@ -42,8 +42,8 @@
     "prepack": "node scripts/prepack.mjs"
   },
   "dependencies": {
-    "@bimlint/core": "0.1.0",
-    "@bimlint/ifc": "0.1.0"
+    "@bimlint/core": "0.1.1",
+    "@bimlint/ifc": "0.1.1"
   },
   "publishConfig": {
     "access": "public"
