@@ -1,0 +1,25 @@
+{
+  "name": "@bimlint/sandbox",
+  "private": true,
+  "description": "Bimlint im Browser: ein IFC-Modell gegen ein Profil prüfen, ohne Installation; das Modell verlässt den Rechner nicht.",
+  "type": "module",
+  "scripts": {
+    "wasm": "node scripts/copy-wasm.mjs",
+    "dev": "npm run wasm && vite",
+    "build": "npm run wasm && tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@bimlint/core": "*",
+    "@bimlint/ifc": "*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  }
+}

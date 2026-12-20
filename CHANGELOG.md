@@ -10,6 +10,11 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org); 
   fingerprints without `node:crypto` (unchanged values). `@bimlint/ifc` reads IFC bytes in a
   browser; `configureWebIfc` says where `web-ifc.wasm` is served. Both packages have a `browser`
   entry, which bundlers pick by themselves.
+- The sandbox (`apps/sandbox`, [nikola1davydov.github.io/bimlint](https://nikola1davydov.github.io/bimlint/)):
+  drop an IFC file, choose built-in requirements or a project folder, phase and discipline; the
+  report with the share of passing elements per rule, the findings with their sources, downloads
+  of the report, SARIF and the requirements as IDS. German interface; the check runs in a Web
+  Worker and the model stays on the machine.
 - `tools/browser-smoke` bundles both for the browser and checks `examples/ifc` in Chromium (CI).
 
 ## 0.1.1 – 2026-12-21

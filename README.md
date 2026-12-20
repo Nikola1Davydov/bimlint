@@ -58,6 +58,9 @@ Problems:
 
 ## Quick start
 
+No installation: drop an IFC file on the [sandbox](https://nikola1davydov.github.io/bimlint/) — the check runs in your browser and the
+model never leaves your machine. On the command line:
+
 Node.js 22 or later.
 
 ```bash

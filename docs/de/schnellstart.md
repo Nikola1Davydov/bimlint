@@ -3,6 +3,11 @@
 Bimlint prüft BIM-Modelle gegen die Informationsanforderungen des Auftraggebers (AIA). Die
 Anforderungen stehen in lesbaren YAML-Dateien; geprüft wird offline, das Modell verlässt den Rechner nicht.
 
+## Ohne Installation
+
+In der [Sandbox](https://nikola1davydov.github.io/bimlint/) eine IFC-Datei ablegen, Anforderungen wählen, prüfen. Die Prüfung läuft im
+Browser; das Modell wird nicht hochgeladen.
+
 ## Voraussetzung
 
 [Node.js](https://nodejs.org) 22 oder neuer.
