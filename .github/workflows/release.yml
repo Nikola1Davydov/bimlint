@@ -43,5 +43,5 @@ jobs:
       - run: npm stage publish -w bimlint --provenance --access public
         env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
       - name: What to approve
-        run: npm stage list
+        run: npm stage list || true
         env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
