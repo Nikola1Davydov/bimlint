@@ -37,7 +37,7 @@ self.onmessage = async (event: MessageEvent<CheckRequest>) => {
     const t1 = performance.now();
 
     post({ kind: "progress", step: "check" });
-    const { report, warnings } = evaluate(project, snapshot, {});
+    const { report, warnings } = evaluate(project, snapshot, { language: "de" });
     const t2 = performance.now();
 
     const sarif = JSON.stringify(formatSarif(report, { artifactUri: request.fileName }), null, 2);

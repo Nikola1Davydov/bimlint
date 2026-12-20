@@ -9,7 +9,7 @@ npx bimlint init && npx bimlint check model.ifc     # Node.js 22 or later
 ```text
 bimlint init [-c bimlint.yaml]
 bimlint check <model.ifc | model.snapshot.json> [-c bimlint.yaml] [--phase LPH3] [--discipline ARC]
-              [-f console|json|sarif] [-o report.json] [--sarif report.sarif]
+              [--lang en|de] [-f console|json|sarif] [-o report.json] [--sarif report.sarif]
               [--write-baseline bimlint.baseline.json]
 bimlint snapshot <model.ifc> [-o model.snapshot.json]
 bimlint skills [install [--agent agents|claude] [--project | --dir <folder>] [--force]]

@@ -448,6 +448,10 @@ A diagnostic has `rule`, `severity`, `element` (`id`, `class`, `name`), `subject
 `expected` (the constraint), `actual` (the value found, if any), `message`, `source` and
 `fingerprint`.
 
+`message` is for people. An implementation MAY write it in the language the user chooses (the
+reference implementation: English, German); everything else in a diagnostic, the fingerprint
+included, does not depend on the language. A requirement's own `message` is used as written.
+
 ### 9.2 Compliance
 
 Compliance counts are optional. A report that gives them counts them like this:

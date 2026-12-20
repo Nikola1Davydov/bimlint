@@ -16,17 +16,17 @@ Browser; das Modell wird nicht hochgeladen.
 
 ```bash
 npx bimlint init                 # legt bimlint.yaml mit typischen Anforderungen an
-npx bimlint check modell.ifc     # prüft ein IFC-Modell (IFC2X3, IFC4, IFC4.3)
+npx bimlint check modell.ifc --lang de   # prüft ein IFC-Modell (IFC2X3, IFC4, IFC4.3), Meldungen auf Deutsch
 ```
 
 Ausgabe (gekürzt):
 
 ```text
-Checked against project requirements (phase LPH3, discipline ARC)
-178 of 178 checked elements meet every requirement (100 %).
+Geprüft gegen die Projektanforderungen (Leistungsphase LPH3, Disziplin ARC)
+178 von 178 geprüften Elementen erfüllen alle Anforderungen (100 %).
 
-  ✓ 100 % Building elements are on a storey  [157 of 157]
-  ✓ 100 % Walls say whether they are load-bearing  [57 of 57]
+  ✓ 100 % Building elements are on a storey  [157 von 157]
+  ✓ 100 % Walls say whether they are load-bearing  [57 von 57]
   …
 ```
 

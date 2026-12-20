@@ -18,6 +18,8 @@ export type { DocumentType } from "./documents.js";
 export { MemoryFs, setDefaultFs } from "./fs.js";
 export type { ProjectFs } from "./fs.js";
 export { sha256Hex } from "./sha256.js";
+export { LANGUAGES, messages } from "./messages.js";
+export type { Language, Messages } from "./messages.js";
 export { formatConsole } from "./format.js";
 export { exportIds } from "./ids.js";
 export { formatSarif } from "./sarif.js";

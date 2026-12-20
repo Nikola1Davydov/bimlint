@@ -9,7 +9,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { check, ConfigError, exportIds, formatConsole, formatSarif, loadProject, readDocument, TOOL } from "@bimlint/core";
+import { check, ConfigError, exportIds, formatConsole, formatSarif, LANGUAGES, loadProject, readDocument, TOOL } from "@bimlint/core";
+import type { Language } from "@bimlint/core";
 import type { IfcSchema, Snapshot } from "@bimlint/core";
 import { readIfcFile } from "@bimlint/ifc";
 import { INIT_CONFIG } from "./init.js";
@@ -28,6 +29,7 @@ Options of check:
   -c, --config <file>          bimlint.yaml (default: ./bimlint.yaml)
       --phase <code>           overrides context.phase
       --discipline <code>      overrides context.discipline
+      --lang <en|de>           the language of messages and warnings (default: en)
   -f, --format <console|json|sarif>  output format (default: console)
   -o, --output <file>          write the JSON report to a file as well
       --sarif <file>           write the report as SARIF 2.1.0 to a file as well
@@ -91,6 +93,7 @@ export async function main(argv: string[]): Promise<number> {
         config: { type: "string", short: "c", default: "bimlint.yaml" },
         phase: { type: "string" },
         discipline: { type: "string" },
+        lang: { type: "string", default: "en" },
         format: { type: "string", short: "f", default: "console" },
         output: { type: "string", short: "o" },
         "write-baseline": { type: "string" },
@@ -126,6 +129,12 @@ export async function main(argv: string[]): Promise<number> {
     console.error(`unknown format ${values.format}\n\n${usage}`);
     return 2;
   }
+
+  if (!(LANGUAGES as readonly string[]).includes(values.lang!)) {
+    console.error(`unknown language ${values.lang} (${LANGUAGES.join(", ")})\n\n${usage}`);
+    return 2;
+  }
+  const language = values.lang as Language;
 
   const context: Record<string, string> = {};
   if (values.phase) context["phase"] = values.phase;
@@ -213,7 +222,7 @@ export async function main(argv: string[]): Promise<number> {
       return 0;
     }
 
-    const { report, warnings, fingerprints } = check({ config: values.config!, snapshot, context });
+    const { report, warnings, fingerprints } = check({ config: values.config!, snapshot, context, language });
     for (const w of warnings) console.error(`warning: ${w}`);
     const json = JSON.stringify(report, null, 2) + "\n";
     if (values.output) writeFileSync(values.output, json);
@@ -226,7 +235,7 @@ export async function main(argv: string[]): Promise<number> {
       sarif = JSON.stringify(formatSarif(report, sarifOptions(model!)), null, 2) + "\n";
       if (values.sarif) writeFileSync(values.sarif, sarif);
     }
-    process.stdout.write(values.format === "json" ? json : values.format === "sarif" ? sarif! : formatConsole(report) + "\n");
+    process.stdout.write(values.format === "json" ? json : values.format === "sarif" ? sarif! : formatConsole(report, language) + "\n");
     return report.summary.errors > 0 ? 1 : 0;
   } catch (e) {
     if (e instanceof ConfigError) {

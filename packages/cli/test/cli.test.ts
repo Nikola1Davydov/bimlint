@@ -28,6 +28,28 @@ test("usage and configuration errors exit with 2", async () => {
   assert.equal(await main(["lint"]), 2);
   assert.equal(await main(["check", join(example, "model.ifc"), "-c", join(example, "missing.yaml")]), 2);
   assert.equal(await main(["check", join(example, "model.ifc"), "-f", "xml"]), 2);
+  assert.equal(await main(["check", join(example, "model.ifc"), "--lang", "fr"]), 2);
+});
+
+test("--lang de writes the messages in German, the problems unchanged", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-lang-"));
+  const log = console.log;
+  const write = process.stdout.write;
+  process.stdout.write = (() => true) as never;
+  console.log = () => {};
+  try {
+    await main(["check", join(example, "model.ifc"), "-c", join(example, "bimlint.yaml"), "--lang", "de", "-o", join(dir, "de.json")]);
+    await main(["check", join(example, "model.ifc"), "-c", join(example, "bimlint.yaml"), "-o", join(dir, "en.json")]);
+  } finally {
+    process.stdout.write = write;
+    console.log = log;
+  }
+  const de = JSON.parse(readFileSync(join(dir, "de.json"), "utf8"));
+  const en = JSON.parse(readFileSync(join(dir, "en.json"), "utf8"));
+  assert.ok(de.diagnostics.some((d: { message: string }) => d.message === "Klassifikation DIN 276 fehlt."));
+  const strip = (r: { diagnostics: { message: string }[] }) => r.diagnostics.map(({ message: _, ...rest }) => rest);
+  assert.deepEqual(strip(de), strip(en));
+  rmSync(dir, { recursive: true });
 });
 
 test("ids: the example's rules as IDS, for a schema", async () => {

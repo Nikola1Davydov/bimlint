@@ -25,6 +25,8 @@ import type {
   When,
 } from "./model.js";
 import { compilePattern } from "./pattern.js";
+import { messages } from "./messages.js";
+import type { Bound, Language, Messages } from "./messages.js";
 import { formatIn, numbersEqual, parseQuantity, unitOf } from "./units.js";
 import type { Quantity } from "./units.js";
 
@@ -35,6 +37,8 @@ const HOAI = ["LPH1", "LPH2", "LPH3", "LPH4", "LPH5", "LPH6", "LPH7", "LPH8", "L
 export interface EvaluateOptions {
   /** The date exceptions are compared with (YYYY-MM-DD); today by default. */
   today?: string;
+  /** The language of messages and warnings: "en" (default) or "de". */
+  language?: Language;
 }
 
 export interface CheckResult {
@@ -88,10 +92,23 @@ function expectedOf(c: ValueConstraint | undefined): ValueConstraint | undefined
   return { equals: c };
 }
 
-function show(v: ModelScalar, q?: Quantity): string {
+function show(m: Messages, v: ModelScalar, q?: Quantity): string {
   if (typeof v === "string") return JSON.stringify(v);
-  if (typeof v === "number") return formatIn(v, q);
+  if (typeof v === "number") return m.number(formatIn(v, q));
   return String(v);
+}
+
+/** A literal of a profile as a message shows it: numbers and quantities in the language's way. */
+function showLiteral(m: Messages, literal: Scalar): string {
+  if (typeof literal === "number") return m.number(String(literal));
+  if (typeof literal === "string") {
+    try {
+      if (parseQuantity(literal)) return m.number(literal);
+    } catch {
+      // not a quantity: shown as written
+    }
+  }
+  return String(literal);
 }
 
 const NUMERIC_TYPES = new Set(["IfcReal", "IfcInteger", "IfcPositiveInteger", "IfcNumericMeasure", "IfcCountMeasure"]);
@@ -114,6 +131,7 @@ export class Evaluator {
   private readonly warned = new Set<string>();
   private readonly classes: IfcClasses;
   private readonly byId: Map<string, Element>;
+  private readonly m: Messages;
 
   constructor(
     private readonly project: Project,
@@ -122,6 +140,7 @@ export class Evaluator {
   ) {
     this.classes = new IfcClasses(snapshot.model.schema);
     this.byId = new Map(snapshot.elements.map((e) => [e.id, e]));
+    this.m = messages(options.language);
   }
 
   private warn(message: string): void {
@@ -136,10 +155,7 @@ export class Evaluator {
     const model = family(this.snapshot.model.schema);
     for (const p of this.project.profiles) {
       if (!p.ifc?.length || p.ifc.some((s) => family(s) === model)) continue;
-      this.warn(
-        `${p.id} is written for ${p.ifc.join(", ")}, the model is ${this.snapshot.model.schema}: ` +
-          `names it uses (quantity sets, classes, properties) may not exist in this model`,
-      );
+      this.warn(this.m.schemaMismatch(p.id, p.ifc, this.snapshot.model.schema));
     }
   }
 
@@ -178,19 +194,20 @@ export class Evaluator {
   /** Checks a present, non-empty value against the value keys of a constraint. */
   private checkValue(c: ValueConstraintObject, found: Found, label: string, rule: Rule): Failure | undefined {
     const v = found.value as Scalar;
+    const m = this.m;
     if (c.dataType !== undefined && !dataTypeFits(found, c.dataType)) {
       const has = found.dataType ?? typeof v;
-      return { problem: "data-type", actual: v, message: `${label} has data type ${has}, expected ${c.dataType}.` };
+      return { problem: "data-type", actual: v, message: m.dataType(label, String(has), c.dataType) };
     }
     if (c.equals !== undefined && !this.literalMatches(c.equals, found, rule)) {
       const q = typeof v === "number" && typeof c.equals !== "boolean" ? this.quantity(c.equals, found, rule) : undefined;
-      return { problem: "value", actual: v, message: `${label} ${show(v, q)} is not ${String(c.equals)}.` };
+      return { problem: "value", actual: v, message: m.notEquals(label, show(m, v, q), showLiteral(m, c.equals)) };
     }
     if (c.in !== undefined && !c.in.some((l) => this.literalMatches(l, found, rule))) {
       // A number is shown in the unit of the first literal that has one: "54.1 mm is not one of 54 mm, …".
       const withUnit = typeof v === "number" ? c.in.find((l) => typeof l === "string" && parseQuantity(l)?.unit) : undefined;
       const q = withUnit !== undefined ? this.quantity(withUnit as string, found, rule) : undefined;
-      return { problem: "value", actual: v, message: `${label} ${show(v, q)} is not one of ${c.in.map(String).join(", ")}.` };
+      return { problem: "value", actual: v, message: m.notIn(label, show(m, v, q), c.in.map((l) => showLiteral(m, l))) };
     }
     if (c.pattern !== undefined) {
       let re: RegExp;
@@ -200,33 +217,33 @@ export class Evaluator {
         throw new ConfigError(`${rule.id}: pattern ${c.pattern} is not a valid XML Schema expression: ${(e as Error).message}`);
       }
       if (!re.test(String(v))) {
-        return { problem: "value", actual: v, message: `${label} ${show(v)} does not match ${c.pattern}.` };
+        return { problem: "value", actual: v, message: m.noMatch(label, show(m, v), c.pattern) };
       }
     }
-    const bounds: [keyof ValueConstraintObject, (a: number, b: number) => boolean, string][] = [
-      ["min", (a, b) => a >= b || numbersEqual(a, b), "is below the minimum"],
-      ["max", (a, b) => a <= b || numbersEqual(a, b), "is above the maximum"],
-      ["minExclusive", (a, b) => a > b && !numbersEqual(a, b), "is not above"],
-      ["maxExclusive", (a, b) => a < b && !numbersEqual(a, b), "is not below"],
+    const bounds: [Bound, (a: number, b: number) => boolean][] = [
+      ["min", (a, b) => a >= b || numbersEqual(a, b)],
+      ["max", (a, b) => a <= b || numbersEqual(a, b)],
+      ["minExclusive", (a, b) => a > b && !numbersEqual(a, b)],
+      ["maxExclusive", (a, b) => a < b && !numbersEqual(a, b)],
     ];
-    for (const [key, ok, words] of bounds) {
+    for (const [key, ok] of bounds) {
       const literal = c[key] as string | number | undefined;
       if (literal === undefined) continue;
       if (typeof v !== "number") {
-        return { problem: "value", actual: v, message: `${label} ${show(v)} is not a number.` };
+        return { problem: "value", actual: v, message: m.notNumber(label, show(m, v)) };
       }
       const q = this.quantity(literal, found, rule);
       if (!q) throw new ConfigError(`${rule.id}: ${key} "${literal}" is not a number`);
       if (!ok(v, q.si)) {
-        return { problem: "value", actual: v, message: `${label} ${show(v, q)} ${words} ${String(literal)}.` };
+        return { problem: "value", actual: v, message: m.bound(key, label, show(m, v, q), showLiteral(m, literal)) };
       }
     }
     const length = [...String(v)].length;
     if (c.minLength !== undefined && length < c.minLength) {
-      return { problem: "value", actual: v, message: `${label} ${show(v)} is shorter than ${c.minLength} characters.` };
+      return { problem: "value", actual: v, message: m.shorter(label, show(m, v), c.minLength) };
     }
     if (c.maxLength !== undefined && length > c.maxLength) {
-      return { problem: "value", actual: v, message: `${label} ${show(v)} is longer than ${c.maxLength} characters.` };
+      return { problem: "value", actual: v, message: m.longer(label, show(m, v), c.maxLength) };
     }
     return undefined;
   }
@@ -250,25 +267,25 @@ export class Evaluator {
     const found = this.lookup(el, key);
     const absent = found === undefined || (c.optional === true && isEmpty(found.value));
     if (c.prohibited) {
-      return found === undefined ? undefined : { problem: "prohibited-property", actual: found.value, message: `${key} must not be present.` };
+      return found === undefined ? undefined : { problem: "prohibited-property", actual: found.value, message: this.m.prohibitedProperty(key) };
     }
     if (absent) {
-      return c.optional ? undefined : { problem: "missing", message: `${key} is missing.` };
+      return c.optional ? undefined : { problem: "missing", message: this.m.missing(key) };
     }
-    if (isEmpty(found.value)) return { problem: "empty", actual: found.value, message: `${key} is empty.` };
+    if (isEmpty(found.value)) return { problem: "empty", actual: found.value, message: this.m.empty(key) };
     return this.checkValue(c, found, key, rule);
   }
 
   private checkClassification(el: Element, c: ClassificationConstraint, rule: Rule): Failure | undefined {
     const entries = (el.classifications ?? []).filter((x) => x.system === c.system);
-    const label = `classification ${c.system}`;
-    if (entries.length === 0) return { problem: "missing", message: `${label} is missing.` };
+    const label = this.m.classification(c.system);
+    if (entries.length === 0) return { problem: "missing", message: this.m.missing(label) };
     const codes = entries.filter((x) => !isEmpty(x.code));
-    if (codes.length === 0) return { problem: "empty", actual: entries[0]!.code, message: `${label} has an empty code.` };
+    if (codes.length === 0) return { problem: "empty", actual: entries[0]!.code, message: this.m.emptyCode(label) };
     const cc = normalize(c.code);
     let first: Failure | undefined;
     for (const x of codes) {
-      const f = this.checkValue(cc, { value: x.code }, `${label} code`, rule);
+      const f = this.checkValue(cc, { value: x.code }, this.m.classificationCode(c.system), rule);
       if (!f) return undefined;
       first ??= f;
     }
@@ -277,11 +294,11 @@ export class Evaluator {
 
   private checkMaterial(el: Element, constraint: ValueConstraint, rule: Rule): Failure | undefined {
     const names = (el.materials ?? []).filter((m) => !isEmpty(m));
-    if (names.length === 0) return { problem: "missing", message: "material is missing." };
+    if (names.length === 0) return { problem: "missing", message: this.m.missing(this.m.material) };
     const c = normalize(constraint);
     let first: Failure | undefined;
     for (const m of names) {
-      const f = this.checkValue(c, { value: m }, "material", rule);
+      const f = this.checkValue(c, { value: m }, this.m.material, rule);
       if (!f) return undefined;
       first ??= f;
     }
@@ -306,7 +323,7 @@ export class Evaluator {
     for (const l of via) {
       const parent = this.byId.get(l.id);
       if (!parent) {
-        this.warn(`element ${el.id} is part of ${l.id}, which is not in the snapshot`);
+        this.warn(this.m.missingParent(el.id, l.id));
         continue;
       }
       if (contained.length) result.push(parent);
@@ -329,7 +346,7 @@ export class Evaluator {
           seen.add(rel.id);
           const parent = this.byId.get(rel.id);
           if (!parent) {
-            this.warn(`element ${e.id} is part of ${rel.id}, which is not in the snapshot`);
+            this.warn(this.m.missingParent(e.id, rel.id));
             continue;
           }
           if (this.matchesPart(parent, c)) return true;
@@ -347,8 +364,7 @@ export class Evaluator {
     if (key === "partOf") {
       const c = constraint as PartOfConstraint;
       if (this.isPartOf(el, c)) return undefined;
-      const how = c.relation ? ` (${c.relation})` : "";
-      return { problem: "not-part-of", message: `${el.class} is not part of an ${c.class}${how}.` };
+      return { problem: "not-part-of", message: this.m.notPartOf(el.class, c.class, c.relation) };
     }
     return this.checkScalar(el, key, constraint as ValueConstraint, rule);
   }
@@ -360,7 +376,7 @@ export class Evaluator {
     const wanted = Array.isArray(s.class) ? s.class : [s.class];
     return wanted.some((cls) => {
       if (!this.classes.has(cls)) {
-        this.warn(`${cls} is not a class of ${this.snapshot.model.schema}; it selects only elements of exactly that class`);
+        this.warn(this.m.unknownClass(cls, this.snapshot.model.schema));
       }
       if (s.exactClass) return (this.classes.canonical(el.class) ?? el.class) === (this.classes.canonical(cls) ?? cls);
       return this.classes.isA(el.class, cls);
@@ -410,13 +426,13 @@ export class Evaluator {
     if (!when) return undefined;
     if (when.phase !== undefined) {
       const ok = this.phaseApplies(when, rule.phaseScheme, rule);
-      if (ok === undefined) this.warn(`the context has no phase; rules with a phase condition are skipped`);
+      if (ok === undefined) this.warn(this.m.noPhase);
       if (!ok) return "phase";
     }
     if (when.discipline !== undefined) {
       const d = this.project.context["discipline"];
       if (d === undefined) {
-        this.warn(`the context has no discipline; rules with a discipline condition are skipped`);
+        this.warn(this.m.noDiscipline);
         return "discipline";
       }
       const wanted = Array.isArray(when.discipline) ? when.discipline : [when.discipline];
@@ -492,7 +508,7 @@ export class Evaluator {
         if (s === "off") continue;
         checked.push(el);
         if (req.prohibited) {
-          found.push({ el, cond: 0, severity: s, key: null, failure: { problem: "prohibited-element", message: `${el.class} elements are not allowed.` } });
+          found.push({ el, cond: 0, severity: s, key: null, failure: { problem: "prohibited-element", message: this.m.prohibitedElement(el.class) } });
           continue;
         }
         conditions.forEach(([key, c], i) => {
@@ -531,7 +547,7 @@ export class Evaluator {
               failure: {
                 problem: "duplicate",
                 actual: v,
-                message: `${key} ${show(v)} is also used by ${others} other element${others === 1 ? "" : "s"}.`,
+                message: this.m.duplicate(key, show(this.m, v), others),
               },
               expected: { unique: true },
             });

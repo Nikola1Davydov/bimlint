@@ -20,7 +20,7 @@ export function project(files: Record<string, string>): string {
 export function run(
   requirementsYaml: string,
   elements: Element[],
-  options: { config?: string; schema?: IfcSchema; today?: string; extra?: Record<string, string> } = {},
+  options: { config?: string; schema?: IfcSchema; today?: string; extra?: Record<string, string>; language?: "en" | "de" } = {},
 ): CheckResult {
   const dir = project({
     "bimlint.yaml": `bimlint: "0.1"\n${options.config ?? ""}\ninclude: local.requirements.yaml\n`,
@@ -31,6 +31,7 @@ export function run(
     config: join(dir, "bimlint.yaml"),
     snapshot: { bimlint: "0.1", model: { schema: options.schema ?? "IFC4" }, elements },
     today: options.today ?? "2026-12-17",
+    ...(options.language ? { language: options.language } : {}),
   });
 }
 

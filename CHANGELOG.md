@@ -10,6 +10,9 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org); 
   fingerprints without `node:crypto` (unchanged values). `@bimlint/ifc` reads IFC bytes in a
   browser; `configureWebIfc` says where `web-ifc.wasm` is served. Both packages have a `browser`
   entry, which bundlers pick by themselves.
+- Messages, warnings and the console view in German: `bimlint check --lang de`, `language: "de"` in
+  the API, the sandbox always. Only the words change: problems and fingerprints are the same in
+  every language (spec 9.1). Numbers are written with a decimal comma in German.
 - The sandbox (`apps/sandbox`, [nikola1davydov.github.io/bimlint](https://nikola1davydov.github.io/bimlint/)):
   drop an IFC file, choose built-in requirements or a project folder, phase and discipline; the
   report with the share of passing elements per rule, the findings with their sources, downloads
