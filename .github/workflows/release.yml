@@ -1,8 +1,10 @@
 name: release
 
-# Publishes the packages to npm when a version tag (v0.1.0, …) is pushed.
-# Needs the repository secret NPM_TOKEN (an npm automation token of an account that may publish
-# bimlint and the @bimlint scope).
+# Stages the packages on npm when a version tag (v0.1.0, …) is pushed. npm no longer lets a CI
+# token publish directly: a maintainer approves each staged version with 2FA, on npmjs.com
+# (Staged Packages) or with `npm stage approve <id>`, in the order core, ifc, cli.
+# Needs the repository secret NPM_TOKEN (a granular token that may publish bimlint and the
+# @bimlint scope).
 
 on:
   push:
@@ -23,6 +25,8 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
           registry-url: https://registry.npmjs.org
+      - name: npm with staged publishing
+        run: npm install -g npm@12
       - run: npm ci
       - run: npm test
       - name: The tag matches every package version
@@ -32,9 +36,12 @@ jobs:
             test "v$v" = "$GITHUB_REF_NAME" || { echo "packages/$p is $v, tag is $GITHUB_REF_NAME"; exit 1; }
           done
       # In dependency order: the command line needs the other two on the registry.
-      - run: npm publish -w @bimlint/core --provenance
+      - run: npm stage publish -w @bimlint/core --provenance --access public
         env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
-      - run: npm publish -w @bimlint/ifc --provenance
+      - run: npm stage publish -w @bimlint/ifc --provenance --access public
         env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
-      - run: npm publish -w bimlint --provenance
+      - run: npm stage publish -w bimlint --provenance --access public
+        env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+      - name: What to approve
+        run: npm stage list
         env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
