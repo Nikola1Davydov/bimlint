@@ -36,7 +36,8 @@ jobs:
             test "v$v" = "$GITHUB_REF_NAME" || { echo "packages/$p is $v, tag is $GITHUB_REF_NAME"; exit 1; }
           done
       # In dependency order: the command line needs the other two on the registry. A version
-      # already on the registry is skipped, so a re-run stages only what is still missing.
+      # already on the registry or already staged is skipped, so a re-run stages only what is
+      # still missing.
       - name: Stage the packages
         env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
         run: |
@@ -45,8 +46,12 @@ jobs:
             v=$(node -p "require('./packages/$p/package.json').version")
             if npm view "$w@$v" version >/dev/null 2>&1; then
               echo "$w@$v is on the registry already"
+            elif ! out=$(npm stage publish -w "$w" --provenance --access public 2>&1); then
+              echo "$out"
+              echo "$out" | grep -q "Cannot stage previously published" || exit 1
+              echo "$w@$v is staged already"
             else
-              npm stage publish -w "$w" --provenance --access public
+              echo "$out"
             fi
           done
       - name: What to approve
