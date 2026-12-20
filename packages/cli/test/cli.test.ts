@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -62,4 +62,37 @@ test("init writes a configuration that checks a model, and never overwrites one"
   const report = JSON.parse(readFileSync(out, "utf8"));
   assert.equal(report.summary.rulesApplied, 6);
   assert.equal(code, report.summary.errors > 0 ? 1 : 0);
+});
+
+test("init writes the schema line editors validate with", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-cli-"));
+  const config = join(dir, "bimlint.yaml");
+  assert.equal(await main(["init", "-c", config]), 0);
+  assert.match(readFileSync(config, "utf8").split("\n")[0]!, /^# yaml-language-server: \$schema=https:\/\/\S+\/schemas\/v0\.1\/config\.schema\.json$/);
+});
+
+test("skills install copies the skills, replaces its own, and never someone else's", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-skills-"));
+  assert.equal(await main(["skills", "install", "--dir", dir]), 0);
+  const names = readdirSync(dir).sort();
+  assert.ok(names.includes("aia-to-profile") && names.includes("explain-report") && names.includes("office-mapping"), names.join());
+  assert.ok(existsSync(join(dir, "office-mapping", "scripts", "candidates.py")));
+  assert.ok(!existsSync(join(dir, "aia-to-profile", "evals")), "evals stay in the repository");
+  assert.ok(existsSync(join(dir, "aia-to-profile", ".bimlint-skill")));
+
+  // A reinstall replaces what bimlint installed.
+  assert.equal(await main(["skills", "install", "--dir", dir]), 0);
+  // A folder of the same name without the marker is someone's own: skipped, exit 1, untouched.
+  rmSync(join(dir, "explain-report"), { recursive: true });
+  mkdirSync(join(dir, "explain-report"));
+  writeFileSync(join(dir, "explain-report", "SKILL.md"), "mine");
+  assert.equal(await main(["skills", "install", "--dir", dir]), 1);
+  assert.equal(readFileSync(join(dir, "explain-report", "SKILL.md"), "utf8"), "mine");
+  assert.equal(await main(["skills", "install", "--dir", dir, "--force"]), 0);
+  assert.notEqual(readFileSync(join(dir, "explain-report", "SKILL.md"), "utf8"), "mine");
+});
+
+test("skills lists the skills with their descriptions", async () => {
+  assert.equal(await main(["skills"]), 0);
+  assert.equal(await main(["skills", "remove"]), 2);
 });

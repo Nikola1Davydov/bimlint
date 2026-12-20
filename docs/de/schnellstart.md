@@ -25,6 +25,9 @@ Checked against project requirements (phase LPH3, discipline ARC)
   …
 ```
 
+`bimlint.yaml` beginnt mit einem Verweis auf das JSON-Schema: VS Code mit der YAML-Erweiterung
+von Red Hat ergänzt und prüft die Datei beim Schreiben.
+
 Exit-Code 0: keine Fehler, 1: mindestens ein Fehler, 2: Konfigurations- oder Aufruffehler.
 
 ## Die Konfiguration anpassen

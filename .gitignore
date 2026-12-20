@@ -8,3 +8,4 @@ obj/
 .venv/
 __pycache__/
 packages/*/LICENSE
+packages/cli/skills/

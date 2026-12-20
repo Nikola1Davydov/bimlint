@@ -23,7 +23,8 @@ The first release of the format and its reference implementation.
 - `@bimlint/core`: the engine. Checks a snapshot against a project and writes the report as text,
   JSON or SARIF 2.1.0; exports the rules of a context as IDS 1.0 and lists what IDS cannot carry.
 - `@bimlint/ifc`: reads IFC2X3, IFC4 and IFC4X3 files into a snapshot (web-ifc).
-- `bimlint`: the command line: `init`, `check`, `snapshot`, `ids`. Warns when a profile is written
+- `bimlint`: the command line: `init` (with the schema line for editors), `check`, `snapshot`, `ids`,
+  `skills` (lists and installs the agent skills that ship with it). Warns when a profile is written
   for another IFC schema than the model's; `extends` takes `.` and `..` as paths.
 
 ### Agent skills
@@ -32,6 +33,9 @@ The first release of the format and its reference implementation.
   translation report that lists what was not translated and the questions for the client.
 - `explain-report`: explains a report: the causes behind the problems and where to fix them in
   Revit, ArchiCAD or the IFC export.
+- `office-mapping`: writes an office's mapping from check reports and snapshots of its models, each
+  entry with its evidence, and lists what the export or template must change.
+- Installed with `npx bimlint skills install`.
 
 ### Verification
 

@@ -1,7 +1,11 @@
 // The bimlint.yaml that `bimlint init` writes: a project with a context and a few requirements that
 // most clients ask for, so a first check runs before any profile is chosen.
 
-export const INIT_CONFIG = `# Bimlint configuration: https://github.com/Nikola1Davydov/bimlint
+/** Editors with YAML support (VS Code: the YAML extension of Red Hat) validate and complete with it. */
+export const CONFIG_SCHEMA_URL = "https://raw.githubusercontent.com/Nikola1Davydov/bimlint/main/schemas/v0.1/config.schema.json";
+
+export const INIT_CONFIG = `# yaml-language-server: $schema=${CONFIG_SCHEMA_URL}
+# Bimlint configuration: https://github.com/Nikola1Davydov/bimlint
 bimlint: "0.1"
 
 # Profiles with the client's requirements, by path (a profile folder or its profile.yaml):

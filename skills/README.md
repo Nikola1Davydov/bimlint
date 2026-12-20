@@ -11,9 +11,14 @@ Skills for AI agents (Claude Code, Codex and others that read the
 
 ## Use
 
-In this repository they are found by Claude Code (`.claude/skills/`) and Codex (`.agents/skills/`),
-which link here. For your own projects, copy the folder of a skill into `~/.claude/skills/` (Claude
-Code, all projects), `<project>/.claude/skills/` (one project) or your agent's skill folder.
+```bash
+npx bimlint skills install             # for Claude Code, all projects: ~/.claude/skills
+npx bimlint skills install --project   # this project only: ./.claude/skills
+npx bimlint skills install --dir <folder>   # another agent's skill folder
+```
+
+The package ships the skills without their tests and evaluation material. In this repository they
+are found by Claude Code (`.claude/skills/`) and Codex (`.agents/skills/`), which link here.
 
 Then give the agent the document (*"Translate this AIA into a Bimlint profile."*) or the report
 (*"Explain report.json: what do we fix first?"*).

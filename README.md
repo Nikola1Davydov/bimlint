@@ -65,7 +65,9 @@ npx bimlint init                 # writes bimlint.yaml with a few typical requir
 npx bimlint check model.ifc      # checks a model against it
 ```
 
-Edit `bimlint.yaml`: add the client's requirements, or point `extends` at a profile folder.
+Edit `bimlint.yaml` (VS Code with the YAML extension completes it): add the client's requirements,
+or point `extends` at a profile folder. With an AI agent, `npx bimlint skills install` adds skills
+that translate an AIA into a profile, explain a report and write an office's mapping.
 Auf Deutsch: [Schnellstart](docs/de/schnellstart.md).
 
 ## Why

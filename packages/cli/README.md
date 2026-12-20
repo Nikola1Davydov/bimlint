@@ -12,12 +12,19 @@ bimlint check <model.ifc | model.snapshot.json> [-c bimlint.yaml] [--phase LPH3]
               [-f console|json|sarif] [-o report.json] [--sarif report.sarif]
               [--write-baseline bimlint.baseline.json]
 bimlint snapshot <model.ifc> [-o model.snapshot.json]
+bimlint skills [install [--project | --dir <folder>] [--force]]
 bimlint ids [-c bimlint.yaml] [--phase LPH3] [--discipline ARC] [--schema IFC4] [-o requirements.ids]
 ```
 
 `init` writes a `bimlint.yaml` to start with: the context (phase, discipline) and six requirements most
 clients ask for (elements on a storey, walls load-bearing and external, door fire rating, unique space
-numbers, no proxies). It never overwrites a file.
+numbers, no proxies). It never overwrites a file. Its first line points editors to the JSON Schema,
+so VS Code with the YAML extension completes and checks the file.
+
+`skills` lists the skills for AI agents that come with the package (translate an AIA into a profile,
+explain a report, write an office mapping); `skills install` copies them to `~/.claude/skills` for
+Claude Code, `--project` to `./.claude/skills`, `--dir` to another agent's folder. A reinstall
+replaces what an earlier install put there, never a folder of the same name that it did not.
 
 Exit codes: 0 no errors, 1 at least one error, 2 a configuration or usage error.
 
