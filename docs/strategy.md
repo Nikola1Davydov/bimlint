@@ -74,7 +74,7 @@ through it instead of an add-in of its own:
   Revit `UniqueId` as the element id, classes and properties named through the office's mapping
   (`revit:` names, `classes`). The snapshot is the boundary: the core still knows no Revit.
 - **Engine.** The same TypeScript engine, built for the browser, runs in AnalyseTool's WebView2: no
-  Node.js on the user's machine. The browser build is also what a check page on the web needs.
+  Node.js on the user's machine. The browser build is the one the sandbox runs.
 - **Fix loop.** The report opens in AnalyseTool: select and isolate the failing elements, edit their
   parameters, check again without an IFC export. AnalyseTool's MCP server lets an AI assistant do
   the same with the Bimlint skills, each change confirmed by the user.
@@ -86,7 +86,7 @@ Bimlint stays usable without AnalyseTool (IFC, any tool), and AnalyseTool withou
 Profiles live in a public repository, one folder per profile, with metadata, requirement files and
 test models. A catalogue page per profile shows the issuer, the source document and its edition, the
 profile version, its **status** (`community`, `verified`, `official`), its coverage of the source
-document, and a button to check a model on the check page. `official` is how a profile moves from the
+document, and a button to check a model in the sandbox. `official` is how a profile moves from the
 community to the client.
 
 ## Roadmap
@@ -96,7 +96,7 @@ Each version opens only after its gate: real users, not dates.
 | Version | Content | Gate to the next |
 | --- | --- | --- |
 | 0.1 Check | Specification, schemas, engine, CLI with console/JSON/SARIF output, baseline, IFC adapter, Muster-AIA profile | 3 partner offices checked a real model and found real problems |
-| 0.2 Exchange | HTML report, IDS import, BCF, browser build of the engine with a check page (no installation) | Public announcement: check page works, demo video, partner quotes |
+| 0.2 Exchange | Browser sandbox (the engine in the browser, no installation, the model never leaves the machine), HTML report, IDS import, BCF | Public announcement: sandbox works, demo video, partner quotes |
 | 0.3 Revit and ecosystem | Revit through AnalyseTool (adapter, report, fixes, MCP), rules as code, profile repository open | The first profile written by someone else |
 | 1.0 Standard | Stable specification, conformance tests, profile registry | A client refers to a Bimlint profile in its AIA |
 | later | Pijamka, if Bimlint has succeeded | — |
@@ -109,7 +109,7 @@ it without an assistant.
 
 1. **Quiet open development** (0.1): public repository, specification, ADRs; no announcement.
 2. **Design partners** (with 0.1): three to five offices; real requirements and models, locally.
-3. **Announcement** (after the 0.2 gate): demo video, LinkedIn in German, article, check page link;
+3. **Announcement** (after the 0.2 gate): demo video, LinkedIn in German, article, sandbox link;
    OSArch and Revit Forum the same day.
 4. **Community** (0.3 on): talks (BIM World Munich, BILT Europe, BIM-Stammtische, buildingSMART
    Deutschland), profiles from others, a post for every new profile.
@@ -130,5 +130,5 @@ it without an assistant.
 | Too much work for one person | Gates instead of dates; everything outside 0.1 waits |
 | No value without ready profiles | Muster-AIA profile in 0.1, Excel import in 0.2 |
 | buildingSMART or vendors see a competitor | Position as a readable way to IDS; early contact with the IDS group |
-| Conservative market | Design partners, reports for clients, a check page without installation |
+| Conservative market | Design partners, reports for clients, the browser sandbox without installation |
 | Copyright of requirement documents | Profiles describe requirements and point to sections; they never copy text |
