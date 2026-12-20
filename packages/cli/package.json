@@ -25,7 +25,7 @@
   ],
   "type": "module",
   "bin": {
-    "bimlint": "./dist/src/cli.js"
+    "bimlint": "dist/src/cli.js"
   },
   "files": [
     "dist/src",

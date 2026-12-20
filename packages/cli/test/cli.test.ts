@@ -8,6 +8,7 @@ import { main } from "../src/main.js";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const example = join(repo, "examples", "ifc");
+const cliRoot = join(repo, "packages", "cli");
 
 test("examples/ifc: an IFC file checked from the command line gives the expected report", async () => {
   const out = join(mkdtempSync(join(tmpdir(), "bimlint-cli-")), "report.json");
@@ -120,4 +121,12 @@ test("skills show bundles a skill with its references and scripts into one docum
   // headings of an included reference are one level down
   assert.match(text, /^## Mappings: the format/m);
   assert.equal(await main(["skills", "show", "nope"]), 2);
+});
+
+test("the bin path has no leading ./ (npm 12 drops such a bin when publishing)", () => {
+  const pkg = JSON.parse(readFileSync(join(cliRoot, "package.json"), "utf8")) as { bin: Record<string, string> };
+  for (const [name, path] of Object.entries(pkg.bin)) {
+    assert.ok(!path.startsWith("./"), `bin ${name}: ${path}`);
+    assert.ok(existsSync(join(cliRoot, path)), `bin ${name}: ${path} is not built`);
+  }
 });
