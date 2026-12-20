@@ -2,7 +2,7 @@
 // bimlint snapshot <model.ifc> [-o model.snapshot.json]
 // bimlint ids [-c bimlint.yaml] [--schema IFC4] [-o requirements.ids]
 // bimlint init [-c bimlint.yaml]
-// bimlint skills [install [--project | --dir <folder>] [--force]]
+// bimlint skills [install [--agent agents|claude] [--project | --dir <folder>] [--force] | show <name> [-o file]]
 // Exit codes (spec 9): 0 no errors, 1 at least one error, 2 a configuration or usage error.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,15 +13,16 @@ import { check, ConfigError, exportIds, formatConsole, formatSarif, loadProject,
 import type { IfcSchema, Snapshot } from "@bimlint/core";
 import { readIfcFile } from "@bimlint/ifc";
 import { INIT_CONFIG } from "./init.js";
-import { installSkills, listSkills, skillsSource, skillsTarget } from "./skills.js";
+import { bundleSkill, installSkills, listSkills, skillsSource, skillsTarget } from "./skills.js";
 
 const usage = `Usage:
   bimlint init                   writes a bimlint.yaml to start with
   bimlint check <model.ifc | model.snapshot.json> [options]
   bimlint snapshot <model.ifc> [-o model.snapshot.json]
   bimlint ids [options]          writes the rules that apply in the context as IDS 1.0
-  bimlint skills                 lists the skills for AI agents that come with Bimlint
-  bimlint skills install         installs them for Claude Code (~/.claude/skills)
+  bimlint skills                 lists the skills for AI assistants that come with Bimlint
+  bimlint skills install         installs them into ~/.agents/skills (Codex, Cursor, Gemini CLI, Copilot, …)
+  bimlint skills show <name>     prints one skill as a single Markdown document, for any chat assistant
 
 Options of check:
   -c, --config <file>          bimlint.yaml (default: ./bimlint.yaml)
@@ -36,8 +37,9 @@ Options of ids: -c, --phase, --discipline, -o as above, and
       --schema <IFC2X3|IFC4|IFC4X3_ADD2>  the IFC schema of the IDS (default: IFC4)
 
 Options of skills install:
-      --project                into ./.claude/skills (this project only)
-      --dir <folder>           into another agent's skill folder
+      --agent <agents|claude>  the agent's skill folder (default: agents; claude: ~/.claude/skills)
+      --project                into the project's folder (./.agents/skills, ./.claude/skills)
+      --dir <folder>           into any other folder
       --force                  replace folders of the same name that Bimlint did not install
   -h, --help
   -v, --version`;
@@ -96,6 +98,7 @@ export async function main(argv: string[]): Promise<number> {
         schema: { type: "string", default: "IFC4" },
         project: { type: "boolean" },
         dir: { type: "string" },
+        agent: { type: "string" },
         force: { type: "boolean" },
         help: { type: "boolean", short: "h" },
         version: { type: "boolean", short: "v" },
@@ -112,7 +115,9 @@ export async function main(argv: string[]): Promise<number> {
   }
   const [command, model] = positionals;
   const arity = command === "ids" || command === "init" ? 1 : 2;
-  const skillsCall = command === "skills" && (positionals.length === 1 || (positionals.length === 2 && model === "install"));
+  const skillsCall =
+    command === "skills" &&
+    (positionals.length === 1 || (positionals.length === 2 && model === "install") || (positionals.length === 3 && model === "show"));
   if (values.help || (!skillsCall && (!["check", "snapshot", "ids", "init"].includes(command ?? "") || positionals.length !== arity))) {
     (values.help ? console.log : console.error)(usage);
     return values.help ? 0 : 2;
@@ -133,16 +138,38 @@ export async function main(argv: string[]): Promise<number> {
       console.error("no skills found in this installation of bimlint");
       return 2;
     }
-    if (model !== "install") {
-      for (const s of skills) console.log(`${s.name}\n  ${s.description}\n`);
-      console.log(`Install them for Claude Code: bimlint skills install (--project for this project only, --dir for another agent)`);
+    if (model === "show") {
+      const skill = skills.find((s) => s.name === positionals[2]);
+      if (!skill) {
+        console.error(`no skill ${positionals[2]}; skills: ${skills.map((s) => s.name).join(", ")}`);
+        return 2;
+      }
+      const text = bundleSkill(skill, TOOL.version);
+      if (values.output) {
+        writeFileSync(values.output, text);
+        console.log(`wrote ${values.output}: paste it into any AI assistant as instructions`);
+      } else process.stdout.write(text);
       return 0;
     }
-    const target = skillsTarget({ dir: values.dir, project: values.project });
+    if (model !== "install") {
+      for (const s of skills) console.log(`${s.name}\n  ${s.description}\n`);
+      console.log("Install them: bimlint skills install (Codex, Cursor, Gemini CLI, Copilot, …: ~/.agents/skills)");
+      console.log("              bimlint skills install --agent claude (Claude Code: ~/.claude/skills)");
+      console.log("Any other assistant: bimlint skills show <name> -o <name>.md, and paste the file into the chat");
+      return 0;
+    }
+    let target: string;
+    try {
+      target = skillsTarget({ dir: values.dir, project: values.project, agent: values.agent });
+    } catch (e) {
+      console.error((e as Error).message);
+      return 2;
+    }
     const { installed, skipped } = installSkills(skills, target, TOOL.version, values.force);
     for (const name of installed) console.log(`installed ${name}`);
     for (const name of skipped) console.error(`skipped ${name}: ${target} has a folder of that name that bimlint did not install (--force replaces it)`);
     console.log(`${installed.length} skill(s) in ${target}`);
+    if (!values.dir && (values.agent ?? "agents") === "agents") console.log(`Claude Code reads its own folder: bimlint skills install --agent claude`);
     return skipped.length ? 1 : 0;
   }
 

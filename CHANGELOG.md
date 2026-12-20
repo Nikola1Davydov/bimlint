@@ -24,7 +24,9 @@ The first release of the format and its reference implementation.
   JSON or SARIF 2.1.0; exports the rules of a context as IDS 1.0 and lists what IDS cannot carry.
 - `@bimlint/ifc`: reads IFC2X3, IFC4 and IFC4X3 files into a snapshot (web-ifc).
 - `bimlint`: the command line: `init` (with the schema line for editors), `check`, `snapshot`, `ids`,
-  `skills` (lists and installs the agent skills that ship with it). Warns when a profile is written
+  `skills` (lists the agent skills that ship with it, installs them for Codex, Cursor, Gemini CLI,
+  Copilot (`.agents/skills`) or Claude Code, or bundles one into a single document for any chat
+  assistant). Warns when a profile is written
   for another IFC schema than the model's; `extends` takes `.` and `..` as paths.
 
 ### Agent skills
@@ -35,7 +37,8 @@ The first release of the format and its reference implementation.
   Revit, ArchiCAD or the IFC export.
 - `office-mapping`: writes an office's mapping from check reports and snapshots of its models, each
   entry with its evidence, and lists what the export or template must change.
-- Installed with `npx bimlint skills install`.
+- Open Agent Skills format, no vendor assumed: `npx bimlint skills install`, or
+  `npx bimlint skills show <name>` for assistants without skill folders.
 
 ### Verification
 

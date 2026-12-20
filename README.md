@@ -66,8 +66,9 @@ npx bimlint check model.ifc      # checks a model against it
 ```
 
 Edit `bimlint.yaml` (VS Code with the YAML extension completes it): add the client's requirements,
-or point `extends` at a profile folder. With an AI agent, `npx bimlint skills install` adds skills
-that translate an AIA into a profile, explain a report and write an office's mapping.
+or point `extends` at a profile folder. With an AI assistant, any vendor: `npx bimlint skills install` adds
+skills that translate an AIA into a profile, explain a report and write an office's mapping
+([which assistant reads what](skills/README.md)).
 Auf Deutsch: [Schnellstart](docs/de/schnellstart.md).
 
 ## Why
@@ -98,7 +99,7 @@ as versioned profiles, and every model can be checked by anyone, at any time, be
 | [Engine](packages/core) | The reference implementation in TypeScript, with the [IFC adapter](packages/ifc) and the [command line](packages/cli) |
 | [IFC example](examples/ifc) | A hand-written IFC4 file checked against the Bundesbau profile |
 | [Bundesbau example](examples/bundesbau) | The public federal BIM working aids as a profile: what translates and what does not yet |
-| [Agent skills](skills) | For AI agents: translate an AIA into a profile, explain a report |
+| [Agent skills](skills) | For AI assistants of any vendor: translate an AIA into a profile, explain a report, write an office mapping |
 | [Decisions](docs/adr) | Why the format is the way it is |
 | [Strategy](docs/strategy.md) | Who it is for and how it is meant to spread |
 

@@ -1,7 +1,8 @@
 # Agent skills
 
-Skills for AI agents (Claude Code, Codex and others that read the
-[Agent Skills](https://agentskills.io) format) that work with Bimlint.
+Skills for AI assistants that work with Bimlint, in the open [Agent Skills](https://agentskills.io)
+format (a folder with `SKILL.md`). They name no model or vendor: any assistant that can read files
+and run commands can follow them, and one that cannot can be given a skill as a single document.
 
 | Skill | What it does |
 | --- | --- |
@@ -11,14 +12,22 @@ Skills for AI agents (Claude Code, Codex and others that read the
 
 ## Use
 
-```bash
-npx bimlint skills install             # for Claude Code, all projects: ~/.claude/skills
-npx bimlint skills install --project   # this project only: ./.claude/skills
-npx bimlint skills install --dir <folder>   # another agent's skill folder
-```
+| Assistant | Command |
+| --- | --- |
+| Agents that read the shared folder `.agents/skills` (Codex, Cursor, Gemini CLI, GitHub Copilot, …) | `npx bimlint skills install` → `~/.agents/skills` |
+| Claude Code | `npx bimlint skills install --agent claude` → `~/.claude/skills` |
+| Another agent with its own folder | `npx bimlint skills install --dir <folder>` |
+| Any chat assistant or local model (no skill folders) | `npx bimlint skills show aia-to-profile -o aia-to-profile.md`, then paste or attach the file |
+
+`--project` installs into the project's folder (`./.agents/skills`, `./.claude/skills`) instead of
+the home folder. Which folders an agent reads changes with its versions: check its documentation.
+
+A bundled skill (`skills show`) has the instructions, the reference files and the scripts in one
+Markdown document. An assistant without a terminal asks you to run the commands and paste their
+output.
 
 The package ships the skills without their tests and evaluation material. In this repository they
-are found by Claude Code (`.claude/skills/`) and Codex (`.agents/skills/`), which link here.
+are found in `.agents/skills/` and `.claude/skills/`, which link here.
 
 Then give the agent the document (*"Translate this AIA into a Bimlint profile."*) or the report
 (*"Explain report.json: what do we fix first?"*).

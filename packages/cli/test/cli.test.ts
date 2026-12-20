@@ -96,3 +96,28 @@ test("skills lists the skills with their descriptions", async () => {
   assert.equal(await main(["skills"]), 0);
   assert.equal(await main(["skills", "remove"]), 2);
 });
+
+test("skills install goes to the shared agents folder by default, to Claude Code's with --agent claude", async () => {
+  const { skillsTarget } = await import("../src/skills.js");
+  const { homedir } = await import("node:os");
+  assert.equal(skillsTarget({}), join(homedir(), ".agents", "skills"));
+  assert.equal(skillsTarget({ agent: "claude" }), join(homedir(), ".claude", "skills"));
+  assert.equal(skillsTarget({ project: true }), join(process.cwd(), ".agents", "skills"));
+  assert.throws(() => skillsTarget({ agent: "nope" }), /unknown agent/);
+  assert.equal(await main(["skills", "install", "--agent", "nope"]), 2);
+});
+
+test("skills show bundles a skill with its references and scripts into one document", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-show-"));
+  const out = join(dir, "office-mapping.md");
+  assert.equal(await main(["skills", "show", "office-mapping", "-o", out]), 0);
+  const text = readFileSync(out, "utf8");
+  assert.ok(!text.startsWith("---"), "no front matter");
+  assert.match(text, /# Office mapping/);
+  assert.match(text, /# File: references\/mapping\.md/);
+  assert.match(text, /# File: scripts\/candidates\.py\n\n```python\n/);
+  assert.ok(!/# File: tests\//.test(text), "tests stay out");
+  // headings of an included reference are one level down
+  assert.match(text, /^## Mappings: the format/m);
+  assert.equal(await main(["skills", "show", "nope"]), 2);
+});

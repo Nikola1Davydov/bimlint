@@ -12,7 +12,8 @@ bimlint check <model.ifc | model.snapshot.json> [-c bimlint.yaml] [--phase LPH3]
               [-f console|json|sarif] [-o report.json] [--sarif report.sarif]
               [--write-baseline bimlint.baseline.json]
 bimlint snapshot <model.ifc> [-o model.snapshot.json]
-bimlint skills [install [--project | --dir <folder>] [--force]]
+bimlint skills [install [--agent agents|claude] [--project | --dir <folder>] [--force]]
+bimlint skills show <name> [-o name.md]
 bimlint ids [-c bimlint.yaml] [--phase LPH3] [--discipline ARC] [--schema IFC4] [-o requirements.ids]
 ```
 
@@ -21,10 +22,13 @@ clients ask for (elements on a storey, walls load-bearing and external, door fir
 numbers, no proxies). It never overwrites a file. Its first line points editors to the JSON Schema,
 so VS Code with the YAML extension completes and checks the file.
 
-`skills` lists the skills for AI agents that come with the package (translate an AIA into a profile,
-explain a report, write an office mapping); `skills install` copies them to `~/.claude/skills` for
-Claude Code, `--project` to `./.claude/skills`, `--dir` to another agent's folder. A reinstall
-replaces what an earlier install put there, never a folder of the same name that it did not.
+`skills` lists the skills for AI assistants that come with the package (translate an AIA into a
+profile, explain a report, write an office mapping), in the open Agent Skills format.
+`skills install` copies them to `~/.agents/skills`, the shared folder of Codex, Cursor, Gemini CLI,
+GitHub Copilot and others; `--agent claude` to `~/.claude/skills` for Claude Code; `--project` to
+the project's folder; `--dir` anywhere. A reinstall replaces what an earlier install put there,
+never a folder of the same name that it did not. `skills show <name>` prints one skill with its
+references and scripts as a single Markdown document, for a chat assistant or a local model.
 
 Exit codes: 0 no errors, 1 at least one error, 2 a configuration or usage error.
 

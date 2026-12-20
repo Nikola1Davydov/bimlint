@@ -1,7 +1,8 @@
-// The agent skills that ship with the command line (skills/ of the repository): listing them and
-// installing them into an agent's skill folder (Claude Code: ~/.claude/skills).
+// The agent skills that ship with the command line (skills/ of the repository), in the open Agent
+// Skills format (SKILL.md): listing them, installing them into an agent's skill folder, and bundling
+// one into a single Markdown document for assistants that do not read skill folders.
 
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,10 +60,72 @@ function frontValue(front: string, key: string): string {
   return block.join(" ").replace(/\s+/g, " ").trim();
 }
 
-/** Where `skills install` puts the skills: --dir, --project (./.claude/skills) or ~/.claude/skills. */
-export function skillsTarget(options: { dir?: string; project?: boolean }): string {
+/**
+ * Skill folders by agent. `agents` is the shared folder of the Agent Skills convention, read by
+ * Codex, Cursor, Gemini CLI and GitHub Copilot among others; Claude Code reads its own.
+ */
+export const AGENTS: Record<string, { label: string; folder: string }> = {
+  agents: { label: "agents that read .agents/skills (Codex, Cursor, Gemini CLI, GitHub Copilot, …)", folder: ".agents" },
+  claude: { label: "Claude Code", folder: ".claude" },
+};
+
+/** Where `skills install` puts the skills: --dir, or the agent's folder in the project or the home folder. */
+export function skillsTarget(options: { dir?: string; project?: boolean; agent?: string }): string {
   if (options.dir) return resolve(options.dir);
-  return options.project ? resolve(".claude", "skills") : join(homedir(), ".claude", "skills");
+  const agent = AGENTS[options.agent ?? "agents"];
+  if (!agent) throw new Error(`unknown agent ${options.agent}: ${Object.keys(AGENTS).join(", ")}, or --dir <folder>`);
+  return options.project ? resolve(agent.folder, "skills") : join(homedir(), agent.folder, "skills");
+}
+
+/** Text files of a folder, recursively, as paths relative to it, sorted; left-out folders skipped. */
+function files(root: string, sub = ""): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(join(root, sub), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const rel = sub ? `${sub}/${entry.name}` : entry.name;
+    if (LEFT_OUT.has(entry.name) || entry.name.startsWith(".")) continue;
+    if (entry.isDirectory()) out.push(...files(root, rel));
+    else if (statSync(join(root, rel)).size < 512 * 1024) out.push(rel);
+  }
+  return out;
+}
+
+/** Markdown headings one or more levels down, outside code fences. */
+function demote(markdown: string, levels: number): string {
+  let fence = false;
+  return markdown
+    .split(/\r?\n/)
+    .map((line) => {
+      if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+      return !fence && /^#{1,6}\s/.test(line) ? "#".repeat(levels) + line : line;
+    })
+    .join("\n");
+}
+
+/**
+ * One skill as a single Markdown document: the instructions, then every reference file and script,
+ * for assistants that do not read skill folders (a chat, a local model, a system prompt).
+ */
+export function bundleSkill(skill: Skill, version: string): string {
+  const text = readFileSync(join(skill.path, "SKILL.md"), "utf8").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
+  const extra = files(skill.path).filter((f) => f !== "SKILL.md");
+  const parts = [
+    `<!-- Bimlint skill "${skill.name}", bundled by bimlint ${version} (npx bimlint skills show ${skill.name}). -->`,
+    "",
+    `> **For the assistant.** These are instructions for a task with Bimlint (https://github.com/Nikola1Davydov/bimlint).`,
+    `> ${skill.description}`,
+    ">",
+    "> If you cannot run commands, ask the user to run each command the instructions name and to paste",
+    "> the output. Files the instructions mention (`references/…`, `scripts/…`) follow below.",
+    "",
+    text.trim(),
+  ];
+  for (const f of extra) {
+    const body = readFileSync(join(skill.path, f), "utf8").trim();
+    parts.push("", "---", "", `# File: ${f}`, "");
+    if (f.endsWith(".md")) parts.push(demote(body, 1));
+    else parts.push("```" + (f.endsWith(".py") ? "python" : ""), body, "```");
+  }
+  return parts.join("\n") + "\n";
 }
 
 export interface InstallResult {
