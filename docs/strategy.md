@@ -96,7 +96,7 @@ Each version opens only after its gate: real users, not dates.
 | Version | Content | Gate to the next |
 | --- | --- | --- |
 | 0.1 Check | Specification, schemas, engine, CLI with console/JSON/SARIF output, baseline, IFC adapter, Muster-AIA profile | 3 partner offices checked a real model and found real problems |
-| 0.2 Exchange | Browser sandbox (the engine in the browser, no installation, the model never leaves the machine), HTML report, IDS import, BCF | Public announcement: sandbox works, demo video, partner quotes |
+| 0.2 Exchange | Browser build of the engine, one build for two uses: the sandbox page (no installation, the model never leaves the machine) and the engine in AnalyseTool's WebView2. HTML report, IDS import, BCF | Public announcement: sandbox works, demo video, partner quotes |
 | 0.3 Revit and ecosystem | Revit through AnalyseTool (adapter, report, fixes, MCP), rules as code, profile repository open | The first profile written by someone else |
 | 1.0 Standard | Stable specification, conformance tests, profile registry | A client refers to a Bimlint profile in its AIA |
 | later | Pijamka, if Bimlint has succeeded | — |
