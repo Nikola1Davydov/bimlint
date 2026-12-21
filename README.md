@@ -74,6 +74,8 @@ skills that translate an AIA into a profile, explain a report and write an offic
 ([which assistant reads what](skills/README.md)).
 Auf Deutsch: [Schnellstart](docs/de/schnellstart.md).
 
+Public IFC models to try it on, from a few KB to 376 MB, and how large a model Bimlint reads (1 GB: about 80 s and 8 GB of memory): [docs/test-models.md](docs/test-models.md).
+
 ## Why
 
 Every client writes its requirements (AIA, EIR, attribute tables) as PDF and Excel. On every project

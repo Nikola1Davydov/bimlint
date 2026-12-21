@@ -80,6 +80,10 @@ Bimlint prüft die alphanumerischen Informationen des Modells (Klassen, Attribut
 Klassifikationen, räumliche Zuordnung), keine Geometrie. „0 Fehler“ heißt: die geprüften Anforderungen
 sind erfüllt, nicht, dass das Modell vollständig ist. Details: Spezifikation, Abschnitt 9.4.
 
+## Testmodelle
+
+Öffentliche IFC-Modelle zum Ausprobieren (von wenigen KB bis 376 MB, darunter deutsche Modelle des KIT) und wie groß ein Modell sein darf (1 GB: etwa 80 s und 8 GB Arbeitsspeicher): [Testmodelle](../test-models.md) (Englisch).
+
 ## Pilotbüros
 
 Für die erste Version suchen wir Planungsbüros, die Bimlint an einem echten Projekt ausprobieren:

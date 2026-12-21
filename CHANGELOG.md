@@ -5,6 +5,9 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org); 
 
 ## Unreleased
 
+- [docs/test-models.md](docs/test-models.md): public IFC models to test with, their terms, and how
+  large a model Bimlint reads (measured up to 1.1 GB). `tools/stress-ifc` makes a model of any size
+  for load tests.
 - `bimlint mapping --from-revit-export psets.txt [--shared-parameters shared.txt]`: a mapping from
   the user-defined property set file of the Revit IFC export. Shared parameters by GUID, built-in
   ones by `BuiltInParameter`, the rest by name; with a configuration, the properties its
