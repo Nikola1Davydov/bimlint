@@ -5,6 +5,10 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org); 
 
 ## Unreleased
 
+- The report as an HTML page: `bimlint check --html report.html`, `formatHtml(report)` in the API,
+  "Bericht (HTML)" in the sandbox. One file with no outside resources: model and requirements,
+  compliance per rule, findings with their sources, accepted problems and what the report claims
+  (spec 9.4). Prints to PDF; text from profiles and models is escaped.
 - The engine runs in a browser: `@bimlint/core` reads files through `options.fs` (`MemoryFs` for
   files in memory, the disk in Node), carries its schemas and IFC class data as modules and computes
   fingerprints without `node:crypto` (unchanged values). `@bimlint/ifc` reads IFC bytes in a

@@ -52,6 +52,18 @@ test("--lang de writes the messages in German, the problems unchanged", async ()
   rmSync(dir, { recursive: true });
 });
 
+test("--html writes the report as one page, in the language asked for", async () => {
+  const out = join(mkdtempSync(join(tmpdir(), "bimlint-cli-")), "bericht.html");
+  const code = await main(["check", join(example, "model.ifc"), "-c", join(example, "bimlint.yaml"), "--lang", "de", "--html", out, "-f", "json", "-o", join(dirname(out), "r.json")]);
+  assert.equal(code, 1);
+  const html = readFileSync(out, "utf8");
+  assert.match(html, /^<!doctype html>/i);
+  assert.match(html, /<html lang="de">/);
+  assert.match(html, /Prüfbericht: /);
+  assert.match(html, /Klassifikation DIN 276 fehlt\./);
+  assert.doesNotMatch(html, /<(link|img|script) [^>]*(src|href)=/);
+});
+
 test("ids: the example's rules as IDS, for a schema", async () => {
   const out = join(mkdtempSync(join(tmpdir(), "bimlint-cli-")), "requirements.ids");
   assert.equal(await main(["ids", "-c", join(example, "bimlint.yaml"), "--schema", "IFC4", "-o", out]), 0);

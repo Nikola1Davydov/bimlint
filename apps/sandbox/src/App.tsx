@@ -288,6 +288,7 @@ function Result({ result, fileName }: { result: Done; fileName: string }) {
         <div className="result-head">
           <h2>Ergebnis für {fileName}</h2>
           <div className="downloads">
+            <button onClick={() => download(`${base}.bericht.html`, result.html, "text/html")}>Bericht (HTML)</button>
             <button onClick={() => download(`${base}.report.json`, JSON.stringify(report, null, 2), "application/json")}>
               Bericht (JSON)
             </button>

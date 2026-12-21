@@ -20,6 +20,7 @@ export type CheckResponse =
       report: Report;
       warnings: string[];
       sarif: string;
+      html: string;
       ids: { xml: string; exported: number; notCarried: NotCarried[] } | { error: string };
       timing: { readMs: number; checkMs: number };
     }

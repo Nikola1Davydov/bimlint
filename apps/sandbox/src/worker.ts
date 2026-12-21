@@ -1,7 +1,7 @@
 // The check runs here, off the page's thread: read the IFC with web-ifc, check it with the engine.
 /// <reference lib="webworker" />
 
-import { ConfigError, evaluate, exportIds, formatSarif, loadProject, MemoryFs } from "@bimlint/core";
+import { ConfigError, evaluate, exportIds, formatHtml, formatSarif, loadProject, MemoryFs } from "@bimlint/core";
 import type { IfcSchema } from "@bimlint/core";
 import { configureWebIfc, readIfc } from "@bimlint/ifc";
 import type { CheckRequest, CheckResponse } from "./protocol.ts";
@@ -41,6 +41,7 @@ self.onmessage = async (event: MessageEvent<CheckRequest>) => {
     const t2 = performance.now();
 
     const sarif = JSON.stringify(formatSarif(report, { artifactUri: request.fileName }), null, 2);
+    const html = formatHtml(report, { language: "de", warnings, date: new Date().toISOString().slice(0, 10) });
     let ids: Extract<CheckResponse, { kind: "done" }>["ids"];
     try {
       const out = exportIds(project, { schema: snapshot.model.schema as IfcSchema });
@@ -48,7 +49,7 @@ self.onmessage = async (event: MessageEvent<CheckRequest>) => {
     } catch (e) {
       ids = { error: (e as Error).message };
     }
-    post({ kind: "done", report, warnings, sarif, ids, timing: { readMs: t1 - t0, checkMs: t2 - t1 } });
+    post({ kind: "done", report, warnings, sarif, html, ids, timing: { readMs: t1 - t0, checkMs: t2 - t1 } });
   } catch (e) {
     post({ kind: "failed", where: "internal", problems: [(e as Error).message] });
   }

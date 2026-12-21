@@ -66,6 +66,7 @@ Die vollständige Beschreibung steht in der [Spezifikation](../../spec/v0.1/READ
 
 | Befehl | Zweck |
 | --- | --- |
+| `bimlint check modell.ifc --lang de --html bericht.html` | Bericht als HTML-Seite zum Weitergeben oder als PDF drucken |
 | `bimlint check modell.ifc --sarif bericht.sarif` | Bericht im SARIF-Format für GitHub Code Scanning und Editoren |
 | `bimlint check modell.ifc -f json -o bericht.json` | Bericht als JSON |
 | `bimlint ids -o anforderungen.ids` | Anforderungen als IDS 1.0 für andere Prüfwerkzeuge |

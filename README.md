@@ -127,7 +127,7 @@ node ../../packages/cli/dist/src/cli.js check model.ifc
 
 `bimlint check` takes an IFC file or a snapshot (`*.snapshot.json`); `bimlint snapshot model.ifc`
 shows what the engine sees of a model; `bimlint ids` exports the rules as IDS 1.0; `-f sarif` or
-`--sarif report.sarif` writes the report for GitHub code scanning and editors. `--format json` prints the report, `-o report.json` writes it,
+`--sarif report.sarif` writes the report for GitHub code scanning and editors; `--html report.html` writes it as a page for people (prints to PDF). `--format json` prints the report, `-o report.json` writes it,
 `--phase` and `--discipline` override the context, `--lang de` writes the messages in German, `--write-baseline` records today's problems as a
 baseline. Exit codes: 0 no errors, 1 errors, 2 a configuration error.
 

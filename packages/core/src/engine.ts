@@ -23,6 +23,8 @@ export type { Language, Messages } from "./messages.js";
 export { formatConsole } from "./format.js";
 export { exportIds } from "./ids.js";
 export { formatSarif } from "./sarif.js";
+export { formatHtml } from "./html.js";
+export type { HtmlOptions } from "./html.js";
 export type { SarifOptions } from "./sarif.js";
 export type { IdsExport, IdsExportOptions, NotCarried } from "./ids.js";
 export { IfcClasses, ifcTypeName } from "./ifc.js";

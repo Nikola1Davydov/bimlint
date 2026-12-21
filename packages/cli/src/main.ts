@@ -9,7 +9,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { check, ConfigError, exportIds, formatConsole, formatSarif, LANGUAGES, loadProject, readDocument, TOOL } from "@bimlint/core";
+import { check, ConfigError, exportIds, formatConsole, formatHtml, formatSarif, LANGUAGES, loadProject, readDocument, TOOL } from "@bimlint/core";
 import type { Language } from "@bimlint/core";
 import type { IfcSchema, Snapshot } from "@bimlint/core";
 import { readIfcFile } from "@bimlint/ifc";
@@ -33,6 +33,7 @@ Options of check:
   -f, --format <console|json|sarif>  output format (default: console)
   -o, --output <file>          write the JSON report to a file as well
       --sarif <file>           write the report as SARIF 2.1.0 to a file as well
+      --html <file>            write the report as an HTML page to a file as well
       --write-baseline <file>  write the fingerprints of all problems as a baseline
 
 Options of ids: -c, --phase, --discipline, -o as above, and
@@ -98,6 +99,7 @@ export async function main(argv: string[]): Promise<number> {
         output: { type: "string", short: "o" },
         "write-baseline": { type: "string" },
         sarif: { type: "string" },
+        html: { type: "string" },
         schema: { type: "string", default: "IFC4" },
         project: { type: "boolean" },
         dir: { type: "string" },
@@ -229,6 +231,10 @@ export async function main(argv: string[]): Promise<number> {
     if (values["write-baseline"]) {
       const baseline = { bimlint: "0.1", createdAt: new Date().toISOString(), fingerprints };
       writeFileSync(values["write-baseline"], JSON.stringify(baseline, null, 2) + "\n");
+    }
+    if (values.html) {
+      const date = new Date().toISOString().slice(0, 10);
+      writeFileSync(values.html, formatHtml(report, { language, warnings, date }));
     }
     let sarif: string | undefined;
     if (values.format === "sarif" || values.sarif) {

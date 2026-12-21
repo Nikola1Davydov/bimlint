@@ -9,7 +9,7 @@ npx bimlint init && npx bimlint check model.ifc     # Node.js 22 or later
 ```text
 bimlint init [-c bimlint.yaml]
 bimlint check <model.ifc | model.snapshot.json> [-c bimlint.yaml] [--phase LPH3] [--discipline ARC]
-              [--lang en|de] [-f console|json|sarif] [-o report.json] [--sarif report.sarif]
+              [--lang en|de] [-f console|json|sarif] [-o report.json] [--sarif report.sarif] [--html report.html]
               [--write-baseline bimlint.baseline.json]
 bimlint snapshot <model.ifc> [-o model.snapshot.json]
 bimlint skills [install [--agent agents|claude] [--project | --dir <folder>] [--force]]
@@ -31,6 +31,12 @@ never a folder of the same name that it did not. `skills show <name>` prints one
 references and scripts as a single Markdown document, for a chat assistant or a local model.
 
 Exit codes: 0 no errors, 1 at least one error, 2 a configuration or usage error.
+
+`--html <file>` writes the report as one HTML page for people who do not read JSON: the model and
+the requirements it was checked against, the share of passing elements per rule, the findings with
+their sources, the accepted problems and what the report claims. The page needs nothing else (no
+fonts, scripts or images from elsewhere), opens offline and prints to PDF. With `--lang de` it is
+in German.
 
 `-f sarif` prints the report as SARIF 2.1.0 (spec 9.5), `--sarif <file>` writes it as well. Each
 problem points at the line of the model file where the element is written, so an editor or GitHub
