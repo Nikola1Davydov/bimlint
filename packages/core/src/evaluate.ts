@@ -30,7 +30,7 @@ import type { Bound, Language, Messages } from "./messages.js";
 import { formatIn, numbersEqual, parseQuantity, unitOf } from "./units.js";
 import type { Quantity } from "./units.js";
 
-export const TOOL = { name: "bimlint", version: "0.1.1" };
+export const TOOL = { name: "bimlint", version: "0.2.0" };
 
 const HOAI = ["LPH1", "LPH2", "LPH3", "LPH4", "LPH5", "LPH6", "LPH7", "LPH8", "LPH9"];
 

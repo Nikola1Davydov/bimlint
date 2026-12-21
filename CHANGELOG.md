@@ -3,7 +3,7 @@
 All notable changes. Versions follow [Semantic Versioning](https://semver.org); the format version
 (`bimlint: "0.1"`) is versioned separately in [spec](spec).
 
-## Unreleased
+## 0.2.0 – 2026-12-21
 
 - The report as an HTML page: `bimlint check --html report.html`, `formatHtml(report)` in the API,
   "Bericht (HTML)" in the sandbox. One file with no outside resources: model and requirements,

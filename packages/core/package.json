@@ -1,6 +1,6 @@
 {
   "name": "@bimlint/core",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "The Bimlint engine: checks a model snapshot against Bimlint profiles and writes a report.",
   "license": "MIT",
   "repository": {
