@@ -77,3 +77,8 @@ Die vollständige Beschreibung steht in der [Spezifikation](../../spec/v0.1/READ
 Bimlint prüft die alphanumerischen Informationen des Modells (Klassen, Attribute, Eigenschaften,
 Klassifikationen, räumliche Zuordnung), keine Geometrie. „0 Fehler“ heißt: die geprüften Anforderungen
 sind erfüllt, nicht, dass das Modell vollständig ist. Details: Spezifikation, Abschnitt 9.4.
+
+## Pilotbüros
+
+Für die erste Version suchen wir Planungsbüros, die Bimlint an einem echten Projekt ausprobieren:
+[Pilotangebot](pilot.md). Ablauf einer Vorführung: [Demo in 15 Minuten](demo.md).

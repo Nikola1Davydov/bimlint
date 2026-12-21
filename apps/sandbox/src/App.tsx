@@ -7,7 +7,7 @@ import type { CheckRequest, CheckResponse } from "./protocol.ts";
 const PHASES = ["LPH1", "LPH2", "LPH3", "LPH4", "LPH5", "LPH6", "LPH7", "LPH8", "LPH9"];
 const DISCIPLINES: [string, string][] = [
   ["ARC", "Architektur"],
-  ["TWP", "Tragwerksplanung"],
+  ["TRW", "Tragwerksplanung"],
   ["TGA", "Technische Gebäudeausrüstung"],
   ["ELT", "Elektrotechnik"],
   ["HLS", "Heizung, Lüftung, Sanitär"],
