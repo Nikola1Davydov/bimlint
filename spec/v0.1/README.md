@@ -369,6 +369,18 @@ a canonical property but has one of its `ifc` names, the value of that name is u
 diagnostic still names the canonical property. Requirements always use canonical names
 ([ADR-0003](../../docs/adr/0003-canonical-property-names.md)).
 
+`revit` names one parameter in one of three ways. An adapter for Revit finds it so:
+
+| Field | The parameter | Found by |
+| --- | --- | --- |
+| `guid` | a shared parameter | its GUID alone. `name` is for people: a parameter of that name with another GUID is a different parameter, and an adapter SHOULD warn about it, never use it. |
+| `builtin` | a built-in parameter | its `BuiltInParameter` name (`DOOR_FIRE_RATING`, `ALL_MODEL_MARK`): the same in every language of Revit, where the displayed name is not. |
+| `name` only | a project or family parameter without a GUID | its name. When an element has more than one parameter of that name, the adapter SHOULD warn and use none. |
+
+`guid` and `builtin` exclude each other. `binding` says where the value is: `instance` only on the
+element, `type` only on its type; without it the element's own value, otherwise its type's (the
+effective property of [3](#3-model-snapshot)). A parameter that is not found is an absent property.
+
 ### 7.6 Exceptions and baseline
 
 An exception (`*.exceptions.yaml`) names a rule, elements and a reason; diagnostics of that rule on

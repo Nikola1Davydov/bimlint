@@ -111,9 +111,12 @@ From the IFC name of a candidate (`references/mapping.md` has the patterns):
 - `PSet_Revit_Type_<group>.<Name>` → `revit: { name: <Name>, binding: type }`;
   `PSet_Revit_<group>.<Name>` → `binding: instance`. The set name decides; the snapshot's `origin` only
   says where the IFC file attached the value (older Revit exports attach type sets to instances).
-- A shared parameter file gives the GUID: the `PARAM` line with that `NAME`. Use the GUID only from the
-  file, never made up. Built-in parameters (Area, Volume, Fire Rating, Mark) have no GUID: leave
-  `guid` out.
+- A shared parameter is found by its GUID, so write it whenever the parameter is shared: the
+  name can be renamed or exist twice. A shared parameter file gives the GUID: the `PARAM` line with that `NAME`. Use the GUID only from the
+  file, never made up.
+- Built-in parameters (Area, Volume, Fire Rating, Mark) have no GUID and their displayed name depends
+  on the language of Revit: write `builtin` from the table in `references/mapping.md`
+  (`revit: { builtin: DOOR_FIRE_RATING, binding: type }`), not the name.
 - Office property sets (`Office_Wand.Feuerwiderstand`) usually come from a user-defined property set
   file of the export: its line names the Revit parameter.
 - ArchiCAD: `ArchiCADProperties.<Name>` or the set the translator writes; `archicad: { name }`.
@@ -128,7 +131,7 @@ bimlint: "0.1"
 mapping:
   properties:
     Pset_WallCommon.FireRating:
-      revit: { name: FW_Klasse, guid: 3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90, binding: type }
+      revit: { guid: 3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90, name: FW_Klasse, binding: type }
       ifc: [Office_Wand.Feuerwiderstand]    # 57 of 57 walls (Projekt A), 112 of 115 (Projekt B)
     # Qto_SpaceBaseQuantities.NetFloorArea:  # confirm (F1): Revit computes room areas at wall finish = NRF?
     #   revit: { name: Area, binding: instance }

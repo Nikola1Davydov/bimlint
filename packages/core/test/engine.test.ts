@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { describe, test } from "node:test";
-import { check, ConfigError } from "../src/index.js";
+import { check, ConfigError, validateDocument } from "../src/index.js";
 import { compilePattern } from "../src/pattern.js";
 import { parseQuantity } from "../src/units.js";
 import { problems, project, run } from "./helpers.js";
@@ -300,5 +300,25 @@ requirements:
     assert.match(warnings("IFC2X3"), /@test\/p is written for IFC4, IFC4X3_ADD2, the model is IFC2X3/);
     assert.equal(warnings("IFC4"), "");
     assert.equal(warnings("IFC4X3_ADD2"), "");
+  });
+});
+
+describe("mapping: how a Revit parameter is named (spec 7.5)", () => {
+  const doc = (revit: unknown) => ({ bimlint: "0.1", mapping: { properties: { "Pset_DoorCommon.FireRating": { revit } } } });
+  const ok = (revit: unknown) => validateDocument(doc(revit), "mapping", "m.yaml", true);
+  const guid = "3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90";
+
+  test("a shared parameter by GUID, a built-in one by BuiltInParameter, others by name", () => {
+    ok({ guid });
+    ok({ guid, name: "FW_Klasse", binding: "type" });
+    ok({ builtin: "DOOR_FIRE_RATING", binding: "type" });
+    ok({ name: "U-Wert" });
+  });
+
+  test("GUID and built-in exclude each other; one of the three is needed", () => {
+    assert.throws(() => ok({ guid, builtin: "DOOR_FIRE_RATING" }), ConfigError);
+    assert.throws(() => ok({ binding: "type" }), ConfigError);
+    assert.throws(() => ok({ builtin: "Fire Rating" }), ConfigError);
+    assert.throws(() => ok({ guid: "FW_Klasse" }), ConfigError);
   });
 });

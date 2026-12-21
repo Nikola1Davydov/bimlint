@@ -7,12 +7,32 @@ bimlint: "0.1"
 mapping:
   properties:
     <canonical Set.Property>:              # as the requirement names it
-      revit: { name: <parameter>, guid: <shared parameter GUID>, binding: type | instance }
+      revit: { guid: <shared parameter GUID>, name: <parameter>, binding: type | instance }  # shared
+      # revit: { builtin: <BuiltInParameter>, binding: … }   # built-in
+      # revit: { name: <parameter>, binding: … }             # project or family parameter
       archicad: { name: <property> }
       ifc: [<Set.Property as exported>, …]  # tried in order when the canonical property is absent
   classes:                                  # authoring-tool category -> IFC class, for adapters
     OST_Walls: IfcWall
 ```
+
+How a Revit adapter finds the parameter (spec 7.5): a shared parameter by `guid` alone (`name` only
+documents it), a built-in parameter by `builtin`, the same in every Revit language, and only a project
+or family parameter without a GUID by `name`. Never write `guid` and `builtin` together.
+
+Built-in parameters the IFC common property sets are filled from (Revit API names; when unsure,
+write `name` with `# confirm: builtin`, never a guessed name):
+
+| Displayed (en / de) | `builtin` | Binding |
+| --- | --- | --- |
+| Mark / Kennzeichen | `ALL_MODEL_MARK` | instance |
+| Type Mark / Typenkennzeichen | `ALL_MODEL_TYPE_MARK` | type |
+| Comments / Kommentare | `ALL_MODEL_INSTANCE_COMMENTS` | instance |
+| Fire Rating (walls, floors) | `FIRE_RATING` | type |
+| Fire Rating (doors) | `DOOR_FIRE_RATING` | type |
+| Function (walls) / Funktion | `FUNCTION_PARAM` | type |
+| Number, Name (rooms) / Nummer, Name | `ROOM_NUMBER`, `ROOM_NAME` | instance |
+| Area, Perimeter, Volume (rooms) | `ROOM_AREA`, `ROOM_PERIMETER`, `ROOM_VOLUME` | instance |
 
 Every entry needs at least one of `revit`, `archicad`, `ifc`. Only `ifc` changes what the check
 reads today. A configuration takes one or more mappings: `mapping: ./office.mapping.yaml` or a list.

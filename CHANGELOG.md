@@ -3,6 +3,13 @@
 All notable changes. Versions follow [Semantic Versioning](https://semver.org); the format version
 (`bimlint: "0.1"`) is versioned separately in [spec](spec).
 
+## Unreleased
+
+- Mappings name a Revit parameter as adapters will find it (spec 7.5): a shared parameter by `guid`
+  alone (`name` only documents it), a built-in parameter by `builtin` (`DOOR_FIRE_RATING`, the same
+  in every language of Revit), a project or family parameter by `name`. `revit.name` is no longer
+  required. The `office-mapping` skill writes them so.
+
 ## 0.2.0 – 2026-12-21
 
 - The report as an HTML page: `bimlint check --html report.html`, `formatHtml(report)` in the API,
