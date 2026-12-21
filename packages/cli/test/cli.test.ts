@@ -64,6 +64,28 @@ test("--html writes the report as one page, in the language asked for", async ()
   assert.doesNotMatch(html, /<(link|img|script) [^>]*(src|href)=/);
 });
 
+test("mapping --from-revit-export: a mapping from the export's property sets", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-mapping-"));
+  writeFileSync(join(dir, "psets.txt"), "PropertySet:\tPset_DoorCommon\tT\tIfcDoor\n\tFireRating\tLabel\tFire Rating\n\tAcousticRating\tLabel\tSchallschutz\n");
+  writeFileSync(join(dir, "shared.txt"), "PARAM\ta1b2c3d4-0000-4000-8000-000000000002\tSchallschutz\tTEXT\t\t1\t1\n");
+  const out = join(dir, "office.mapping.yaml");
+  const error = console.error;
+  console.error = () => {};
+  let code;
+  try {
+    code = await main(["mapping", "--from-revit-export", join(dir, "psets.txt"), "--shared-parameters", join(dir, "shared.txt"), "-c", join(example, "bimlint.yaml"), "-o", out]);
+    assert.equal(await main(["mapping"]), 2);
+  } finally {
+    console.error = error;
+  }
+  assert.equal(code, 0);
+  const yaml = readFileSync(out, "utf8");
+  assert.match(yaml, /Pset_DoorCommon\.FireRating:\n      revit: \{ builtin: DOOR_FIRE_RATING, binding: type \}/);
+  assert.match(yaml, /guid: a1b2c3d4-0000-4000-8000-000000000002, name: Schallschutz/);
+  assert.match(yaml, /#   Pset_WallCommon\.LoadBearing/);
+  rmSync(dir, { recursive: true });
+});
+
 test("ids: the example's rules as IDS, for a schema", async () => {
   const out = join(mkdtempSync(join(tmpdir(), "bimlint-cli-")), "requirements.ids");
   assert.equal(await main(["ids", "-c", join(example, "bimlint.yaml"), "--schema", "IFC4", "-o", out]), 0);

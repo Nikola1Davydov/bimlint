@@ -15,12 +15,19 @@ bimlint snapshot <model.ifc> [-o model.snapshot.json]
 bimlint skills [install [--agent agents|claude] [--project | --dir <folder>] [--force]]
 bimlint skills show <name> [-o name.md]
 bimlint ids [-c bimlint.yaml] [--phase LPH3] [--discipline ARC] [--schema IFC4] [-o requirements.ids]
+bimlint mapping --from-revit-export <psets.txt> [--shared-parameters <file>] [-c bimlint.yaml] [-o office.mapping.yaml]
 ```
 
 `init` writes a `bimlint.yaml` to start with: the context (phase, discipline) and six requirements most
 clients ask for (elements on a storey, walls load-bearing and external, door fire rating, unique space
 numbers, no proxies). It never overwrites a file. Its first line points editors to the JSON Schema,
 so VS Code with the YAML extension completes and checks the file.
+
+`mapping --from-revit-export` turns the user-defined property set file of the Revit IFC export into a
+mapping (spec 7.5): every property it writes, with the Revit parameter that fills it. With
+`--shared-parameters` a shared parameter is written by its GUID, a built-in one (Mark, Type Mark,
+Fire Rating, …) by its `BuiltInParameter` name, the rest by name. With a `bimlint.yaml` the properties
+its requirements ask for come first, and those the file does not write are listed at the end.
 
 `skills` lists the skills for AI assistants that come with the package (translate an AIA into a
 profile, explain a report, write an office mapping), in the open Agent Skills format.

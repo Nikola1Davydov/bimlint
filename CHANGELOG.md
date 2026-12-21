@@ -5,6 +5,13 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org); 
 
 ## Unreleased
 
+- `bimlint mapping --from-revit-export psets.txt [--shared-parameters shared.txt]`: a mapping from
+  the user-defined property set file of the Revit IFC export. Shared parameters by GUID, built-in
+  ones by `BuiltInParameter`, the rest by name; with a configuration, the properties its
+  requirements ask for first and those the export file does not write listed. In the API:
+  `parseUserDefinedPropertySets`, `parseSharedParameters`, `mappingFromRevitExport`,
+  `formatMapping`, and `requiredProperties(project)`, the properties a project's requirements read
+  (what an adapter for an authoring tool needs to read).
 - Mappings name a Revit parameter as adapters will find it (spec 7.5): a shared parameter by `guid`
   alone (`name` only documents it), a built-in parameter by `builtin` (`DOOR_FIRE_RATING`, the same
   in every language of Revit), a project or family parameter by `name`. `revit.name` is no longer

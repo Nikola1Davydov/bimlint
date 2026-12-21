@@ -2,6 +2,7 @@
 // bimlint snapshot <model.ifc> [-o model.snapshot.json]
 // bimlint ids [-c bimlint.yaml] [--schema IFC4] [-o requirements.ids]
 // bimlint init [-c bimlint.yaml]
+// bimlint mapping --from-revit-export <psets.txt> [--shared-parameters <file>] [-c bimlint.yaml] [-o office.mapping.yaml]
 // bimlint skills [install [--agent agents|claude] [--project | --dir <folder>] [--force] | show <name> [-o file]]
 // Exit codes (spec 9): 0 no errors, 1 at least one error, 2 a configuration or usage error.
 
@@ -9,7 +10,23 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { check, ConfigError, exportIds, formatConsole, formatHtml, formatSarif, LANGUAGES, loadProject, readDocument, TOOL } from "@bimlint/core";
+import {
+  check,
+  ConfigError,
+  exportIds,
+  formatConsole,
+  formatHtml,
+  formatMapping,
+  formatSarif,
+  LANGUAGES,
+  loadProject,
+  mappingFromRevitExport,
+  parseSharedParameters,
+  parseUserDefinedPropertySets,
+  readDocument,
+  requiredProperties,
+  TOOL,
+} from "@bimlint/core";
 import type { Language } from "@bimlint/core";
 import type { IfcSchema, Snapshot } from "@bimlint/core";
 import { readIfcFile } from "@bimlint/ifc";
@@ -21,6 +38,8 @@ const usage = `Usage:
   bimlint check <model.ifc | model.snapshot.json> [options]
   bimlint snapshot <model.ifc> [-o model.snapshot.json]
   bimlint ids [options]          writes the rules that apply in the context as IDS 1.0
+  bimlint mapping --from-revit-export <psets.txt>
+                                 writes a mapping from the Revit IFC export's user-defined property sets
   bimlint skills                 lists the skills for AI assistants that come with Bimlint
   bimlint skills install         installs them into ~/.agents/skills (Codex, Cursor, Gemini CLI, Copilot, …)
   bimlint skills show <name>     prints one skill as a single Markdown document, for any chat assistant
@@ -38,6 +57,12 @@ Options of check:
 
 Options of ids: -c, --phase, --discipline, -o as above, and
       --schema <IFC2X3|IFC4|IFC4X3_ADD2>  the IFC schema of the IDS (default: IFC4)
+
+Options of mapping:
+      --from-revit-export <file>   the user-defined property set file of the Revit IFC export
+      --shared-parameters <file>   the shared parameter file: shared parameters are found by GUID
+  -c, --config <file>          marks the properties the requirements ask for (if the file exists)
+  -o, --output <file>          write the mapping to a file (default: print it)
 
 Options of skills install:
       --agent <agents|claude>  the agent's skill folder (default: agents; claude: ~/.claude/skills)
@@ -101,6 +126,8 @@ export async function main(argv: string[]): Promise<number> {
         sarif: { type: "string" },
         html: { type: "string" },
         schema: { type: "string", default: "IFC4" },
+        "from-revit-export": { type: "string" },
+        "shared-parameters": { type: "string" },
         project: { type: "boolean" },
         dir: { type: "string" },
         agent: { type: "string" },
@@ -119,11 +146,11 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const [command, model] = positionals;
-  const arity = command === "ids" || command === "init" ? 1 : 2;
+  const arity = command === "ids" || command === "init" || command === "mapping" ? 1 : 2;
   const skillsCall =
     command === "skills" &&
     (positionals.length === 1 || (positionals.length === 2 && model === "install") || (positionals.length === 3 && model === "show"));
-  if (values.help || (!skillsCall && (!["check", "snapshot", "ids", "init"].includes(command ?? "") || positionals.length !== arity))) {
+  if (values.help || (!skillsCall && (!["check", "snapshot", "ids", "init", "mapping"].includes(command ?? "") || positionals.length !== arity))) {
     (values.help ? console.log : console.error)(usage);
     return values.help ? 0 : 2;
   }
@@ -195,6 +222,7 @@ export async function main(argv: string[]): Promise<number> {
   }
 
   try {
+    if (command === "mapping") return mappingCommand(values);
     if (command === "ids") {
       const schema = values.schema as IfcSchema;
       if (!["IFC2X3", "IFC4", "IFC4X3_ADD2"].includes(schema)) {
@@ -250,4 +278,46 @@ export async function main(argv: string[]): Promise<number> {
     }
     throw e;
   }
+}
+
+/** bimlint mapping --from-revit-export: the export's property sets as a mapping (spec 7.5). */
+function mappingCommand(values: { config?: string; output?: string; "from-revit-export"?: string; "shared-parameters"?: string }): number {
+  const source = values["from-revit-export"];
+  if (!source) {
+    console.error(`mapping needs --from-revit-export <file>\n\n${usage}`);
+    return 2;
+  }
+  const read = (path: string) => {
+    try {
+      return readFileSync(path, "utf8").replace(/^\uFEFF/, "");
+    } catch (e) {
+      throw new ConfigError(`${path}: ${(e as Error).message}`);
+    }
+  };
+  const parsed = parseUserDefinedPropertySets(read(source));
+  for (const p of parsed.problems) console.error(`warning: ${source}: ${p}`);
+  const sharedPath = values["shared-parameters"];
+  const shared = sharedPath ? parseSharedParameters(read(sharedPath)) : undefined;
+  const required = values.config && existsSync(values.config) ? requiredProperties(loadProject(values.config)) : undefined;
+  const result = mappingFromRevitExport(parsed, { shared, required });
+  for (const c of result.conflicts) console.error(`warning: ${c}`);
+
+  const header = [`From the user-defined property sets of the Revit IFC export: ${source}`];
+  if (sharedPath) header.push(`GUIDs of shared parameters from ${sharedPath}`);
+  const text = formatMapping(result, header);
+  if (values.output) writeFileSync(values.output, text);
+  else process.stdout.write(text);
+
+  const count = (f: (e: (typeof result.entries)[number]) => boolean) => result.entries.filter(f).length;
+  const summary = [
+    `${result.entries.length} properties`,
+    `${count((e) => !!e.revit.guid)} by GUID`,
+    `${count((e) => !!e.revit.builtin)} built-in`,
+    `${count((e) => !e.revit.guid && !e.revit.builtin)} by name`,
+  ];
+  if (required) summary.push(`${count((e) => !!e.required)} of ${required.length} asked by ${values.config}`);
+  console.error(summary.join(", ") + (values.output ? `; wrote ${values.output}` : ""));
+  if (!sharedPath) console.error("Shared parameters are found by GUID: add --shared-parameters <file>.");
+  if (result.notExported.length) console.error(`${result.notExported.length} properties the requirements ask for are not in this file (listed at the end): check that the export writes them by its other options.`);
+  return 0;
 }

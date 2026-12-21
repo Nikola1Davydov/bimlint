@@ -40,7 +40,8 @@ every runtime (SHA-256 without `node:crypto`).
 | `units.ts`, `pattern.ts` — quantities and XSD patterns | 5 |
 | `ifc.ts` — class hierarchy of IFC2X3, IFC4, IFC4X3_ADD2 (`data/ifc-classes.json`) | 4.1 |
 | `evaluate.ts` — selection, severities, conditions, uniqueness, compliance, report | 4, 7.3, 8, 9 |
-| `format.ts` — the console view | 9 |
+| `format.ts`, `html.ts` — the console view, the HTML page | 9 |
+| `revit-export.ts` — a mapping from the Revit IFC export's property sets; the properties requirements read | 7.5 |
 
 ```bash
 npm ci      # at the root of the repository (npm workspaces)

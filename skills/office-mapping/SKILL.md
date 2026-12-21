@@ -66,6 +66,16 @@ A mapping fixes names. Before searching for names, rule out the causes a mapping
   `Pset_*Common`) is an export option switched off, not a naming question: the first item of the
   fix list.
 
+If the office exports with a user-defined property set file, start from it: it already says which
+Revit parameter fills which exported property.
+
+```bash
+npx bimlint mapping --from-revit-export psets.txt --shared-parameters shared.txt -c bimlint.yaml -o from-export.mapping.yaml
+```
+
+Its entries are facts of the export, not guesses: take those asked by the requirements, check each
+`# confirm` and every built-in note, and search only for what it lists as not in the file.
+
 ### 2. Find where the rest is
 
 ```bash
