@@ -349,6 +349,28 @@
       }
     },
 
+    "revitParameter": {
+      "description": "A Revit parameter: a shared parameter by its GUID, a built-in parameter by its BuiltInParameter name, otherwise by name (spec 7.5).",
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["guid"] }, { "required": ["builtin"] }, { "required": ["name"] }],
+      "not": { "required": ["guid", "builtin"] },
+      "properties": {
+        "guid": {
+          "description": "Shared parameter GUID. Found by it alone; the name is for people.",
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "builtin": {
+          "description": "BuiltInParameter name, e.g. DOOR_FIRE_RATING: the same in every language of Revit.",
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "binding": { "enum": ["instance", "type"] }
+      }
+    },
+
     "mapping": {
       "title": "Bimlint name mapping (*.mapping.yaml)",
       "type": "object",
@@ -370,25 +392,10 @@
                 "minProperties": 1,
                 "properties": {
                   "revit": {
-                    "description": "The Revit parameter: a shared parameter by its GUID, a built-in parameter by its BuiltInParameter name, otherwise by name (spec 7.5).",
-                    "type": "object",
-                    "additionalProperties": false,
-                    "anyOf": [{ "required": ["guid"] }, { "required": ["builtin"] }, { "required": ["name"] }],
-                    "not": { "required": ["guid", "builtin"] },
-                    "properties": {
-                      "guid": {
-                        "description": "Shared parameter GUID. Found by it alone; the name is for people.",
-                        "type": "string",
-                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                      },
-                      "builtin": {
-                        "description": "BuiltInParameter name, e.g. DOOR_FIRE_RATING: the same in every language of Revit.",
-                        "type": "string",
-                        "pattern": "^[A-Z][A-Z0-9_]*$"
-                      },
-                      "name": { "type": "string", "minLength": 1 },
-                      "binding": { "enum": ["instance", "type"] }
-                    }
+                    "description": "The Revit parameter, or a list of alternatives: the first that gives the element a value is used (spec 7.5).",
+                    "if": { "type": "array" },
+                    "then": { "type": "array", "items": { "$ref": "#/$defs/revitParameter" }, "minItems": 1, "uniqueItems": true },
+                    "else": { "$ref": "#/$defs/revitParameter" }
                   },
                   "archicad": {
                     "type": "object",

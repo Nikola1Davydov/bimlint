@@ -86,6 +86,33 @@ test("mapping --from-revit-export: a mapping from the export's property sets", a
   rmSync(dir, { recursive: true });
 });
 
+test("mapping: files as Revit writes them, a configuration that names the mapping, a wrong -c", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-mapping-"));
+  const at = (name: string) => join(dir, name);
+  // The property sets in the Windows code page, the shared parameters in UTF-16 with a BOM.
+  writeFileSync(at("psets.txt"), Buffer.from("PropertySet:\tOffice_Tür\tI\tIfcDoor\n\tFW\tLabel\tFW_Klasse\n", "latin1"));
+  writeFileSync(at("shared.txt"), Buffer.from("\uFEFF*PARAM\tGUID\tNAME\r\nPARAM\ta1b2c3d4-0000-4000-8000-000000000002\tFW_Klasse\tTEXT\r\n", "utf16le"));
+  writeFileSync(at("empty.txt"), "nothing");
+  writeFileSync(at("bimlint.yaml"), 'bimlint: "0.1"\nmapping: ./new.mapping.yaml\nrequirements:\n  - { id: a, title: A, for: { class: IfcDoor }, require: { Office_Tür.FW: null } }\n');
+  const error = console.error;
+  const errors: string[] = [];
+  console.error = (m: string) => void errors.push(m);
+  const run = (shared: string, config: string) =>
+    main(["mapping", "--from-revit-export", at("psets.txt"), "--shared-parameters", at(shared), "-c", at(config), "-o", at("new.mapping.yaml")]);
+  try {
+    assert.equal(await run("shared.txt", "typo.yaml"), 2);
+    assert.match(errors.join("\n"), /typo\.yaml/);
+    assert.equal(await run("empty.txt", "bimlint.yaml"), 2);
+    assert.equal(await run("shared.txt", "bimlint.yaml"), 0);
+    assert.match(errors.join("\n"), /read as Windows-1252/);
+  } finally {
+    console.error = error;
+  }
+  const yaml = readFileSync(at("new.mapping.yaml"), "utf8");
+  assert.match(yaml, /# Asked by the requirements\n    Office_Tür\.FW:\n      revit: \{ guid: a1b2c3d4-0000-4000-8000-000000000002, name: FW_Klasse \}/);
+  rmSync(dir, { recursive: true });
+});
+
 test("ids: the example's rules as IDS, for a schema", async () => {
   const out = join(mkdtempSync(join(tmpdir(), "bimlint-cli-")), "requirements.ids");
   assert.equal(await main(["ids", "-c", join(example, "bimlint.yaml"), "--schema", "IFC4", "-o", out]), 0);

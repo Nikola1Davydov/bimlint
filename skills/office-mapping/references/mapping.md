@@ -10,6 +10,7 @@ mapping:
       revit: { guid: <shared parameter GUID>, name: <parameter>, binding: type | instance }  # shared
       # revit: { builtin: <BuiltInParameter>, binding: … }   # built-in
       # revit: { name: <parameter>, binding: … }             # project or family parameter
+      # revit: [{ … }, { … }]                                # alternatives: the first that gives a value
       archicad: { name: <property> }
       ifc: [<Set.Property as exported>, …]  # tried in order when the canonical property is absent
   classes:                                  # authoring-tool category -> IFC class, for adapters

@@ -26,7 +26,8 @@ so VS Code with the YAML extension completes and checks the file.
 `mapping --from-revit-export` turns the user-defined property set file of the Revit IFC export into a
 mapping (spec 7.5): every property it writes, with the Revit parameter that fills it. With
 `--shared-parameters` a shared parameter is written by its GUID, a built-in one (Mark, Type Mark,
-Fire Rating, …) by its `BuiltInParameter` name, the rest by name. With a `bimlint.yaml` the properties
+Fire Rating, …) by its `BuiltInParameter` name, the rest by name, marked
+`# confirm`. A property filled from several parameters keeps them all, tried in order. With a `bimlint.yaml` the properties
 its requirements ask for come first, and those the file does not write are listed at the end.
 
 `skills` lists the skills for AI assistants that come with the package (translate an AIA into a

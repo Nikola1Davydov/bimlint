@@ -31,7 +31,7 @@ export {
   parseUserDefinedPropertySets,
   requiredProperties,
 } from "./revit-export.js";
-export type { ExportPropertySet, MappingEntry, MappingFromExport, ParsedPropertySets, RevitBinding } from "./revit-export.js";
+export type { ExportPropertySet, MappingEntry, MappingFromExport, ParsedPropertySets, RevitBinding, RevitParameter } from "./revit-export.js";
 export type { HtmlOptions } from "./html.js";
 export type { SarifOptions } from "./sarif.js";
 export type { IdsExport, IdsExportOptions, NotCarried } from "./ids.js";

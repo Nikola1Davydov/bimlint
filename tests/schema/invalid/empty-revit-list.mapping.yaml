@@ -1,0 +1,6 @@
+# A list of Revit parameters names at least one.
+bimlint: "0.1"
+mapping:
+  properties:
+    Pset_DoorCommon.FireRating:
+      revit: []

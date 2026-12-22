@@ -101,6 +101,8 @@ export interface LoadOptions {
   context?: Record<string, string>;
   /** Where the project's files are read from; the disk in Node when not given. */
   fs?: ProjectFs;
+  /** Only the requirements and severities: mappings, exceptions and the baseline are not read. */
+  requirementsOnly?: boolean;
 }
 
 export function loadProject(configPath: string, options: LoadOptions = {}): Project {
@@ -193,7 +195,7 @@ export function loadProject(configPath: string, options: LoadOptions = {}): Proj
   config.overrides?.forEach((o, i) => checkSettings(o.rules, `overrides[${i}]`));
 
   const aliases = new Map<string, string[]>();
-  for (const path of list(config.mapping)) {
+  for (const path of options.requirementsOnly ? [] : list(config.mapping)) {
     const m = read<MappingDocument>(resolve(base, path), "mapping");
     for (const [canonical, names] of Object.entries(m.mapping.properties ?? {})) {
       if (names.ifc) aliases.set(canonical, [...(aliases.get(canonical) ?? []), ...names.ifc]);
@@ -201,7 +203,7 @@ export function loadProject(configPath: string, options: LoadOptions = {}): Proj
   }
 
   const exceptions: ExceptionsDocument["exceptions"] = [];
-  for (const path of list(config.exceptions)) {
+  for (const path of options.requirementsOnly ? [] : list(config.exceptions)) {
     const file = resolve(base, path);
     for (const e of read<ExceptionsDocument>(file, "exceptions").exceptions) {
       if (!ruleIds.has(e.rule)) throw new ConfigError(`${file}: exception for rule ${e.rule}, which no profile defines`);
@@ -210,7 +212,7 @@ export function loadProject(configPath: string, options: LoadOptions = {}): Proj
   }
 
   const baseline = new Set<string>(
-    config.baseline ? read<BaselineDocument>(resolve(base, config.baseline), "baseline").fingerprints : [],
+    config.baseline && !options.requirementsOnly ? read<BaselineDocument>(resolve(base, config.baseline), "baseline").fingerprints : [],
   );
 
   return {

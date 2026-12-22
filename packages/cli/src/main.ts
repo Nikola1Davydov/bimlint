@@ -23,9 +23,11 @@ import {
   mappingFromRevitExport,
   parseSharedParameters,
   parseUserDefinedPropertySets,
+  parseYaml,
   readDocument,
   requiredProperties,
   TOOL,
+  validateDocument,
 } from "@bimlint/core";
 import type { Language } from "@bimlint/core";
 import type { IfcSchema, Snapshot } from "@bimlint/core";
@@ -61,7 +63,7 @@ Options of ids: -c, --phase, --discipline, -o as above, and
 Options of mapping:
       --from-revit-export <file>   the user-defined property set file of the Revit IFC export
       --shared-parameters <file>   the shared parameter file: shared parameters are found by GUID
-  -c, --config <file>          marks the properties the requirements ask for (if the file exists)
+  -c, --config <file>          lists first what the requirements ask for (default: bimlint.yaml, if it exists)
   -o, --output <file>          write the mapping to a file (default: print it)
 
 Options of skills install:
@@ -116,7 +118,7 @@ export async function main(argv: string[]): Promise<number> {
       args: argv,
       allowPositionals: true,
       options: {
-        config: { type: "string", short: "c", default: "bimlint.yaml" },
+        config: { type: "string", short: "c" },
         phase: { type: "string" },
         discipline: { type: "string" },
         lang: { type: "string", default: "en" },
@@ -140,7 +142,8 @@ export async function main(argv: string[]): Promise<number> {
     console.error(`${(e as Error).message}\n\n${usage}`);
     return 2;
   }
-  const { values, positionals } = parsed;
+  const { positionals } = parsed;
+  const values = { ...parsed.values, config: parsed.values.config ?? "bimlint.yaml" };
   if (values.version) {
     console.log(TOOL.version);
     return 0;
@@ -222,7 +225,7 @@ export async function main(argv: string[]): Promise<number> {
   }
 
   try {
-    if (command === "mapping") return mappingCommand(values);
+    if (command === "mapping") return mappingCommand(values, parsed.values.config !== undefined);
     if (command === "ids") {
       const schema = values.schema as IfcSchema;
       if (!["IFC2X3", "IFC4", "IFC4X3_ADD2"].includes(schema)) {
@@ -280,8 +283,23 @@ export async function main(argv: string[]): Promise<number> {
   }
 }
 
+/** The text of a file Revit writes: UTF-16 (shared parameter files), UTF-8, or the Windows code page. */
+export function decodeText(bytes: Uint8Array): { text: string; encoding: string } {
+  const decode = (encoding: string, fatal = false) => ({ text: new TextDecoder(encoding, { fatal }).decode(bytes), encoding });
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return decode("utf-16le");
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return decode("utf-16be");
+  try {
+    return decode("utf-8", true);
+  } catch {
+    return decode("windows-1252");
+  }
+}
+
 /** bimlint mapping --from-revit-export: the export's property sets as a mapping (spec 7.5). */
-function mappingCommand(values: { config?: string; output?: string; "from-revit-export"?: string; "shared-parameters"?: string }): number {
+function mappingCommand(
+  values: { config: string; output?: string; "from-revit-export"?: string; "shared-parameters"?: string },
+  configGiven: boolean,
+): number {
   const source = values["from-revit-export"];
   if (!source) {
     console.error(`mapping needs --from-revit-export <file>\n\n${usage}`);
@@ -289,7 +307,9 @@ function mappingCommand(values: { config?: string; output?: string; "from-revit-
   }
   const read = (path: string) => {
     try {
-      return readFileSync(path, "utf8").replace(/^\uFEFF/, "");
+      const { text, encoding } = decodeText(readFileSync(path));
+      if (encoding === "windows-1252") console.error(`warning: ${path}: not UTF-8 or UTF-16, read as Windows-1252`);
+      return text;
     } catch (e) {
       throw new ConfigError(`${path}: ${(e as Error).message}`);
     }
@@ -298,23 +318,28 @@ function mappingCommand(values: { config?: string; output?: string; "from-revit-
   for (const p of parsed.problems) console.error(`warning: ${source}: ${p}`);
   const sharedPath = values["shared-parameters"];
   const shared = sharedPath ? parseSharedParameters(read(sharedPath)) : undefined;
-  const required = values.config && existsSync(values.config) ? requiredProperties(loadProject(values.config)) : undefined;
+  if (sharedPath && !shared!.size) throw new ConfigError(`${sharedPath}: no PARAM line: not a Revit shared parameter file`);
+  // The configuration may already name the mapping this command is about to write.
+  const required =
+    configGiven || existsSync(values.config) ? requiredProperties(loadProject(values.config, { requirementsOnly: true })) : undefined;
   const result = mappingFromRevitExport(parsed, { shared, required });
-  for (const c of result.conflicts) console.error(`warning: ${c}`);
 
   const header = [`From the user-defined property sets of the Revit IFC export: ${source}`];
   if (sharedPath) header.push(`GUIDs of shared parameters from ${sharedPath}`);
   const text = formatMapping(result, header);
+  validateDocument(parseYaml(text, "the generated mapping"), "mapping", "the generated mapping", true);
   if (values.output) writeFileSync(values.output, text);
   else process.stdout.write(text);
 
   const count = (f: (e: (typeof result.entries)[number]) => boolean) => result.entries.filter(f).length;
   const summary = [
     `${result.entries.length} properties`,
-    `${count((e) => !!e.revit.guid)} by GUID`,
-    `${count((e) => !!e.revit.builtin)} built-in`,
-    `${count((e) => !e.revit.guid && !e.revit.builtin)} by name`,
+    `${count((e) => e.revit.some((r) => r.guid))} by GUID`,
+    `${count((e) => !e.revit.some((r) => r.guid) && e.revit.some((r) => r.builtin))} built-in`,
+    `${count((e) => e.revit.every((r) => !r.guid && !r.builtin))} by name`,
   ];
+  const several = count((e) => e.revit.length > 1);
+  if (several) summary.push(`${several} with alternatives`);
   if (required) summary.push(`${count((e) => !!e.required)} of ${required.length} asked by ${values.config}`);
   console.error(summary.join(", ") + (values.output ? `; wrote ${values.output}` : ""));
   if (!sharedPath) console.error("Shared parameters are found by GUID: add --shared-parameters <file>.");

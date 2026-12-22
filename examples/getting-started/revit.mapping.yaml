@@ -13,6 +13,10 @@ mapping:
       revit: { builtin: DOOR_FIRE_RATING, binding: type }  # built-in: any language of Revit
     Pset_WallCommon.ThermalTransmittance:
       revit: { name: U-Wert, binding: type }  # project parameter: no GUID
+    Pset_Office.Height:
+      revit:  # categories keep it in different parameters: the first that gives a value
+        - { name: Unconnected Height, binding: instance }
+        - { name: Height }
   classes:
     OST_Walls: IfcWall
     OST_Doors: IfcDoor

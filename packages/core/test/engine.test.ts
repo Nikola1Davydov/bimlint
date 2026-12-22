@@ -313,6 +313,7 @@ describe("mapping: how a Revit parameter is named (spec 7.5)", () => {
     ok({ guid, name: "FW_Klasse", binding: "type" });
     ok({ builtin: "DOOR_FIRE_RATING", binding: "type" });
     ok({ name: "U-Wert" });
+    ok([{ builtin: "DOOR_FIRE_RATING" }, { guid }, { name: "U-Wert" }]);
   });
 
   test("GUID and built-in exclude each other; one of the three is needed", () => {
@@ -320,5 +321,8 @@ describe("mapping: how a Revit parameter is named (spec 7.5)", () => {
     assert.throws(() => ok({ binding: "type" }), ConfigError);
     assert.throws(() => ok({ builtin: "Fire Rating" }), ConfigError);
     assert.throws(() => ok({ guid: "FW_Klasse" }), ConfigError);
+    assert.throws(() => ok([]), ConfigError);
+    assert.throws(() => ok([{ name: "a" }, { binding: "type" }]), ConfigError);
+    assert.throws(() => ok("U-Wert"), ConfigError);
   });
 });

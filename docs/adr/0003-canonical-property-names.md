@@ -17,7 +17,8 @@ work for every office.
 - Attributes are written `@Name`; classifications and materials have their own keys.
 - Everything else is **mapping**, kept outside requirements: an office maps its Revit parameters
   (name, GUID, type or instance) and its IFC export names to the canonical names once, and uses
-  that mapping with every profile.
+  that mapping with every profile. One property may name several Revit parameters, tried in order,
+  because categories keep the same information in different parameters (spec, 7.5).
 
 ## Consequences
 

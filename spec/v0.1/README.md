@@ -369,7 +369,7 @@ a canonical property but has one of its `ifc` names, the value of that name is u
 diagnostic still names the canonical property. Requirements always use canonical names
 ([ADR-0003](../../docs/adr/0003-canonical-property-names.md)).
 
-`revit` names one parameter in one of three ways. An adapter for Revit finds it so:
+`revit` names a parameter in one of three ways, or lists several. An adapter for Revit finds it so:
 
 | Field | The parameter | Found by |
 | --- | --- | --- |
@@ -380,6 +380,18 @@ diagnostic still names the canonical property. Requirements always use canonical
 `guid` and `builtin` exclude each other. `binding` says where the value is: `instance` only on the
 element, `type` only on its type; without it the element's own value, otherwise its type's (the
 effective property of [3](#3-model-snapshot)). A parameter that is not found is an absent property.
+
+A list names alternatives, for a property that different categories keep in different parameters.
+The adapter tries them in order for each element and uses the first that gives a value; one that the
+element does not have, or has without a value, is passed over. When none gives a value, the property
+is absent.
+
+```yaml
+Pset_Office.Height:
+  revit:
+    - { name: Unconnected Height }   # walls
+    - { name: Height }               # doors, windows
+```
 
 ### 7.6 Exceptions and baseline
 

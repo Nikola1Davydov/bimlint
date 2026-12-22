@@ -73,8 +73,9 @@ Revit parameter fills which exported property.
 npx bimlint mapping --from-revit-export psets.txt --shared-parameters shared.txt -c bimlint.yaml -o from-export.mapping.yaml
 ```
 
-Its entries are facts of the export, not guesses: take those asked by the requirements, check each
-`# confirm` and every built-in note, and search only for what it lists as not in the file.
+Which parameter fills a property is a fact of the export; what kind of parameter it is, the file does
+not say. Take the entries asked by the requirements, resolve each `# confirm` and check every built-in
+note, and search only for what it lists as not in the file.
 
 ### 2. Find where the rest is
 
@@ -127,6 +128,9 @@ From the IFC name of a candidate (`references/mapping.md` has the patterns):
 - Built-in parameters (Area, Volume, Fire Rating, Mark) have no GUID and their displayed name depends
   on the language of Revit: write `builtin` from the table in `references/mapping.md`
   (`revit: { builtin: DOOR_FIRE_RATING, binding: type }`), not the name.
+- Categories may keep one property in different parameters (walls `Unconnected Height`, doors
+  `Height`): write `revit` as a list, the first that gives a value is used. Never pick one and drop
+  the rest.
 - Office property sets (`Office_Wand.Feuerwiderstand`) usually come from a user-defined property set
   file of the export: its line names the Revit parameter.
 - ArchiCAD: `ArchiCADProperties.<Name>` or the set the translator writes; `archicad: { name }`.
