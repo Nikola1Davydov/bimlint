@@ -3,7 +3,7 @@
 
 import type { ClassificationConstraint, Conditions, Language, PartOfConstraint, Project, Requirement, ValueConstraint } from "@bimlint/core";
 import { ruleStates } from "./revit-files.js";
-import type { NeededParameter } from "./revit-files.js";
+import type { NeededParameter, RevitType } from "./revit-files.js";
 import { workbook } from "./xlsx.js";
 
 const TEXT = {
@@ -79,29 +79,75 @@ function phases(r: Requirement, t: Texts): string {
   return [p.from && t.from + p.from, p.to && t.to + p.to].filter(Boolean).join(" ");
 }
 
+/** One thing a requirement asks for, in words. */
+export interface ConditionView {
+  /** The key of the condition: Set.Property, @Attribute, classification, material or partOf; "" for "no such elements". */
+  key: string;
+  set: string;
+  name: string;
+  expected: string;
+  dataType: string;
+}
+
+export interface RequirementView {
+  id: string;
+  title: string;
+  description?: string;
+  classes: string[];
+  /** The classes with predefined types, in words. */
+  appliesTo: string;
+  where: ConditionView[];
+  conditions: ConditionView[];
+  severity: string;
+  phases: string;
+  disciplines: string;
+  applied: boolean;
+  source: string;
+}
+
+/** Every requirement of the project in words, for a table or a page. */
+export function describeRequirements(project: Project, language: Language): RequirementView[] {
+  const t: Texts = TEXT[language];
+  const states = ruleStates(project);
+  const view = ([key, value]: [string, Conditions[string]]): ConditionView => {
+    const [set, name, words, dataType] = condition(key, value, t);
+    return { key, set, name, expected: words, dataType };
+  };
+  return project.rules.map(({ id, requirement: r }): RequirementView => {
+    const state = states.get(id);
+    const types = [r.for.predefinedType ?? []].flat();
+    const classes = [r.for.class].flat();
+    const s = r.source;
+    return {
+      id,
+      title: r.title,
+      ...(r.description ? { description: r.description } : {}),
+      classes,
+      appliesTo: classes.join(", ") + (types.length ? ` [${types.join(", ")}]` : "") + (r.for.exactClass ? t.exact : ""),
+      where: Object.entries(r.for.where ?? {}).map(view),
+      conditions: r.prohibited ? [{ key: "", set: "", name: "", expected: t.noElements, dataType: "" }] : Object.entries(r.require ?? {}).map(view),
+      severity: state?.severity ?? "error",
+      phases: phases(r, t),
+      disciplines: [r.when?.discipline ?? []].flat().join(", "),
+      applied: state?.applied ?? false,
+      source: [s?.document, s?.edition, s?.section, s?.page !== undefined ? t.page + s.page : undefined].filter(Boolean).join(", "),
+    };
+  });
+}
+
+/** The name of a parameter type in Revit's words. */
+export const revitTypeName = (type: RevitType, language: Language): string => TEXT[language].type[type];
+
 /** The bytes of the .xlsx file. */
 export function requirementsWorkbook(project: Project, parameters: NeededParameter[], language: Language): Uint8Array<ArrayBuffer> {
   const t: Texts = TEXT[language];
-  const states = ruleStates(project);
-  const rows: string[][] = [];
-  for (const { id, requirement: r } of project.rules) {
-    const state = states.get(id);
-    const types = [r.for.predefinedType ?? []].flat();
-    const classes = [r.for.class].flat().join(", ") + (types.length ? ` [${types.join(", ")}]` : "") + (r.for.exactClass ? t.exact : "");
-    const where = Object.entries(r.for.where ?? {}).map(([k, v]) => {
-      const [set, name, value] = condition(k, v, t);
-      return `${k.startsWith("@") || !set ? name : `${set}.${name}`}: ${value}`;
-    });
-    const s = r.source;
-    const source = [s?.document, s?.edition, s?.section, s?.page !== undefined ? t.page + s.page : undefined].filter(Boolean).join(", ");
-    const conditions = r.prohibited ? [["", "", t.noElements, ""]] : Object.entries(r.require ?? {}).map(([k, v]) => condition(k, v, t));
-    for (const c of conditions) {
-      rows.push([
-        id, r.title, classes, where.join("\n"), ...c, t.severity[state?.severity ?? "error"]!,
-        phases(r, t), [r.when?.discipline ?? []].flat().join(", "), state?.applied ? t.yes : t.no, source,
-      ]);
-    }
-  }
+  const rows = describeRequirements(project, language).flatMap((r) => {
+    const where = r.where.map((c) => `${c.key.startsWith("@") || !c.set ? c.name : `${c.set}.${c.name}`}: ${c.expected}`).join("\n");
+    return r.conditions.map((c) => [
+      r.id, r.title, r.appliesTo, where, c.set, c.name, c.expected, c.dataType, t.severity[r.severity]!,
+      r.phases, r.disciplines, r.applied ? t.yes : t.no, r.source,
+    ]);
+  });
   const widths = [26, 44, 26, 32, 24, 24, 32, 18, 13, 15, 12, 12, 34];
   return workbook([
     { name: t.sheets[0]!, columns: t.columns.map((title, i) => ({ title, width: widths[i]! })), rows },

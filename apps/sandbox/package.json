@@ -1,7 +1,7 @@
 {
   "name": "@bimlint/sandbox",
   "private": true,
-  "description": "Bimlint im Browser: ein IFC-Modell gegen ein Profil prüfen, ohne Installation; das Modell verlässt den Rechner nicht.",
+  "description": "Bimlint im Browser: Anforderungen verstehen, als Revit-Parameter, Excel und IDS exportieren, ein IFC-Modell prüfen.",
   "type": "module",
   "scripts": {
     "wasm": "node scripts/copy-wasm.mjs",
@@ -13,7 +13,8 @@
     "@bimlint/core": "*",
     "@bimlint/ifc": "*",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

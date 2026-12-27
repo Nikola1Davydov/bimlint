@@ -74,8 +74,11 @@ bimlint.yaml ─ export ─┼─> requirements.ids              for other check
 ```
 
 There is no window: Bimlint runs in the terminal, and `npx` downloads it on the first call (Node.js 22
-or later). The model stays on your computer. Only want to look? Drop an IFC file on the
-[sandbox](https://nikola1davydov.github.io/bimlint/): the same check in the browser, nothing to install, nothing uploaded.
+or later). The model stays on your computer.
+
+**Nothing to install:** the [sandbox](https://nikola1davydov.github.io/bimlint/) does the same in the browser. Choose
+requirements, add parameters of your own, download the Revit parameters, Excel and IDS, and check an IFC
+file if you like. Nothing is uploaded.
 
 ```bash
 npx bimlint init                                 # 1. writes bimlint.yaml: example requirements to adapt

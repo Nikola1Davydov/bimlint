@@ -1,9 +1,12 @@
 # Bimlint sandbox
 
-The page at [nikola1davydov.github.io/bimlint](https://nikola1davydov.github.io/bimlint/): drop an IFC
-file, choose requirements (built-in or a folder with `bimlint.yaml`), phase and discipline, check.
-Everything runs in the browser — web-ifc reads the model in a Web Worker, `@bimlint/core` checks it
-against files held in a `MemoryFs`. Nothing is uploaded.
+The page at [nikola1davydov.github.io/bimlint](https://nikola1davydov.github.io/bimlint/): which
+parameters a model needs and what for. Choose requirements (built-in, or your own `bimlint.yaml`), switch
+off what you do not need, add parameters of your own, and download the files made from them: Revit shared
+parameters, Excel, IDS and `bimlint.yaml` itself. They are the files of `bimlint export`.
+
+Below that, optionally, check an IFC file against the same requirements. Everything runs in the browser, in
+a Web Worker: web-ifc reads the model, `@bimlint/core` checks it against files held in a `MemoryFs`. Nothing is uploaded.
 
 ```bash
 npm ci                                # at the root of the repository

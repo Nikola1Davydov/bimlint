@@ -14,6 +14,8 @@ export interface BuiltInProfile {
   title: string;
   description: string;
   project: Project;
+  /** Its bimlint.yaml needs no other file, so it is worth downloading on its own. */
+  standalone: boolean;
 }
 
 const bundesbauFiles = import.meta.glob("../../../examples/bundesbau/profile/*.yaml", {
@@ -31,14 +33,15 @@ export const BUILT_IN: BuiltInProfile[] = [
     id: "einstieg",
     title: "Einstieg",
     description:
-      "Sechs Grundanforderungen, wie sie bimlint init anlegt: Bauteile im Geschoss, tragend und außen bei Wänden, Feuerwiderstand der Türen, eindeutige Raumnummern, keine Proxy-Elemente.",
+      "Sechs Grundanforderungen zu Wänden, Türen und Räumen. Zum Anpassen und Ergänzen.",
     project: { files: { "/einstieg/bimlint.yaml": INIT_CONFIG_DE }, config: "/einstieg/bimlint.yaml" },
+    standalone: true,
   },
   {
     id: "bundesbau",
     title: "BIM für Bundesbauten (Beispiel)",
     description:
-      "Prüfbare Anforderungen aus den öffentlichen Arbeitshilfen von BIM für Bundesbauten: GUIDs, Geschosse, Räume, Türen, Kostengruppen. Ein inoffizielles Beispiel des Formats, kein Auftraggeberprofil.",
+      "Aus den öffentlichen Arbeitshilfen von BIM für Bundesbauten, mit Quellenangabe. Inoffizielles Beispiel, kein Auftraggeberprofil.",
     project: {
       files: {
         ...under("/bundesbau/profile", bundesbauFiles),
@@ -46,6 +49,7 @@ export const BUILT_IN: BuiltInProfile[] = [
       },
       config: "/bundesbau/bimlint.yaml",
     },
+    standalone: false,
   },
 ];
 

@@ -14,8 +14,11 @@ bimlint.yaml ─ export ─┼─> anforderungen.ids             für andere Pr�
 ```
 
 Bimlint hat kein eigenes Fenster: Es läuft im Terminal, `npx` lädt es beim ersten Aufruf. Geprüft wird auf
-Ihrem Rechner, das Modell wird nicht hochgeladen. Erst nur ansehen? In der
-[Sandbox](https://nikola1davydov.github.io/bimlint/) eine IFC-Datei ablegen: dieselbe Prüfung im Browser, ohne Installation.
+Ihrem Rechner, das Modell wird nicht hochgeladen.
+
+**Ohne Installation** geht dasselbe in der [Sandbox](https://nikola1davydov.github.io/bimlint/): Anforderungen auswählen,
+eigene Parameter ergänzen, Revit-Parameter, Excel und IDS herunterladen, bei Bedarf ein IFC-Modell prüfen. Die dort
+gespeicherte `bimlint.yaml` funktioniert auch hier.
 
 Voraussetzung: [Node.js](https://nodejs.org) 22 oder neuer.
 

@@ -6,8 +6,10 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org); 
 ## Unreleased
 
 - `bimlint export`: the requirements as an Excel table, IDS 1.0 and a Revit shared parameter file (with
-  the property sets for the IFC export where the requirements use sets of their own). Also as downloads in the
-  sandbox.
+  the property sets for the IFC export where the requirements use sets of their own).
+- The sandbox starts with the requirements instead of a model: which parameters are needed and what for,
+  grouped by element, with the files for Revit, Excel and IDS beside them. Requirements can be switched off, parameters
+  of your own added, and the result saved as `bimlint.yaml`. Checking a model is an optional last step.
 - The quick start explains what `bimlint.yaml` is for and how it leads to Excel, IDS, Revit and the check;
   `bimlint init` prints the next steps, `init --lang de` writes the requirements in German.
 - `bimlint mapping` understands `BuiltInParameter.<name>` in the export's property set file.

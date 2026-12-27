@@ -20,13 +20,14 @@ Meist: PDF oder Excel lesen, Parameter und Filter von Hand anlegen, bei jedem Au
 Fehler fallen bei der Übergabe auf. Zuhören, nicht verkaufen — die Antworten zeigen, welche
 Anforderungen das Büro zuerst geprüft haben will.
 
-## 2. Prüfen ohne Installation (5 min)
+## 2. Anforderungen und Prüfung ohne Installation (5 min)
 
-1. IFC-Datei in **1. Modell** ablegen. Darauf hinweisen: *die Datei bleibt im Browser*, die Prüfung
-   läuft auf diesem Rechner.
-2. In **2. Anforderungen** „BIM für Bundesbauten (Beispiel)“ wählen. Kurz sagen: ein inoffizielles
-   Beispiel aus öffentlichen Arbeitshilfen; im Pilot entsteht das Profil aus der AIA des Büros.
-3. In **3. Kontext** Leistungsphase und Disziplin des Modells einstellen, **Prüfen**.
+1. Oben „BIM für Bundesbauten (Beispiel)“ wählen, Leistungsphase und Disziplin einstellen. Kurz sagen: ein
+   inoffizielles Beispiel aus öffentlichen Arbeitshilfen; im Pilot entsteht das Profil aus der AIA des Büros.
+2. **Was das Modell enthalten muss** zeigen: je Bauteil, welcher Parameter wofür gebraucht wird, mit Quelle.
+   Rechts **Revit-Parameter** und **Excel** herunterladen und öffnen.
+3. Unter **Modell prüfen** die IFC-Datei ablegen, **Prüfen**. Darauf hinweisen: *die Datei bleibt im Browser*,
+   die Prüfung läuft auf diesem Rechner.
 4. Das Ergebnis lesen, von oben nach unten:
    - Zahlen: Fehler, Warnungen, Elemente ohne Befund.
    - **Regeln:** Prozent der Elemente, die jede Anforderung erfüllen. Eine rote Zeile anklicken.
@@ -63,10 +64,10 @@ ohne das Profil des Auftraggebers zu ändern.
 npx bimlint init                                  # bimlint.yaml neben dem Projekt
 npx bimlint check modell.ifc --lang de            # Bericht in der Konsole
 npx bimlint check modell.ifc --lang de -o bericht.json --sarif bericht.sarif
-npx bimlint ids -o anforderungen.ids              # dieselben Anforderungen als IDS 1.0
+npx bimlint export --lang de                      # Anforderungen als Excel, IDS und Revit-Parameter
 ```
 
-- In der Sandbox: **Anforderungen als IDS** herunterladen und in Solibri, BIMcollab oder usBIM öffnen.
+- In der Sandbox: die **IDS** herunterladen und in Solibri, BIMcollab oder usBIM öffnen.
 - Mit einem KI-Assistenten (Claude, ChatGPT, Copilot, Cursor, Gemini …): `npx bimlint skills`
   — ein Skill übersetzt eine AIA in ein Profil, einer erklärt einen Bericht.
 
