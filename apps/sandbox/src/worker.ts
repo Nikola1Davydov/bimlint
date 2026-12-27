@@ -1,6 +1,8 @@
 // The check runs here, off the page's thread: read the IFC with web-ifc, check it with the engine.
 /// <reference lib="webworker" />
 
+import { requirementsWorkbook } from "../../../packages/cli/src/requirements-xlsx.ts";
+import { formatPropertySets, formatSharedParameters, neededParameters, utf16le } from "../../../packages/cli/src/revit-files.ts";
 import { ConfigError, evaluate, exportIds, formatHtml, formatSarif, loadProject, MemoryFs } from "@bimlint/core";
 import type { IfcSchema } from "@bimlint/core";
 import { configureWebIfc, readIfc } from "@bimlint/ifc";
@@ -49,7 +51,11 @@ self.onmessage = async (event: MessageEvent<CheckRequest>) => {
     } catch (e) {
       ids = { error: (e as Error).message };
     }
-    post({ kind: "done", report, warnings, sarif, html, ids, timing: { readMs: t1 - t0, checkMs: t2 - t1 } });
+    const { parameters } = neededParameters(project);
+    const excel = requirementsWorkbook(project, parameters, "de");
+    const revitParameters = parameters.length ? utf16le(formatSharedParameters(parameters)) : undefined;
+    const revitPropertySets = formatPropertySets(parameters);
+    post({ kind: "done", report, warnings, sarif, html, ids, excel, revitParameters, revitPropertySets, timing: { readMs: t1 - t0, checkMs: t2 - t1 } });
   } catch (e) {
     post({ kind: "failed", where: "internal", problems: [(e as Error).message] });
   }

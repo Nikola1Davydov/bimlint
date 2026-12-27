@@ -253,7 +253,7 @@ function Failure({ failure }: { failure: Failed }) {
   );
 }
 
-function download(name: string, text: string, type: string) {
+function download(name: string, text: string | Uint8Array<ArrayBuffer>, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");
   a.href = url;
@@ -303,6 +303,25 @@ function Result({ result, fileName }: { result: Done; fileName: string }) {
                 onClick={() => "xml" in result.ids && download(`${base}.ids`, result.ids.xml, "application/xml")}
               >
                 Anforderungen als IDS
+              </button>
+            ) : null}
+            <button onClick={() => download("anforderungen.xlsx", result.excel, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}>
+              Anforderungen als Excel
+            </button>
+            {result.revitParameters ? (
+              <button
+                title="Gemeinsam genutzte Parameter für die Eigenschaften, die die Anforderungen verlangen"
+                onClick={() => result.revitParameters && download("revit-shared-parameters.txt", result.revitParameters, "application/octet-stream")}
+              >
+                Revit-Parameter (.txt)
+              </button>
+            ) : null}
+            {result.revitPropertySets ? (
+              <button
+                title="Benutzerdefinierte Eigenschaftensätze für den IFC-Export aus Revit"
+                onClick={() => result.revitPropertySets && download("revit-property-sets.txt", result.revitPropertySets, "text/plain")}
+              >
+                Revit-Eigenschaftensätze (.txt)
               </button>
             ) : null}
           </div>

@@ -50,6 +50,8 @@ export interface Project {
   overrides: { for: Selector; rules: Record<string, SeveritySetting> }[];
   /** Canonical property -> other names it has in IFC exports. */
   aliases: Map<string, string[]>;
+  /** Canonical properties the mapping finds in a Revit parameter. */
+  revitMapped: Set<string>;
   exceptions: ExceptionsDocument["exceptions"];
   baseline: Set<string>;
 }
@@ -195,9 +197,11 @@ export function loadProject(configPath: string, options: LoadOptions = {}): Proj
   config.overrides?.forEach((o, i) => checkSettings(o.rules, `overrides[${i}]`));
 
   const aliases = new Map<string, string[]>();
+  const revitMapped = new Set<string>();
   for (const path of options.requirementsOnly ? [] : list(config.mapping)) {
     const m = read<MappingDocument>(resolve(base, path), "mapping");
     for (const [canonical, names] of Object.entries(m.mapping.properties ?? {})) {
+      if (names.revit) revitMapped.add(canonical);
       if (names.ifc) aliases.set(canonical, [...(aliases.get(canonical) ?? []), ...names.ifc]);
     }
   }
@@ -223,6 +227,7 @@ export function loadProject(configPath: string, options: LoadOptions = {}): Proj
     severities: config.rules ?? {},
     overrides: config.overrides ?? [],
     aliases,
+    revitMapped,
     exceptions,
     baseline,
   };

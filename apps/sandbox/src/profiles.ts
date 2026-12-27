@@ -1,6 +1,6 @@
 // The profiles the page offers without uploading anything: the YAML files of the repository.
 
-import { INIT_CONFIG } from "../../../packages/cli/src/init.ts";
+import { INIT_CONFIG_DE } from "../../../packages/cli/src/init.ts";
 
 export interface Project {
   /** The documents: path -> text, POSIX paths. */
@@ -32,7 +32,7 @@ export const BUILT_IN: BuiltInProfile[] = [
     title: "Einstieg",
     description:
       "Sechs Grundanforderungen, wie sie bimlint init anlegt: Bauteile im Geschoss, tragend und außen bei Wänden, Feuerwiderstand der Türen, eindeutige Raumnummern, keine Proxy-Elemente.",
-    project: { files: { "/einstieg/bimlint.yaml": INIT_CONFIG }, config: "/einstieg/bimlint.yaml" },
+    project: { files: { "/einstieg/bimlint.yaml": INIT_CONFIG_DE }, config: "/einstieg/bimlint.yaml" },
   },
   {
     id: "bundesbau",

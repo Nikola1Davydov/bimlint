@@ -1,43 +1,89 @@
 # Bimlint – Schnellstart
 
-Bimlint prüft BIM-Modelle gegen die Informationsanforderungen des Auftraggebers (AIA). Die
-Anforderungen stehen in lesbaren YAML-Dateien; geprüft wird offline, das Modell verlässt den Rechner nicht.
-
-## Ohne Installation
-
-In der [Sandbox](https://nikola1davydov.github.io/bimlint/) eine IFC-Datei ablegen, Anforderungen wählen, prüfen. Die Prüfung läuft im
-Browser; das Modell wird nicht hochgeladen.
-
-## Voraussetzung
-
-[Node.js](https://nodejs.org) 22 oder neuer.
-
-## In zwei Schritten
-
-```bash
-npx bimlint init                 # legt bimlint.yaml mit typischen Anforderungen an
-npx bimlint check modell.ifc --lang de   # prüft ein IFC-Modell (IFC2X3, IFC4, IFC4.3), Meldungen auf Deutsch
-```
-
-Ausgabe (gekürzt):
+Sie schreiben **einmal** auf, was ein Modell enthalten muss. Daraus macht Bimlint die Dateien, die
+alle anderen brauchen, und prüft damit das fertige IFC-Modell.
 
 ```text
-Geprüft gegen die Projektanforderungen (Leistungsphase LPH3, Disziplin ARC)
-178 von 178 geprüften Elementen erfüllen alle Anforderungen (100 %).
-
-  ✓ 100 % Building elements are on a storey  [157 von 157]
-  ✓ 100 % Walls say whether they are load-bearing  [57 von 57]
-  …
+                       ┌─> anforderungen.xlsx            zum Lesen und Abstimmen
+bimlint.yaml ─ export ─┼─> anforderungen.ids             für andere Prüfwerkzeuge
+(Anforderungen)        └─> revit-shared-parameters.txt   Parameter für Revit
+      │                              │
+      │                    in Revit ausfüllen, als IFC exportieren
+      │                              │
+      └────────── check <── modell.ifc ──> bericht.html  was noch fehlt
 ```
 
-`bimlint.yaml` beginnt mit einem Verweis auf das JSON-Schema: VS Code mit der YAML-Erweiterung
-von Red Hat ergänzt und prüft die Datei beim Schreiben.
+Bimlint hat kein eigenes Fenster: Es läuft im Terminal, `npx` lädt es beim ersten Aufruf. Geprüft wird auf
+Ihrem Rechner, das Modell wird nicht hochgeladen. Erst nur ansehen? In der
+[Sandbox](https://nikola1davydov.github.io/bimlint/) eine IFC-Datei ablegen: dieselbe Prüfung im Browser, ohne Installation.
 
-Exit-Code 0: keine Fehler, 1: mindestens ein Fehler, 2: Konfigurations- oder Aufruffehler.
+Voraussetzung: [Node.js](https://nodejs.org) 22 oder neuer.
+
+## 1. Anforderungen anlegen
+
+In einem leeren Ordner ein Terminal öffnen (Windows: Rechtsklick, „In Terminal öffnen“):
+
+```bash
+npx bimlint init --lang de
+```
+
+Es entsteht `bimlint.yaml` mit sechs Beispiel-Anforderungen. Das ist ein Ausgangspunkt: Öffnen Sie die Datei in einem
+Texteditor und passen Sie sie an die AIA des Projekts an. Eine Anforderung liest sich so:
+
+```yaml
+  - id: door-fire-rating
+    title: Türen haben eine Feuerwiderstandsklasse
+    for:
+      class: IfcDoor                                       # für welche Elemente
+    require:
+      Pset_DoorCommon.FireRating: { dataType: IfcLabel }   # was sie haben müssen
+```
+
+(PowerShell verweigert das Ausführen von Skripten? Dann `npx.cmd` statt `npx` schreiben.)
+
+## 2. Excel, IDS und Revit-Parameter erzeugen
+
+```bash
+npx bimlint export --lang de
+```
+
+Im Ordner `bimlint-export` liegen dann:
+
+| Datei | Wofür |
+| --- | --- |
+| `anforderungen.xlsx` | alle Anforderungen als Tabelle, dazu ein Blatt mit den Revit-Parametern und ihren IFC-Klassen |
+| `anforderungen.ids` | dieselben Anforderungen als IDS 1.0, für Prüfwerkzeuge, die IDS lesen |
+| `revit-shared-parameters.txt` | gemeinsam genutzte Parameter (Shared Parameters) für Revit |
+| `revit-property-sets.txt` | nur bei eigenen Eigenschaftensätzen (nicht `Pset_…`): Definition für den IFC-Export aus Revit |
+
+Geändert wird immer `bimlint.yaml`, danach `export` erneut ausführen. Änderungen in der Excel-Datei fließen nicht zurück.
+
+## 3. In Revit verwenden
+
+1. **Verwalten → Gemeinsam genutzte Parameter → Durchsuchen:** `revit-shared-parameters.txt` wählen.
+2. **Verwalten → Projektparameter → Neu → Gemeinsam genutzter Parameter:** Parameter wählen, Typ oder Exemplar festlegen und
+   die Kategorien ankreuzen (welche, steht im Blatt „Revit-Parameter“).
+3. Werte ausfüllen.
+4. Als IFC exportieren, mit den allgemeinen IFC-Eigenschaftensätzen. Gibt es `revit-property-sets.txt`, diese Datei in den Einstellungen des
+   IFC-Exports unter den Eigenschaftensätzen als benutzerdefinierte Eigenschaftensätze angeben.
+
+Die Parameter heißen wie in IFC (`Pset_DoorCommon.FireRating`): Unter diesem Namen sucht sie der IFC-Export von Revit.
+Hat Ihr Büro schon eigene Parameter, siehe [Mapping](#weitere-befehle).
+
+## 4. Modell prüfen
+
+Die IFC-Datei in denselben Ordner legen:
+
+```bash
+npx bimlint check modell.ifc --lang de --html bericht.html
+```
+
+`bericht.html` im Browser öffnen: Der Bericht zeigt je Anforderung, wie viele Elemente sie erfüllen und was bei welchem Element fehlt.
+In Revit korrigieren, neu exportieren, wieder prüfen.
 
 ## Die Konfiguration anpassen
 
-`bimlint.yaml` enthält:
+VS Code mit der YAML-Erweiterung von Red Hat ergänzt und prüft `bimlint.yaml` beim Schreiben. Die Datei enthält:
 
 - `context`: Leistungsphase (`LPH1` bis `LPH9`) und Fachdisziplin (`ARC`, `TRW`, `HLS`, …). Anforderungen
   mit `when` gelten nur in bestimmten Phasen oder Disziplinen.
@@ -70,9 +116,12 @@ Die vollständige Beschreibung steht in der [Spezifikation](../../spec/v0.1/READ
 | `bimlint check modell.ifc --sarif bericht.sarif` | Bericht im SARIF-Format für GitHub Code Scanning und Editoren |
 | `bimlint check modell.ifc -f json -o bericht.json` | Bericht als JSON |
 | `bimlint mapping --from-revit-export psets.txt --shared-parameters shared.txt` | Mapping aus den benutzerdefinierten Eigenschaftssätzen des Revit-IFC-Exports |
-| `bimlint ids -o anforderungen.ids` | Anforderungen als IDS 1.0 für andere Prüfwerkzeuge |
+| `bimlint export --lang de` | Excel, IDS und Revit-Parameter (oben, Schritt 2) |
+| `bimlint ids -o anforderungen.ids` | nur die IDS |
 | `bimlint snapshot modell.ifc` | zeigt, was Bimlint im Modell sieht |
 | `bimlint check modell.ifc --write-baseline bimlint.baseline.json` | bestehende Probleme als Ausgangsstand festhalten |
+
+Exit-Code 0: keine Fehler, 1: mindestens ein Fehler, 2: Konfigurations- oder Aufruffehler.
 
 ## Was ein Bericht aussagt
 

@@ -3,11 +3,14 @@
 The command line of [Bimlint](https://github.com/Nikola1Davydov/bimlint#readme).
 
 ```bash
-npx bimlint init && npx bimlint check model.ifc     # Node.js 22 or later
+npx bimlint init                                 # writes bimlint.yaml: example requirements to adapt
+npx bimlint export                               # Excel, IDS and Revit parameters from them
+npx bimlint check model.ifc --html report.html   # checks an IFC model; open report.html in the browser
 ```
 
 ```text
-bimlint init [-c bimlint.yaml]
+bimlint init [-c bimlint.yaml] [--lang en|de]
+bimlint export [-c bimlint.yaml] [-o bimlint-export] [--lang en|de] [--schema IFC4] [--shared-parameters <file>] [--force]
 bimlint check <model.ifc | model.snapshot.json> [-c bimlint.yaml] [--phase LPH3] [--discipline ARC]
               [--lang en|de] [-f console|json|sarif] [-o report.json] [--sarif report.sarif] [--html report.html]
               [--write-baseline bimlint.baseline.json]
@@ -22,6 +25,13 @@ bimlint mapping --from-revit-export <psets.txt> [--shared-parameters <file>] [-c
 clients ask for (elements on a storey, walls load-bearing and external, door fire rating, unique space
 numbers, no proxies). It never overwrites a file. Its first line points editors to the JSON Schema,
 so VS Code with the YAML extension completes and checks the file.
+
+`export` writes the requirements for everyone who does not read YAML: an Excel table, IDS 1.0 and, for the
+properties they ask for, a Revit shared parameter file. The parameters are named `Set.Property`, the name
+the Revit IFC export looks for in IFC's own sets; other sets also get `revit-property-sets.txt` for the
+export settings. A parameter keeps its GUID between runs, projects and offices; `--shared-parameters`
+takes the GUIDs of a file you already use (Autodesk's IFC parameters, your office's). Only requirements that apply in
+the context become parameters. Quantities (`Qto_*`) and properties your mapping already finds do not.
 
 `mapping --from-revit-export` turns the user-defined property set file of the Revit IFC export into a
 mapping (spec 7.5): every property it writes, with the Revit parameter that fills it. With

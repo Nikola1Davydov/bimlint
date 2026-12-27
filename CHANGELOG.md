@@ -5,6 +5,12 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org); 
 
 ## Unreleased
 
+- `bimlint export`: the requirements as an Excel table, IDS 1.0 and a Revit shared parameter file (with
+  the property sets for the IFC export where the requirements use sets of their own). Also as downloads in the
+  sandbox.
+- The quick start explains what `bimlint.yaml` is for and how it leads to Excel, IDS, Revit and the check;
+  `bimlint init` prints the next steps, `init --lang de` writes the requirements in German.
+- `bimlint mapping` understands `BuiltInParameter.<name>` in the export's property set file.
 - [docs/test-models.md](docs/test-models.md): public IFC models to test with, their terms, and how
   large a model Bimlint reads (measured up to 1.1 GB). `tools/stress-ifc` makes a model of any size
   for load tests.

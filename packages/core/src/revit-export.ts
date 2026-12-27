@@ -166,6 +166,9 @@ export function mappingFromRevitExport(
 }
 
 function describe(parameter: string, classes: string[], shared?: Map<string, string[]>): RevitParameter[] {
+  // The exporter's own way to name a built-in parameter: BuiltInParameter.DOOR_FIRE_RATING.
+  const named = /^BuiltInParameter\.([A-Z][A-Z0-9_]*)$/i.exec(parameter);
+  if (named) return [{ builtin: named[1]!.toUpperCase() }];
   const guids = shared?.get(parameter);
   if (guids?.length === 1) return [{ guid: guids[0]!, name: parameter }];
   if (guids && guids.length > 1) {

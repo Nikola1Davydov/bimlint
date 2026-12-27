@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { loadProject, parseSharedParameters, parseUserDefinedPropertySets } from "@bimlint/core";
+import { formatPropertySets, formatSharedParameters, neededParameters } from "../src/revit-files.js";
 import { main } from "../src/main.js";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
@@ -212,4 +214,98 @@ test("the bin path has no leading ./ (npm 12 drops such a bin when publishing)",
     assert.ok(!path.startsWith("./"), `bin ${name}: ${path}`);
     assert.ok(existsSync(join(cliRoot, path)), `bin ${name}: ${path} is not built`);
   }
+});
+
+test("export: Excel, IDS and the shared parameters of the init requirements; the same bytes again", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-export-"));
+  const config = join(dir, "bimlint.yaml");
+  const out = join(dir, "out");
+  const again = join(dir, "again");
+  const { log, error } = console;
+  const errors: string[] = [];
+  console.log = () => {};
+  console.error = (m: string) => void errors.push(m);
+  try {
+    assert.equal(await main(["init", "--lang", "de", "-c", config]), 0);
+    assert.equal(await main(["export", "--lang", "de", "-c", config, "-o", out]), 0);
+    assert.equal(await main(["export", "--lang", "de", "-c", config, "-o", again]), 0);
+    assert.doesNotMatch(errors.join("\n"), /wird als Text angelegt/);
+    // A parameter somebody added to the file is not thrown away.
+    const file = join(out, "revit-shared-parameters.txt");
+    const mine = readFileSync(file, "utf16le") + "PARAM\ta1b2c3d4-0000-4000-8000-000000000002\tMine\tTEXT\t\t1\t1\t\t1\r\n";
+    writeFileSync(file, Buffer.from(mine, "utf16le"));
+    assert.equal(await main(["export", "-c", config, "-o", out]), 2);
+    assert.equal(readFileSync(file, "utf16le"), mine);
+    assert.equal(await main(["export", "-c", config, "-o", out, "--force"]), 0);
+    // The office's file already has the parameter: the same GUID.
+    const office = join(dir, "office.txt");
+    writeFileSync(office, "PARAM\t7ba0bc00-d1db-11e1-8000-00215ad4efdf\tPset_DoorCommon.FireRating\tTEXT\t\t1\t1\n");
+    assert.equal(await main(["export", "-c", config, "-o", join(dir, "o2"), "--shared-parameters", office]), 0);
+    assert.match(readFileSync(join(dir, "o2", "revit-shared-parameters.txt"), "utf16le"), /7ba0bc00-d1db-11e1-8000-00215ad4efdf\tPset_DoorCommon\.FireRating/);
+  } finally {
+    Object.assign(console, { log, error });
+  }
+  assert.deepEqual(readdirSync(again).sort(), ["anforderungen.ids", "anforderungen.xlsx", "revit-shared-parameters.txt"]);
+  const text = readFileSync(join(again, "revit-shared-parameters.txt"), "utf16le");
+  assert.equal(text[0], "\uFEFF");
+  assert.match(text, /\r\nPARAM\t[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\tPset_WallCommon\.LoadBearing\tYESNO\t\t2\t1\t/);
+  assert.equal(readFileSync(join(again, "revit-shared-parameters.txt")).equals(Buffer.from(text, "utf16le")), true);
+  // Written stored, so its text is readable in the bytes.
+  const xlsx = readFileSync(join(again, "anforderungen.xlsx"));
+  assert.equal(xlsx.subarray(0, 4).toString("latin1"), "PK\u0003\u0004");
+  assert.match(xlsx.toString("utf8"), /Türen haben eine Feuerwiderstandsklasse/);
+  rmSync(dir, { recursive: true });
+});
+
+test("export: parameter types from the constraints, sets that are not IFC's own, properties already mapped", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-export-"));
+  writeFileSync(join(dir, "m.yaml"), 'bimlint: "0.1"\nmapping: { properties: { Office.Mapped: { revit: { name: X } } } }\n');
+  writeFileSync(
+    join(dir, "bimlint.yaml"),
+    `bimlint: "0.1"
+mapping: ./m.yaml
+context: { phase: LPH2 }
+requirements:
+  - id: a
+    title: A
+    for: { class: IfcDoor, where: { Pset_DoorCommon.IsExternal: true } }
+    require:
+      Office.Width: { min: 900 mm }
+      Office.U: { max: "1.3 W/(m2K)" }
+      Office.Count: { dataType: IfcInteger }
+      Office.Open: null
+      Office.Kind: [a, b]
+      Office.Code: [10, 20]
+      Office.Weight: { max: 80 }
+      Office.Mapped: null
+      Office.Old: { prohibited: true }
+      "Office.a:b": { dataType: IfcLabel }
+      Qto_DoorBaseQuantities.Area: { min: 1 m2 }
+      "@Name": null
+  - { id: later, title: L, when: { phase: { from: LPH5 } }, for: { class: IfcDoor }, require: { Office.Later: null } }
+`,
+  );
+  const { parameters, mapped } = neededParameters(loadProject(join(dir, "bimlint.yaml")));
+  assert.deepEqual(
+    parameters.map((p) => [p.name, p.type, p.typeGuessed]),
+    [
+      ["Office.Code", "TEXT", true],
+      ["Office.Count", "INTEGER", false],
+      ["Office.Kind", "TEXT", false],
+      ["Office.Open", "TEXT", true],
+      ["Office.U", "NUMBER", false],
+      ["Office.Weight", "NUMBER", false],
+      ["Office.Width", "LENGTH", false],
+      ["Office.a_b", "TEXT", false],
+      ["Pset_DoorCommon.IsExternal", "YESNO", false],
+    ],
+  );
+  assert.deepEqual(mapped, ["Office.Mapped"]);
+  // Readable by our own reader of that file; IFC's own sets are not in it.
+  const { sets, problems } = parseUserDefinedPropertySets(formatPropertySets(parameters)!);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(sets.map((s) => [s.name, s.classes]), [["Office", ["IfcDoor"]]]);
+  assert.deepEqual(sets[0]!.properties.find((p) => p.name === "a:b")?.parameter, "Office.a_b");
+  assert.equal(parseSharedParameters(formatSharedParameters(parameters)).size, 9);
+  rmSync(dir, { recursive: true });
 });

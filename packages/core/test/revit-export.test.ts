@@ -79,6 +79,10 @@ test("a type parameter in an instance set gets no binding", () => {
   assert.equal(r!.binding, undefined);
 });
 
+test("BuiltInParameter.<name>, as the exporter's file names a built-in parameter", () => {
+  assert.deepEqual(parameters(["PropertySet:\tP\tT\tIfcDoor", "\tFR\tLabel\tBuiltInParameter.DOOR_FIRE_RATING"]), [{ builtin: "DOOR_FIRE_RATING", binding: "type" }]);
+});
+
 test("Fire Rating: the doors' parameter, the others' one, or both when the set covers both", () => {
   const of = (classes: string) => parameters([`PropertySet:\tP\tT\t${classes}`, "\tFireRating\tLabel\tFire Rating"]).map((r) => r.builtin);
   assert.deepEqual(of("IfcDoor,IfcDoorType"), ["DOOR_FIRE_RATING"]);

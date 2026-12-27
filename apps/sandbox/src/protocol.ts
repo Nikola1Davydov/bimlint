@@ -22,6 +22,10 @@ export type CheckResponse =
       sarif: string;
       html: string;
       ids: { xml: string; exported: number; notCarried: NotCarried[] } | { error: string };
+      /** The requirements as Excel, and the files for Revit when the requirements need parameters. */
+      excel: Uint8Array<ArrayBuffer>;
+      revitParameters?: Uint8Array<ArrayBuffer>;
+      revitPropertySets?: string;
       timing: { readMs: number; checkMs: number };
     }
   | { kind: "failed"; where: "ifc" | "config" | "internal"; problems: string[] };

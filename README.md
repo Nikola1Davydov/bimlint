@@ -8,13 +8,13 @@ checked offline, in seconds, by a free tool.
 # bimlint.yaml
 bimlint: "0.1"
 extends:
-  - "@de/bim-deutschland-muster-aia@1"   # the client's requirements
-  - ./office-standard                     # your office's own
+  - ./profiles/client        # the client's requirements, a folder with a profile
+  - ./profiles/office        # your office's own
 context:
   phase: LPH3
   discipline: ARC
 rules:
-  bimde/wall-external-u-value: warning    # agreed with the client
+  client/wall-external-u-value: warning    # agreed with the client
 ```
 
 ```yaml
@@ -52,27 +52,46 @@ Problems:
 ```
 
 > **Status: 0.1, early.** The format is tested against real requirements; the engine checks IFC files
-> (IFC2X3, IFC4, IFC4.3) and model snapshots, writes reports as text, JSON and SARIF, and exports IDS 1.0.
+> (IFC2X3, IFC4, IFC4.3) and model snapshots, writes reports as text, HTML, JSON and SARIF, and exports the requirements as Excel, IDS 1.0 and Revit shared parameters.
 > Its verdicts are cross-checked against [ifctester](tools/ids-crosscheck) on public models.
 > Not yet: profiles by registry id (`@de/…`; give a path), IDS import, adapters for authoring tools.
 
 ## Quick start
 
-No installation: drop an IFC file on the [sandbox](https://nikola1davydov.github.io/bimlint/) — the check runs in your browser and the
-model never leaves your machine. On the command line:
+Auf Deutsch, Schritt für Schritt: [Schnellstart](docs/de/schnellstart.md).
 
-Node.js 22 or later.
+You write down **once** what a model must contain. Bimlint turns that into the files everyone else
+needs, and checks the finished IFC model against it.
+
+```text
+                       ┌─> requirements.xlsx             to read and agree on
+bimlint.yaml ─ export ─┼─> requirements.ids              for other checking tools
+(requirements)         └─> revit-shared-parameters.txt   parameters for Revit
+      │                              │
+      │                    fill in in Revit, export as IFC
+      │                              │
+      └────────── check <── model.ifc ───> report.html   what is still missing
+```
+
+There is no window: Bimlint runs in the terminal, and `npx` downloads it on the first call (Node.js 22
+or later). The model stays on your computer. Only want to look? Drop an IFC file on the
+[sandbox](https://nikola1davydov.github.io/bimlint/): the same check in the browser, nothing to install, nothing uploaded.
 
 ```bash
-npx bimlint init                 # writes bimlint.yaml with a few typical requirements
-npx bimlint check model.ifc      # checks a model against it
+npx bimlint init                                 # 1. writes bimlint.yaml: example requirements to adapt
+npx bimlint export                               # 2. Excel, IDS and Revit parameters from them
+npx bimlint check model.ifc --html report.html   # 3. checks a model; open report.html in the browser
 ```
+
+Between 2 and 3, in Revit: *Manage → Shared Parameters → Browse* to `revit-shared-parameters.txt`, then
+*Manage → Project Parameters → New → Shared parameter* and tick the categories (the Excel file lists the
+IFC classes). The parameters are named as in IFC (`Pset_DoorCommon.FireRating`), the name the Revit IFC
+export looks for. Property sets of your own also need `revit-property-sets.txt` in the export settings.
 
 Edit `bimlint.yaml` (VS Code with the YAML extension completes it): add the client's requirements,
 or point `extends` at a profile folder. With an AI assistant, any vendor: `npx bimlint skills install` adds
 skills that translate an AIA into a profile, explain a report and write an office's mapping
 ([which assistant reads what](skills/README.md)).
-Auf Deutsch: [Schnellstart](docs/de/schnellstart.md).
 
 Public IFC models to try it on, valid ones first, from a few KB to 376 MB, and how large a model Bimlint reads (1 GB: about 80 s and 8 GB of memory): [docs/test-models.md](docs/test-models.md).
 
@@ -128,7 +147,7 @@ node ../../packages/cli/dist/src/cli.js check model.ifc
 ```
 
 `bimlint check` takes an IFC file or a snapshot (`*.snapshot.json`); `bimlint snapshot model.ifc`
-shows what the engine sees of a model; `bimlint ids` exports the rules as IDS 1.0; `bimlint mapping --from-revit-export` writes a mapping from the Revit IFC export settings; `-f sarif` or
+shows what the engine sees of a model; `bimlint export` writes the requirements as Excel, IDS 1.0 and Revit parameters; `bimlint ids` only the IDS; `bimlint mapping --from-revit-export` writes a mapping from the Revit IFC export settings; `-f sarif` or
 `--sarif report.sarif` writes the report for GitHub code scanning and editors; `--html report.html` writes it as a page for people (prints to PDF). `--format json` prints the report, `-o report.json` writes it,
 `--phase` and `--discipline` override the context, `--lang de` writes the messages in German, `--write-baseline` records today's problems as a
 baseline. Exit codes: 0 no errors, 1 errors, 2 a configuration error.

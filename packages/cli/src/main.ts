@@ -1,13 +1,14 @@
 // bimlint check <model.ifc | model.snapshot.json> [options]
 // bimlint snapshot <model.ifc> [-o model.snapshot.json]
 // bimlint ids [-c bimlint.yaml] [--schema IFC4] [-o requirements.ids]
-// bimlint init [-c bimlint.yaml]
+// bimlint init [-c bimlint.yaml] [--lang de]
+// bimlint export [-c bimlint.yaml] [-o bimlint-export] [--lang de] [--shared-parameters <file>]
 // bimlint mapping --from-revit-export <psets.txt> [--shared-parameters <file>] [-c bimlint.yaml] [-o office.mapping.yaml]
 // bimlint skills [install [--agent agents|claude] [--project | --dir <folder>] [--force] | show <name> [-o file]]
 // Exit codes (spec 9): 0 no errors, 1 at least one error, 2 a configuration or usage error.
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import {
@@ -32,13 +33,17 @@ import {
 import type { Language } from "@bimlint/core";
 import type { IfcSchema, Snapshot } from "@bimlint/core";
 import { readIfcFile } from "@bimlint/ifc";
-import { INIT_CONFIG } from "./init.js";
+import { INIT_CONFIG, INIT_CONFIG_DE } from "./init.js";
+import { requirementsWorkbook } from "./requirements-xlsx.js";
+import { formatPropertySets, formatSharedParameters, neededParameters, utf16le } from "./revit-files.js";
 import { bundleSkill, installSkills, listSkills, skillsSource, skillsTarget } from "./skills.js";
 
 const usage = `Usage:
   bimlint init                   writes a bimlint.yaml to start with
   bimlint check <model.ifc | model.snapshot.json> [options]
   bimlint snapshot <model.ifc> [-o model.snapshot.json]
+  bimlint export [options]       writes the requirements for others: Excel, IDS 1.0 and the
+                                 shared parameter file for Revit
   bimlint ids [options]          writes the rules that apply in the context as IDS 1.0
   bimlint mapping --from-revit-export <psets.txt>
                                  writes a mapping from the Revit IFC export's user-defined property sets
@@ -59,6 +64,12 @@ Options of check:
 
 Options of ids: -c, --phase, --discipline, -o as above, and
       --schema <IFC2X3|IFC4|IFC4X3_ADD2>  the IFC schema of the IDS (default: IFC4)
+
+Options of export: -c, --phase, --discipline, --schema as above, and
+      --lang <en|de>           the language of the Excel file (default: en)
+  -o, --output <folder>        where the files go (default: bimlint-export)
+      --shared-parameters <file>   your shared parameter file: parameters of the same name keep their GUID
+      --force                  replace a shared parameter file that holds other parameters too
 
 Options of mapping:
       --from-revit-export <file>   the user-defined property set file of the Revit IFC export
@@ -149,11 +160,11 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const [command, model] = positionals;
-  const arity = command === "ids" || command === "init" || command === "mapping" ? 1 : 2;
+  const arity = ["ids", "init", "mapping", "export"].includes(command ?? "") ? 1 : 2;
   const skillsCall =
     command === "skills" &&
     (positionals.length === 1 || (positionals.length === 2 && model === "install") || (positionals.length === 3 && model === "show"));
-  if (values.help || (!skillsCall && (!["check", "snapshot", "ids", "init", "mapping"].includes(command ?? "") || positionals.length !== arity))) {
+  if (values.help || (!skillsCall && (!["check", "snapshot", "ids", "init", "mapping", "export"].includes(command ?? "") || positionals.length !== arity))) {
     (values.help ? console.log : console.error)(usage);
     return values.help ? 0 : 2;
   }
@@ -219,12 +230,13 @@ export async function main(argv: string[]): Promise<number> {
       console.error(`${values.config} exists; nothing written`);
       return 2;
     }
-    writeFileSync(values.config!, INIT_CONFIG);
-    console.log(`wrote ${values.config}; check a model with: bimlint check <model.ifc>`);
+    writeFileSync(values.config!, language === "de" ? INIT_CONFIG_DE : INIT_CONFIG);
+    console.log(nextSteps(values.config, language));
     return 0;
   }
 
   try {
+    if (command === "export") return exportCommand(values, context, language);
     if (command === "mapping") return mappingCommand(values, parsed.values.config !== undefined);
     if (command === "ids") {
       const schema = values.schema as IfcSchema;
@@ -281,6 +293,110 @@ export async function main(argv: string[]): Promise<number> {
     }
     throw e;
   }
+}
+
+/** What init tells a new user: what the file is, and the two things to do with it. */
+function nextSteps(config: string, language: Language): string {
+  const c = config === "bimlint.yaml" ? "" : ` -c ${config}`;
+  return language === "de"
+    ? `${config} angelegt: Beispiel-Anforderungen. Zuerst an die Anforderungen des Projekts anpassen, dann:
+
+  npx bimlint export${c} --lang de
+      schreibt daraus Excel, IDS und die gemeinsam genutzten Parameter für Revit
+
+  npx bimlint check modell.ifc${c} --lang de --html bericht.html
+      prüft ein IFC-Modell (aus Revit, ArchiCAD, … exportiert) und schreibt einen Bericht für den Browser
+
+Alles läuft auf diesem Rechner; das Modell wird nirgends hochgeladen.`
+    : `wrote ${config}: example requirements. Change them to those of your project, then:
+
+  npx bimlint export${c}
+      writes them as Excel, IDS and the shared parameter file for Revit
+
+  npx bimlint check model.ifc${c} --html report.html
+      checks an IFC model (exported from Revit, ArchiCAD, …) and writes a report to open in the browser
+
+Everything runs on this computer; the model is not uploaded anywhere.`;
+}
+
+/** bimlint export: the requirements as the files other people and Revit read. */
+function exportCommand(
+  values: { config: string; output?: string; schema?: string; "shared-parameters"?: string; force?: boolean },
+  context: Record<string, string>,
+  language: Language,
+): number {
+  const schema = values.schema as IfcSchema;
+  if (!["IFC2X3", "IFC4", "IFC4X3_ADD2"].includes(schema)) {
+    console.error(`unknown schema ${schema}\n\n${usage}`);
+    return 2;
+  }
+  const project = loadProject(values.config, { context });
+  const sharedPath = values["shared-parameters"];
+  let shared: Map<string, string[]> | undefined;
+  if (sharedPath) {
+    try {
+      shared = parseSharedParameters(decodeText(readFileSync(sharedPath)).text);
+    } catch (e) {
+      throw new ConfigError(`${sharedPath}: ${(e as Error).message}`);
+    }
+    if (!shared.size) throw new ConfigError(`${sharedPath}: no PARAM line: not a Revit shared parameter file`);
+  }
+  const { parameters, mapped } = neededParameters(project, shared);
+  let ids;
+  try {
+    ids = exportIds(project, { schema });
+  } catch (e) {
+    throw new ConfigError((e as Error).message);
+  }
+
+  const de = language === "de";
+  const folder = values.output ?? "bimlint-export";
+  const parametersFile = join(folder, "revit-shared-parameters.txt");
+  // Revit adds parameters to the file it uses: never throw away one that is not from here.
+  if (existsSync(parametersFile) && !values.force) {
+    const ours = new Set(parameters.map((p) => p.guid));
+    const others = [...parseSharedParameters(decodeText(readFileSync(parametersFile)).text)].filter(([, guids]) => guids.some((g) => !ours.has(g)));
+    if (others.length) {
+      throw new ConfigError(
+        `${parametersFile} holds ${others.length} parameters the requirements do not ask for (${others.slice(0, 3).map(([n]) => n).join(", ")}${others.length > 3 ? ", …" : ""}); nothing written. Choose another folder with -o, or replace it with --force`,
+      );
+    }
+  }
+  const files: [string, string | Uint8Array, string][] = [
+    [join(folder, de ? "anforderungen.xlsx" : "requirements.xlsx"), requirementsWorkbook(project, parameters, language), de ? "die Anforderungen als Tabelle, zum Lesen und Abstimmen" : "the requirements as a table, to read and agree on"],
+    [join(folder, de ? "anforderungen.ids" : "requirements.ids"), ids.xml, de ? "IDS 1.0 für andere Prüfwerkzeuge" : "IDS 1.0 for other checking tools"],
+  ];
+  if (parameters.length) {
+    files.push([parametersFile, utf16le(formatSharedParameters(parameters)), de ? `${parameters.length} gemeinsam genutzte Parameter für Revit` : `${parameters.length} shared parameters for Revit`]);
+  }
+  const sets = formatPropertySets(parameters);
+  if (sets) {
+    files.push([join(folder, "revit-property-sets.txt"), sets, de ? "benutzerdefinierte Eigenschaftensätze für den IFC-Export aus Revit" : "user-defined property sets for the IFC export of Revit"]);
+  }
+  try {
+    mkdirSync(folder, { recursive: true });
+    for (const [path, content] of files) writeFileSync(path, content);
+  } catch (e) {
+    throw new ConfigError(`${folder}: ${(e as Error).message}`);
+  }
+  for (const [path, , what] of files) console.log(`${path}\n    ${what}`);
+
+  for (const p of parameters.filter((p) => p.typeGuessed)) {
+    console.error(
+      de
+        ? `prüfen: ${p.name} wird als Text angelegt, die Anforderungen nennen keinen Datentyp (dataType). In Revit lässt er sich später nicht ändern.`
+        : `check: ${p.name} is written as text, the requirements state no dataType. Revit cannot change it later.`,
+    );
+  }
+  if (mapped.length) {
+    console.error(de ? `ohne neuen Parameter, im Mapping schon zugeordnet: ${mapped.join(", ")}` : `no new parameter, the mapping already names one: ${mapped.join(", ")}`);
+  }
+  const lost = ids.notCarried;
+  if (lost.length) {
+    console.error(de ? "In der IDS nicht ausdrückbar (bimlint prüft es trotzdem):" : "Not in the IDS, which cannot say it (bimlint still checks it):");
+    for (const n of lost) console.error(`    ${n.rule}: ${n.what}${n.ruleDropped ? (de ? " (Regel fehlt in der IDS)" : " (rule not exported)") : ""}`);
+  }
+  return 0;
 }
 
 /** The text of a file Revit writes: UTF-16 (shared parameter files), UTF-8, or the Windows code page. */
