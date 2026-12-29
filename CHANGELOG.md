@@ -16,7 +16,8 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org); 
 - `bimlint mcp`: an MCP server for AI apps that cannot run commands; reads, changes, validates and exports the
   requirements of one project and checks models against them.
 - `bimlint export`: the requirements as an Excel table, IDS 1.0 and a Revit shared parameter file (with
-  the property sets for the IFC export where the requirements use sets of their own).
+  the property sets for the IFC export where the requirements use sets of their own). They hold the requirements
+  of all phases and disciplines; `--phase` and `--discipline` narrow them.
 - The sandbox starts with the requirements instead of a model: which parameters are needed and what for,
   grouped by element, with the files for Revit, Excel and IDS beside them. Requirements can be switched off, parameters
   of your own added, and the result saved as `bimlint.yaml`. Checking a model is an optional last step.

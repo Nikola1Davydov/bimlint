@@ -5,6 +5,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadProject, MemoryFs, validateRequirements, parseSharedParameters, parseUserDefinedPropertySets } from "@bimlint/core";
+import { validateFile } from "../src/validate.js";
+import { inScope } from "../src/scope.js";
 import { formatPropertySets, formatSharedParameters, neededParameters } from "../src/revit-files.js";
 import { Readable } from "node:stream";
 import { readIfcFile } from "@bimlint/ifc";
@@ -150,7 +152,7 @@ test("init writes a configuration that checks a model, and never overwrites one"
   const out = join(dir, "report.json");
   const code = await main(["check", join(example, "model.ifc"), "-c", config, "-f", "json", "-o", out]);
   const report = JSON.parse(readFileSync(out, "utf8"));
-  assert.equal(report.summary.rulesApplied, 6);
+  assert.equal(report.summary.rulesApplied, 5);
   assert.equal(code, report.summary.errors > 0 ? 1 : 0);
 });
 
@@ -252,12 +254,62 @@ test("export: Excel, IDS and the shared parameters of the init requirements; the
   assert.deepEqual(readdirSync(again).sort(), ["anforderungen.ids", "anforderungen.xlsx", "revit-shared-parameters.txt"]);
   const text = readFileSync(join(again, "revit-shared-parameters.txt"), "utf16le");
   assert.equal(text[0], "\uFEFF");
-  assert.match(text, /\r\nPARAM\t[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\tPset_WallCommon\.LoadBearing\tYESNO\t\t2\t1\t/);
+  assert.match(text, /\r\nPARAM\t[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\tPset_WallCommon\.LoadBearing\tYESNO\t\t3\t1\t/);
   assert.equal(readFileSync(join(again, "revit-shared-parameters.txt")).equals(Buffer.from(text, "utf16le")), true);
   // Written stored, so its text is readable in the bytes.
   const xlsx = readFileSync(join(again, "anforderungen.xlsx"));
   assert.equal(xlsx.subarray(0, 4).toString("latin1"), "PK\u0003\u0004");
   assert.match(xlsx.toString("utf8"), /Türen haben eine Feuerwiderstandsklasse/);
+  rmSync(dir, { recursive: true });
+});
+
+test("export: all phases and disciplines, unless the options narrow it", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-export-"));
+  const config = join(dir, "bimlint.yaml");
+  writeFileSync(
+    config,
+    `bimlint: "0.1"
+context: { phase: LPH3, discipline: ARC }
+requirements:
+  - { id: always, title: Always, for: { class: IfcDoor }, require: { P.a: { dataType: IfcLabel } } }
+  - { id: later, title: Later, description: Text., when: { phase: { from: LPH5 } }, for: { class: IfcDoor }, require: { P.b: { dataType: IfcLabel } } }
+  - { id: pump, title: Pumps, when: { phase: [LPH3, LPH5], discipline: HLS }, for: { class: IfcPump }, require: { P.c: { dataType: IfcLabel } } }
+`,
+  );
+  const run = async (name: string, ...options: string[]) => {
+    const { log, error } = console;
+    const lines: string[] = [];
+    console.log = console.error = (m: string) => void lines.push(m);
+    try {
+      const code = await main(["export", "-c", config, "-o", join(dir, name), ...options]);
+      if (code) return { code, lines };
+    } finally {
+      Object.assign(console, { log, error });
+    }
+    const read = (file: string) => readFileSync(join(dir, name, file));
+    return {
+      code: 0,
+      lines,
+      ids: [...read("requirements.ids").toString().matchAll(/identifier="local\/(\w+)"/g)].map((m) => m[1]),
+      descriptions: [...read("requirements.ids").toString().matchAll(/<specification [^>]*description="([^"]*)"/g)].map((m) => m[1]),
+      parameters: [...read("revit-shared-parameters.txt").toString("utf16le").matchAll(/PARAM\t\S+\tP\.(\w)/g)].map((m) => m[1]),
+      excel: ["always", "later", "pump"].filter((id) => read("requirements.xlsx").includes(`local/${id}`)),
+    };
+  };
+  const all = await run("all");
+  assert.deepEqual([all.ids, all.parameters, all.excel], [["always", "later", "pump"], ["a", "b", "c"], ["always", "later", "pump"]]);
+  assert.deepEqual(all.descriptions, ["Text. Applies: from LPH5", "Applies: LPH3, LPH5; HLS"]);
+  assert.match(all.lines.join("\n"), /3 of 3 requirements, all phases and disciplines/);
+  const later = await run("later", "--phase", "LPH6");
+  assert.deepEqual([later.ids, later.parameters, later.excel], [["always", "later"], ["a", "b"], ["always", "later"]]);
+  const hls = await run("hls", "--phase", "LPH3", "--discipline", "HLS");
+  assert.deepEqual([hls.ids, hls.parameters, hls.excel], [["always", "pump"], ["a", "c"], ["always", "pump"]]);
+  assert.match(hls.lines.join("\n"), /2 of 3 requirements, only LPH3, HLS/);
+  assert.equal(validateFile(config).revitParameters, 3);
+  assert.equal(validateFile(config, { phase: "LPH3", discipline: "ARC" }).revitParameters, 1);
+  // Rules that are switched off stay so.
+  writeFileSync(config, 'bimlint: "0.1"\nrules: { local/a: off }\nrequirements:\n  - { id: a, title: A, for: { class: IfcDoor }, require: { P.a: null } }\n');
+  assert.equal(neededParameters(inScope(loadProject(config), {})).parameters.length, 0);
   rmSync(dir, { recursive: true });
 });
 
@@ -334,7 +386,7 @@ test("validate: exit code and problems, for people and as JSON", async () => {
   assert.equal((await run(["init", "-c", config])).code, 0);
   const good = await run(["validate", "-c", config]);
   assert.equal(good.code, 0);
-  assert.match(good.out, /is valid: 6 requirements, 3 Revit parameters/);
+  assert.match(good.out, /is valid: 7 requirements, 4 Revit parameters/);
   writeFileSync(config, readFileSync(config, "utf8").replace("title: Doors", "titel: Doors"));
   const bad = await run(["validate", "-c", config, "-f", "json"]);
   assert.equal(bad.code, 2);

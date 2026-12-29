@@ -3,6 +3,7 @@
 import { ConfigError, loadProject, validateRequirements } from "@bimlint/core";
 import type { ProjectFs } from "@bimlint/core";
 import { neededParameters } from "./revit-files.js";
+import { inScope } from "./scope.js";
 
 export interface ValidationProblem {
   severity: "error" | "warning";
@@ -17,7 +18,7 @@ export interface ValidationProblem {
 export interface Validation {
   valid: boolean;
   requirements: number;
-  /** Shared parameters Revit needs for the requirements that apply in the context. */
+  /** Shared parameters Revit needs, for all phases and disciplines unless the context given here narrows them. */
   revitParameters: number;
   problems: ValidationProblem[];
 }
@@ -39,7 +40,7 @@ export function validateFile(config: string, context: Record<string, string> = {
   );
   if (problems.some((p) => p.severity === "error")) return { valid: false, requirements: project.rules.length, revitParameters: 0, problems };
   try {
-    const { parameters } = neededParameters(project);
+    const { parameters } = neededParameters(project.rules.length ? inScope(project, context) : project);
     for (const p of parameters.filter((p) => p.typeGuessed)) {
       const message = `${p.property}: no dataType, so its Revit parameter becomes text; Revit cannot change that later`;
       problems.push({ severity: "warning", message, text: message });

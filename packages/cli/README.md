@@ -56,8 +56,8 @@ An agent that can edit files and run commands needs only `AGENTS.md`.
 properties they ask for, a Revit shared parameter file. The parameters are named `Set.Property`, the name
 the Revit IFC export looks for in IFC's own sets; other sets also get `revit-property-sets.txt` for the
 export settings. A parameter keeps its GUID between runs, projects and offices; `--shared-parameters`
-takes the GUIDs of a file you already use (Autodesk's IFC parameters, your office's). Only requirements that apply in
-the context become parameters. Quantities (`Qto_*`) and properties your mapping already finds do not.
+takes the GUIDs of a file you already use (Autodesk's IFC parameters, your office's). The files hold the requirements
+of all phases and disciplines; `--phase` and `--discipline` narrow them. Quantities (`Qto_*`) and properties your mapping already finds do not.
 
 `mapping --from-revit-export` turns the user-defined property set file of the Revit IFC export into a
 mapping (spec 7.5): every property it writes, with the Revit parameter that fills it. With

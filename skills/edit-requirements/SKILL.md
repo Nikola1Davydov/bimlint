@@ -39,7 +39,7 @@ could not confirm.
 
 ```yaml
 bimlint: "0.1"
-context: { phase: LPH3, discipline: ARC }   # which requirements apply now
+context: { phase: LPH3, discipline: ARC }   # default for checks; exports hold all phases
 requirements:
   - id: door-fire-rating                    # lowercase words with hyphens; never change an existing id
     title: Türen haben eine Feuerwiderstandsklasse     # what for, as a person would say it

@@ -13,7 +13,8 @@ bimlint: "0.1"
 # extends:
 #   - ./profiles/client
 
-# The project phase (HOAI LPH1 to LPH9) and the discipline of this model.
+# What a check assumes when it is not told otherwise: the phase (HOAI LPH1 to LPH9) and discipline of the
+# model. The file holds the requirements of all phases and disciplines; exports contain them all.
 context:
   phase: LPH3
   discipline: ARC
@@ -23,7 +24,8 @@ context:
 #   local/space-number: warning
 
 # Your requirements. Each one says which elements it is for (class) and what they must have
-# (require: Set.Property, as IFC names it). Replace or extend them with the client's.
+# (require: Set.Property, as IFC names it). With "when" it applies only in some phases or disciplines.
+# Replace or extend them with the client's.
 requirements:
   - id: element-on-storey
     title: Building elements are on a storey
@@ -49,10 +51,19 @@ requirements:
   - id: door-fire-rating
     title: Doors have a fire rating
     severity: warning
+    when: { phase: { from: LPH5 }, discipline: ARC }
     for:
       class: IfcDoor
     require:
       Pset_DoorCommon.FireRating: { dataType: IfcLabel }
+
+  - id: pump-reference
+    title: Pumps have a type designation
+    when: { phase: { from: LPH5 }, discipline: HLS }
+    for:
+      class: IfcPump
+    require:
+      Pset_PumpTypeCommon.Reference: { dataType: IfcIdentifier }
 
   - id: space-number
     title: Spaces have a unique number
@@ -79,7 +90,8 @@ bimlint: "0.1"
 # extends:
 #   - ./profiles/client
 
-# Leistungsphase (LPH1 bis LPH9) und Disziplin dieses Modells.
+# Womit geprüft wird, wenn nichts anderes angegeben ist: Leistungsphase (LPH1 bis LPH9) und Disziplin des
+# Modells. Die Datei enthält die Anforderungen aller Phasen und Disziplinen, Exporte enthalten sie alle.
 context:
   phase: LPH3
   discipline: ARC
@@ -89,7 +101,8 @@ context:
 #   local/space-number: warning
 
 # Die Anforderungen. Jede sagt, für welche Elemente sie gilt (class) und was diese haben müssen
-# (require: Eigenschaftensatz.Eigenschaft, wie in IFC). Mit denen des Auftraggebers ersetzen.
+# (require: Eigenschaftensatz.Eigenschaft, wie in IFC). Mit "when" gilt sie nur in bestimmten Phasen oder
+# Disziplinen. Mit denen des Auftraggebers ersetzen.
 requirements:
   - id: element-on-storey
     title: Bauteile sind einem Geschoss zugeordnet
@@ -115,10 +128,19 @@ requirements:
   - id: door-fire-rating
     title: Türen haben eine Feuerwiderstandsklasse
     severity: warning
+    when: { phase: { from: LPH5 }, discipline: ARC }
     for:
       class: IfcDoor
     require:
       Pset_DoorCommon.FireRating: { dataType: IfcLabel }
+
+  - id: pump-reference
+    title: Pumpen haben eine Typbezeichnung
+    when: { phase: { from: LPH5 }, discipline: HLS }
+    for:
+      class: IfcPump
+    require:
+      Pset_PumpTypeCommon.Reference: { dataType: IfcIdentifier }
 
   - id: space-number
     title: Räume haben eine eindeutige Nummer

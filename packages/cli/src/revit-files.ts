@@ -27,9 +27,9 @@ export interface NeededParameter {
 }
 
 /** Per rule, whether it applies in the project's context (phase, discipline, rules: off) and its severity. */
-export function ruleStates(project: Project): Map<string, { applied: boolean; severity: string }> {
+export function ruleStates(project: Project): Map<string, { applied: boolean; severity: string; reason?: string }> {
   const { report } = evaluate(project, { bimlint: "0.1", model: { schema: "IFC4" as IfcSchema }, elements: [] });
-  return new Map((report.rules ?? []).map((r) => [r.id, { applied: r.applied, severity: r.severity ?? "error" }]));
+  return new Map((report.rules ?? []).map((r) => [r.id, { applied: r.applied, severity: r.severity ?? "error", ...(r.reason ? { reason: r.reason } : {}) }]));
 }
 
 /** Quantities are calculated by the export, never typed into a parameter. */

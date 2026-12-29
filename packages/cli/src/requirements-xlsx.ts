@@ -4,27 +4,29 @@
 import type { ClassificationConstraint, Conditions, Language, PartOfConstraint, Project, Requirement, ValueConstraint } from "@bimlint/core";
 import { ruleStates } from "./revit-files.js";
 import type { NeededParameter, RevitType } from "./revit-files.js";
+import { disciplineWords, inScope, phaseWords } from "./scope.js";
+import type { Scope } from "./scope.js";
 import { workbook } from "./xlsx.js";
 
 const TEXT = {
   en: {
     sheets: ["Requirements", "Revit parameters"],
-    columns: ["Rule", "Requirement", "IFC class", "Only where", "Property set", "Property", "Expected", "Data type", "Severity", "Phase", "Discipline", "Applies now", "Source"],
+    columns: ["Rule", "Requirement", "IFC class", "Only where", "Property set", "Property", "Expected", "Data type", "Severity", "Phase", "Discipline", "Source"],
     parameters: ["Parameter", "Type in Revit", "For IFC classes", "Needed by", "GUID"],
     severity: { error: "error", warning: "warning", info: "info", off: "off" } as Record<string, string>,
     attribute: "(attribute)", classification: "Classification", material: "Material", partOf: "Part of",
     filled: "filled in", oneOf: "one of: ", pattern: "pattern ", unique: "unique", optional: "if present: ", mustNot: "must not be present",
-    noElements: "no such elements", characters: "characters", yes: "yes", no: "no", from: "from ", to: "to ", page: "p. ", exact: " (without subtypes)",
+    noElements: "no such elements", characters: "characters", yes: "yes", no: "no", page: "p. ", exact: " (without subtypes)",
     guessed: " (not stated, please check)", type: { TEXT: "Text", YESNO: "Yes/No", INTEGER: "Integer", NUMBER: "Number", LENGTH: "Length", AREA: "Area", VOLUME: "Volume", ANGLE: "Angle" },
   },
   de: {
     sheets: ["Anforderungen", "Revit-Parameter"],
-    columns: ["Regel", "Anforderung", "IFC-Klasse", "Nur wenn", "Eigenschaftensatz", "Eigenschaft", "Erwartet", "Datentyp", "Schweregrad", "Leistungsphase", "Disziplin", "Gilt aktuell", "Quelle"],
+    columns: ["Regel", "Anforderung", "IFC-Klasse", "Nur wenn", "Eigenschaftensatz", "Eigenschaft", "Erwartet", "Datentyp", "Schweregrad", "Leistungsphase", "Disziplin", "Quelle"],
     parameters: ["Parameter", "Typ in Revit", "Für IFC-Klassen", "Benötigt für", "GUID"],
     severity: { error: "Fehler", warning: "Warnung", info: "Hinweis", off: "aus" } as Record<string, string>,
     attribute: "(Attribut)", classification: "Klassifikation", material: "Material", partOf: "Teil von",
     filled: "ausgefüllt", oneOf: "eines von: ", pattern: "Muster ", unique: "eindeutig", optional: "falls vorhanden: ", mustNot: "darf nicht vorhanden sein",
-    noElements: "keine solchen Elemente", characters: "Zeichen", yes: "ja", no: "nein", from: "ab ", to: "bis ", page: "S. ", exact: " (ohne Unterklassen)",
+    noElements: "keine solchen Elemente", characters: "Zeichen", yes: "ja", no: "nein", page: "S. ", exact: " (ohne Unterklassen)",
     guessed: " (nicht angegeben, bitte prüfen)", type: { TEXT: "Text", YESNO: "Ja/Nein", INTEGER: "Ganzzahl", NUMBER: "Zahl", LENGTH: "Länge", AREA: "Fläche", VOLUME: "Volumen", ANGLE: "Winkel" },
   },
 };
@@ -69,14 +71,6 @@ function condition(key: string, value: Conditions[string], t: Texts): [string, s
   if (key.startsWith("@")) return [t.attribute, key.slice(1), expected(v, t), dataType];
   const dot = key.indexOf(".");
   return [key.slice(0, dot), key.slice(dot + 1), expected(v, t), dataType];
-}
-
-function phases(r: Requirement, t: Texts): string {
-  const p = r.when?.phase;
-  if (p === undefined) return "";
-  if (typeof p === "string") return p;
-  if (Array.isArray(p)) return p.join(", ");
-  return [p.from && t.from + p.from, p.to && t.to + p.to].filter(Boolean).join(" ");
 }
 
 /** One thing a requirement asks for, in words. */
@@ -127,8 +121,8 @@ export function describeRequirements(project: Project, language: Language): Requ
       where: Object.entries(r.for.where ?? {}).map(view),
       conditions: r.prohibited ? [{ key: "", set: "", name: "", expected: t.noElements, dataType: "" }] : Object.entries(r.require ?? {}).map(view),
       severity: state?.severity ?? "error",
-      phases: phases(r, t),
-      disciplines: [r.when?.discipline ?? []].flat().join(", "),
+      phases: phaseWords(r, language),
+      disciplines: disciplineWords(r),
       applied: state?.applied ?? false,
       source: [s?.document, s?.edition, s?.section, s?.page !== undefined ? t.page + s.page : undefined].filter(Boolean).join(", "),
     };
@@ -138,17 +132,18 @@ export function describeRequirements(project: Project, language: Language): Requ
 /** The name of a parameter type in Revit's words. */
 export const revitTypeName = (type: RevitType, language: Language): string => TEXT[language].type[type];
 
-/** The bytes of the .xlsx file. */
-export function requirementsWorkbook(project: Project, parameters: NeededParameter[], language: Language): Uint8Array<ArrayBuffer> {
+/** The bytes of the .xlsx file, with the requirements of all phases and disciplines or of a scope. */
+export function requirementsWorkbook(project: Project, parameters: NeededParameter[], language: Language, scope: Scope = {}): Uint8Array<ArrayBuffer> {
+  const inside = new Set(inScope(project, scope).rules.map((r) => r.id));
   const t: Texts = TEXT[language];
-  const rows = describeRequirements(project, language).flatMap((r) => {
+  const rows = describeRequirements(project, language).filter((r) => inside.has(r.id)).flatMap((r) => {
     const where = r.where.map((c) => `${c.key.startsWith("@") || !c.set ? c.name : `${c.set}.${c.name}`}: ${c.expected}`).join("\n");
     return r.conditions.map((c) => [
       r.id, r.title, r.appliesTo, where, c.set, c.name, c.expected, c.dataType, t.severity[r.severity]!,
-      r.phases, r.disciplines, r.applied ? t.yes : t.no, r.source,
+      r.phases, r.disciplines, r.source,
     ]);
   });
-  const widths = [26, 44, 26, 32, 24, 24, 32, 18, 13, 15, 12, 12, 34];
+  const widths = [26, 44, 26, 32, 24, 24, 32, 18, 13, 15, 12, 34];
   return workbook([
     { name: t.sheets[0]!, columns: t.columns.map((title, i) => ({ title, width: widths[i]! })), rows },
     {

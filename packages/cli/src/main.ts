@@ -38,6 +38,7 @@ import type { IfcSchema, Snapshot } from "@bimlint/core";
 import { readIfcFile } from "@bimlint/ifc";
 import { INIT_CONFIG, INIT_CONFIG_DE } from "./init.js";
 import { requirementsWorkbook } from "./requirements-xlsx.js";
+import { inScope } from "./scope.js";
 import { formatPropertySets, formatSharedParameters, neededParameters, utf16le } from "./revit-files.js";
 import { instructions, writeInstructions } from "./agents.js";
 import { serveMcp } from "./mcp.js";
@@ -78,7 +79,9 @@ Options of validate: -c, --phase, --discipline as above, and
 Options of ids: -c, --phase, --discipline, -o as above, and
       --schema <IFC2X3|IFC4|IFC4X3_ADD2>  the IFC schema of the IDS (default: IFC4)
 
-Options of export: -c, --phase, --discipline, --schema as above, and
+Options of export: -c, --schema as above, and
+      --phase <code>           only what applies in this phase (default: all phases)
+      --discipline <code>      only what applies to this discipline (default: all)
       --lang <en|de>           the language of the Excel file (default: en)
   -o, --output <folder>        where the files go (default: bimlint-export)
       --shared-parameters <file>   your shared parameter file: parameters of the same name keep their GUID
@@ -364,7 +367,7 @@ function validateCommand(config: string, context: Record<string, string>, format
   if (format === "json") console.log(JSON.stringify(result, null, 2));
   else {
     for (const p of result.problems) console.error(`${p.severity}: ${p.text}`);
-    if (result.valid) console.log(`${config} is valid: ${result.requirements} requirements, ${result.revitParameters} Revit parameters in this context`);
+    if (result.valid) console.log(`${config} is valid: ${result.requirements} requirements, ${result.revitParameters} Revit parameters`);
   }
   return result.valid ? 0 : 2;
 }
@@ -381,7 +384,9 @@ function exportCommand(
     console.error(`unknown schema ${schema}\n\n${usage}`);
     return 2;
   }
-  const project = loadProject(values.config, { context });
+  // Everything, unless the options narrow it: a file that silently leaves out requirements misleads.
+  const all = loadProject(values.config);
+  const project = inScope(all, context, language);
   const sharedPath = values["shared-parameters"];
   let shared: Map<string, string[]> | undefined;
   if (sharedPath) {
@@ -414,7 +419,7 @@ function exportCommand(
     }
   }
   const files: [string, string | Uint8Array, string][] = [
-    [join(folder, de ? "anforderungen.xlsx" : "requirements.xlsx"), requirementsWorkbook(project, parameters, language), de ? "die Anforderungen als Tabelle, zum Lesen und Abstimmen" : "the requirements as a table, to read and agree on"],
+    [join(folder, de ? "anforderungen.xlsx" : "requirements.xlsx"), requirementsWorkbook(all, parameters, language, context), de ? "die Anforderungen als Tabelle, zum Lesen und Abstimmen" : "the requirements as a table, to read and agree on"],
     [join(folder, de ? "anforderungen.ids" : "requirements.ids"), ids.xml, de ? "IDS 1.0 für andere Prüfwerkzeuge" : "IDS 1.0 for other checking tools"],
   ];
   if (parameters.length) {
@@ -431,6 +436,12 @@ function exportCommand(
     throw new ConfigError(`${folder}: ${(e as Error).message}`);
   }
   for (const [path, , what] of files) out.log(`${path}\n    ${what}`);
+  const only = Object.values(context).join(", ");
+  out.log(
+    de
+      ? `${project.rules.length} von ${all.rules.length} Anforderungen${only ? `, nur ${only}` : ", alle Leistungsphasen und Disziplinen"}`
+      : `${project.rules.length} of ${all.rules.length} requirements${only ? `, only ${only}` : ", all phases and disciplines"}`,
+  );
 
   for (const p of parameters.filter((p) => p.typeGuessed)) {
     out.error(

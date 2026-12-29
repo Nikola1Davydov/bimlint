@@ -94,8 +94,11 @@ In Revit korrigieren, neu exportieren, wieder prüfen.
 
 VS Code mit der YAML-Erweiterung von Red Hat ergänzt und prüft `bimlint.yaml` beim Schreiben. Die Datei enthält:
 
-- `context`: Leistungsphase (`LPH1` bis `LPH9`) und Fachdisziplin (`ARC`, `TRW`, `HLS`, …). Anforderungen
-  mit `when` gelten nur in bestimmten Phasen oder Disziplinen.
+- `context`: Leistungsphase (`LPH1` bis `LPH9`) und Fachdisziplin (`ARC`, `TRW`, `HLS`, …), mit denen geprüft
+  wird, wenn nichts anderes angegeben ist; für ein anderes Modell: `check modell.ifc --phase LPH5 --discipline HLS`.
+  Eine Datei enthält die Anforderungen aller Phasen und Disziplinen. Mit `when` gilt eine Anforderung nur in
+  bestimmten, zum Beispiel `when: { phase: { from: LPH5 }, discipline: ARC }`. Exporte enthalten immer alle,
+  außer `--phase` oder `--discipline` schränken sie ein.
 - `requirements`: eigene Anforderungen des Projekts. Eine Anforderung sagt, für welche Elemente sie
   gilt (`for`) und was sie verlangt (`require`):
 
