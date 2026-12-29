@@ -9,6 +9,10 @@ import type { LoadOptions } from "./load.js";
 import type { Snapshot } from "./model.js";
 
 export { ConfigError } from "./errors.js";
+export type { Problem } from "./errors.js";
+export { validateRequirements } from "./validate.js";
+export type { RequirementProblem } from "./validate.js";
+export { putRequirement, removeRequirement, requirementIds } from "./edit.js";
 export { evaluate, fingerprint, TOOL } from "./evaluate.js";
 export type { CheckResult, EvaluateOptions } from "./evaluate.js";
 export { loadProject } from "./load.js";

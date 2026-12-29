@@ -32,7 +32,7 @@ import type { Quantity } from "./units.js";
 
 export const TOOL = { name: "bimlint", version: "0.2.0" };
 
-const HOAI = ["LPH1", "LPH2", "LPH3", "LPH4", "LPH5", "LPH6", "LPH7", "LPH8", "LPH9"];
+export const HOAI = ["LPH1", "LPH2", "LPH3", "LPH4", "LPH5", "LPH6", "LPH7", "LPH8", "LPH9"];
 
 export interface EvaluateOptions {
   /** The date exceptions are compared with (YYYY-MM-DD); today by default. */

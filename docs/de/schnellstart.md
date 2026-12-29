@@ -42,6 +42,12 @@ Texteditor und passen Sie sie an die AIA des Projekts an. Eine Anforderung liest
       Pset_DoorCommon.FireRating: { dataType: IfcLabel }   # was sie haben müssen
 ```
 
+Nach jeder Änderung prüfen, ob die Datei stimmt; Fehler werden mit Zeile gemeldet:
+
+```bash
+npx bimlint validate
+```
+
 (PowerShell verweigert das Ausführen von Skripten? Dann `npx.cmd` statt `npx` schreiben.)
 
 ## 2. Excel, IDS und Revit-Parameter erzeugen
@@ -111,6 +117,35 @@ VS Code mit der YAML-Erweiterung von Red Hat ergänzt und prüft `bimlint.yaml` 
 
 Die vollständige Beschreibung steht in der [Spezifikation](../../spec/v0.1/README.md) (Englisch).
 
+## Mit einem KI-Agenten arbeiten
+
+Die Anforderungen muss niemand von Hand schreiben. Gemeinsamer Punkt ist immer die Datei `bimlint.yaml`: Der Agent ändert sie und
+prüft sie mit `validate`, Sie sehen die Änderung und entscheiden.
+
+| Womit | So geht es |
+| --- | --- |
+| Agent mit Dateizugriff (Claude Code, Codex, Cursor, Gemini CLI, …) | Im Projektordner starten. `init` hat dort `AGENTS.md` angelegt, daraus kennt der Agent Format und Regeln. In einem älteren Projekt: `npx bimlint agents` |
+| KI-App mit MCP, ohne Dateizugriff | `npx bimlint mcp` als MCP-Server eintragen (unten) |
+| Normaler Chat | `npx bimlint skills show edit-requirements -o anleitung.md`, die Anleitung und `bimlint.yaml` in den Chat geben, die Antwort in die Datei übernehmen und `npx bimlint validate` ausführen |
+
+Aufträge in normaler Sprache genügen:
+
+- „Türen brauchen ab LPH 3 eine lichte Breite von mindestens 90 cm.“
+- „Beim Feuerwiderstand der Türen nur T30, T90 und RS erlauben.“
+- „Welche Anforderungen an Räume haben wir, und was fehlt gegenüber dieser AIA?“
+- „Prüfe modell.ifc und erkläre die Fehler.“
+
+Fehlende Werte soll der Agent erfragen, nicht erfinden. Das steht in `AGENTS.md`; kontrollieren Sie es trotzdem.
+
+MCP-Eintrag in der Konfiguration der App:
+
+```json
+{ "mcpServers": { "bimlint": { "command": "npx", "args": ["-y", "bimlint", "mcp", "-c", "C:/Projekte/Campus/bimlint.yaml", "--lang", "de"] } } }
+```
+
+**Datenschutz:** Bimlint selbst sendet nichts. Was der Agent liest, geht aber an den Anbieter der KI: die Anforderungen und, wenn er ein
+Modell prüft, auch die Namen und Werte im Bericht. Klären Sie vorher, ob das im Projekt erlaubt ist.
+
 ## Weitere Befehle
 
 | Befehl | Zweck |
@@ -119,6 +154,8 @@ Die vollständige Beschreibung steht in der [Spezifikation](../../spec/v0.1/READ
 | `bimlint check modell.ifc --sarif bericht.sarif` | Bericht im SARIF-Format für GitHub Code Scanning und Editoren |
 | `bimlint check modell.ifc -f json -o bericht.json` | Bericht als JSON |
 | `bimlint mapping --from-revit-export psets.txt --shared-parameters shared.txt` | Mapping aus den benutzerdefinierten Eigenschaftssätzen des Revit-IFC-Exports |
+| `bimlint validate -f json` | prüft `bimlint.yaml` selbst, Ergebnis für Werkzeuge |
+| `bimlint agents` | legt `AGENTS.md` und `CLAUDE.md` an oder aktualisiert sie |
 | `bimlint export --lang de` | Excel, IDS und Revit-Parameter (oben, Schritt 2) |
 | `bimlint ids -o anforderungen.ids` | nur die IDS |
 | `bimlint snapshot modell.ifc` | zeigt, was Bimlint im Modell sieht |

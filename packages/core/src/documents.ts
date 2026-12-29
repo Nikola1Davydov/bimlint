@@ -2,13 +2,15 @@
 // and validation against the JSON Schemas.
 
 import { Ajv2020 } from "ajv/dist/2020.js";
-import type { ValidateFunction } from "ajv";
+import type { ErrorObject, ValidateFunction } from "ajv";
 import addFormatsModule from "ajv-formats";
 import { parseAllDocuments, visit, isAlias, Scalar } from "yaml";
 import type { Node } from "yaml";
 import { ConfigError } from "./errors.js";
+import type { Problem } from "./errors.js";
 import { projectFs } from "./fs.js";
 import type { ProjectFs } from "./fs.js";
+import { lineFinder } from "./locate.js";
 import bimlintSchema from "../schemas/v0.1/bimlint.schema.json" with { type: "json" };
 import baselineSchema from "../schemas/v0.1/baseline.schema.json" with { type: "json" };
 import configSchema from "../schemas/v0.1/config.schema.json" with { type: "json" };
@@ -77,13 +79,19 @@ export function parseYaml(text: string, file: string): unknown {
     throw new ConfigError(`${file}: a file holds exactly one YAML document`);
   }
   const doc = docs[0]!;
-  const problems = doc.errors.map((e) => `${file}: ${e.message}`);
+  // The parser's message ends with a picture of the place; the line says enough.
+  const problems: Problem[] = doc.errors.map((e) => ({
+    file,
+    ...(e.linePos ? { line: e.linePos[0].line } : {}),
+    message: e.message.split("\n")[0]!.replace(/ at line \d+, column \d+:?$/, ""),
+  }));
+  const add = (message: string) => problems.push({ file, message });
   const check = (node: Node | { source: string }): void => {
-    if (isAlias(node)) problems.push(`${file}: alias *${node.source} is not allowed`);
+    if (isAlias(node)) add(`alias *${node.source} is not allowed`);
     const n = node as { anchor?: string; tag?: string };
-    if (n.anchor) problems.push(`${file}: anchor &${n.anchor} is not allowed`);
+    if (n.anchor) add(`anchor &${n.anchor} is not allowed`);
     // The parser sets a tag only when the file writes one.
-    if (n.tag) problems.push(`${file}: tag ${n.tag} is not allowed`);
+    if (n.tag) add(`tag ${n.tag} is not allowed`);
   };
   visit(doc, {
     Alias: (_, node) => check(node),
@@ -100,13 +108,32 @@ export function parseYaml(text: string, file: string): unknown {
   return doc.toJS();
 }
 
-/** Validates a document; YAML documents get their field types from the schema. */
-export function validateDocument<T>(data: unknown, type: DocumentType, file: string, fromYaml: boolean): T {
+/** Without the errors that only say that a part, reported by itself, does not fit. */
+function readable(errors: ErrorObject[]): ErrorObject[] {
+  const wrapper = (e: ErrorObject) => ["oneOf", "anyOf", "if"].includes(e.keyword);
+  // A value may have several forms (text, list, object): the forms it is not are no news.
+  const isForm = (e: ErrorObject) => e.keyword === "type";
+  return errors.filter((e) => !isForm(e) || !errors.some((o) => !wrapper(o) && !isForm(o) && o.instancePath.startsWith(e.instancePath))).filter((e) => !wrapper(e) || !errors.some((o) => !wrapper(o) && o.instancePath.startsWith(e.instancePath)));
+}
+
+/** " (door-width)" for a problem inside a requirement. */
+function requirementName(data: unknown, pointer: string): string {
+  const index = /^\/requirements\/(\d+)/.exec(pointer)?.[1];
+  const id = index === undefined ? undefined : (data as { requirements?: { id?: unknown }[] }).requirements?.[Number(index)]?.id;
+  return typeof id === "string" ? ` (${id})` : "";
+}
+
+/** Validates a document; YAML documents get their field types from the schema, and `text` gives problems their line. */
+export function validateDocument<T>(data: unknown, type: DocumentType, file: string, fromYaml: boolean, text?: string): T {
   const validate = validator(type, fromYaml);
   if (!validate(data)) {
-    throw new ConfigError(
-      (validate.errors ?? []).map((e) => `${file}: ${e.instancePath || "/"} ${e.message ?? "is invalid"}`),
-    );
+    const line = text === undefined ? undefined : lineFinder(text);
+    const problems = readable(validate.errors ?? []).map((e): Problem => {
+      const extra = e.params["additionalProperty"] as string | undefined;
+      const at = line?.(e.instancePath, extra);
+      return { file, ...(at ? { line: at } : {}), message: `${e.instancePath || "/"}${requirementName(data, e.instancePath)} ${extra !== undefined ? `unknown key "${extra}"` : (e.message ?? "is invalid")}` };
+    });
+    throw new ConfigError(problems.filter((p, i) => problems.findIndex((q) => q.message === p.message) === i));
   }
   return data as T;
 }
@@ -129,5 +156,5 @@ export function readDocument<T>(path: string, type: DocumentType, fs?: ProjectFs
     }
     return validateDocument<T>(data, type, path, false);
   }
-  return validateDocument<T>(parseYaml(text, path), type, path, true);
+  return validateDocument<T>(parseYaml(text, path), type, path, true, text);
 }

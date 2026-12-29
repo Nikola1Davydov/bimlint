@@ -133,10 +133,8 @@ one only if the user asks.
 
 Validation alone shows the YAML is well-formed, not that it means what the document means. Do both:
 
-1. **Valid.** `npx bimlint ids -c tests/bimlint.yaml -o /dev/null`. It loads and validates
-   everything; fix every error (exit code 2). The "not carried" lines on stderr only say what an IDS
-   export would leave out (`unique`, for one): no action needed. Run it once per phase and discipline
-   the document uses (`--phase`, `--discipline`), so no `when` is wrong in a way only one context shows.
+1. **Valid.** `npx bimlint validate -c tests/bimlint.yaml`. It checks the profile and every requirement, those
+   of other phases and disciplines too; fix every error (exit code 2) and look at every warning.
 2. **Right.** Write `tests/cases.snapshot.json`: a small hand-made model with, for each requirement,
    one element that meets it and one that violates it (ids that say which: `door-fire-rating-ok`,
    `door-fire-rating-bad`). The format is in `references/format.md`. Run

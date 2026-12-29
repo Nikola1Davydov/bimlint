@@ -82,6 +82,7 @@ file if you like. Nothing is uploaded.
 
 ```bash
 npx bimlint init                                 # 1. writes bimlint.yaml: example requirements to adapt
+npx bimlint validate                             #    after every change: is the file right?
 npx bimlint export                               # 2. Excel, IDS and Revit parameters from them
 npx bimlint check model.ifc --html report.html   # 3. checks a model; open report.html in the browser
 ```
@@ -92,8 +93,12 @@ IFC classes). The parameters are named as in IFC (`Pset_DoorCommon.FireRating`),
 export looks for. Property sets of your own also need `revit-property-sets.txt` in the export settings.
 
 Edit `bimlint.yaml` (VS Code with the YAML extension completes it): add the client's requirements,
-or point `extends` at a profile folder. With an AI assistant, any vendor: `npx bimlint skills install` adds
-skills that translate an AIA into a profile, explain a report and write an office's mapping
+or point `extends` at a profile folder.
+
+**With an AI agent**, any vendor: `init` also writes `AGENTS.md`, so an agent opened in the folder knows the format
+and the rules. Say what you need (*"doors need a clear width of at least 90 cm from LPH 3"*); it edits
+`bimlint.yaml` and runs `validate`. AI apps without file access use the MCP server [`bimlint mcp`](packages/cli#readme),
+and any chat takes `npx bimlint skills show edit-requirements`. `npx bimlint skills install` adds skills that translate an AIA into a profile, explain a report and write an office's mapping
 ([which assistant reads what](skills/README.md)).
 
 Public IFC models to try it on, valid ones first, from a few KB to 376 MB, and how large a model Bimlint reads (1 GB: about 80 s and 8 GB of memory): [docs/test-models.md](docs/test-models.md).
@@ -126,7 +131,7 @@ as versioned profiles, and every model can be checked by anyone, at any time, be
 | [Engine](packages/core) | The reference implementation in TypeScript, with the [IFC adapter](packages/ifc) and the [command line](packages/cli) |
 | [IFC example](examples/ifc) | A hand-written IFC4 file checked against the Bundesbau profile |
 | [Bundesbau example](examples/bundesbau) | The public federal BIM working aids as a profile: what translates and what does not yet |
-| [Agent skills](skills) | For AI assistants of any vendor: translate an AIA into a profile, explain a report, write an office mapping |
+| [Agent skills](skills) | For AI assistants of any vendor: change requirements, translate an AIA into a profile, explain a report, write an office mapping |
 | [Decisions](docs/adr) | Why the format is the way it is |
 | [Strategy](docs/strategy.md) | Who it is for and how it is meant to spread |
 

@@ -2,13 +2,16 @@
 // bimlint snapshot <model.ifc> [-o model.snapshot.json]
 // bimlint ids [-c bimlint.yaml] [--schema IFC4] [-o requirements.ids]
 // bimlint init [-c bimlint.yaml] [--lang de]
+// bimlint validate [-c bimlint.yaml] [-f json]
+// bimlint agents [-c bimlint.yaml] [--force]
+// bimlint mcp [-c bimlint.yaml]
 // bimlint export [-c bimlint.yaml] [-o bimlint-export] [--lang de] [--shared-parameters <file>]
 // bimlint mapping --from-revit-export <psets.txt> [--shared-parameters <file>] [-c bimlint.yaml] [-o office.mapping.yaml]
 // bimlint skills [install [--agent agents|claude] [--project | --dir <folder>] [--force] | show <name> [-o file]]
 // Exit codes (spec 9): 0 no errors, 1 at least one error, 2 a configuration or usage error.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import {
@@ -36,10 +39,15 @@ import { readIfcFile } from "@bimlint/ifc";
 import { INIT_CONFIG, INIT_CONFIG_DE } from "./init.js";
 import { requirementsWorkbook } from "./requirements-xlsx.js";
 import { formatPropertySets, formatSharedParameters, neededParameters, utf16le } from "./revit-files.js";
+import { instructions, writeInstructions } from "./agents.js";
+import { serveMcp } from "./mcp.js";
+import type { Output } from "./mcp.js";
+import { validateFile } from "./validate.js";
 import { bundleSkill, installSkills, listSkills, skillsSource, skillsTarget } from "./skills.js";
 
 const usage = `Usage:
-  bimlint init                   writes a bimlint.yaml to start with
+  bimlint init                   writes a bimlint.yaml to start with, and AGENTS.md for AI agents
+  bimlint validate               checks the requirements themselves, without a model
   bimlint check <model.ifc | model.snapshot.json> [options]
   bimlint snapshot <model.ifc> [-o model.snapshot.json]
   bimlint export [options]       writes the requirements for others: Excel, IDS 1.0 and the
@@ -47,6 +55,8 @@ const usage = `Usage:
   bimlint ids [options]          writes the rules that apply in the context as IDS 1.0
   bimlint mapping --from-revit-export <psets.txt>
                                  writes a mapping from the Revit IFC export's user-defined property sets
+  bimlint agents                 writes or refreshes AGENTS.md (and CLAUDE.md, which points to it)
+  bimlint mcp                    MCP server over stdin/stdout, for AI apps that cannot run commands
   bimlint skills                 lists the skills for AI assistants that come with Bimlint
   bimlint skills install         installs them into ~/.agents/skills (Codex, Cursor, Gemini CLI, Copilot, …)
   bimlint skills show <name>     prints one skill as a single Markdown document, for any chat assistant
@@ -61,6 +71,9 @@ Options of check:
       --sarif <file>           write the report as SARIF 2.1.0 to a file as well
       --html <file>            write the report as an HTML page to a file as well
       --write-baseline <file>  write the fingerprints of all problems as a baseline
+
+Options of validate: -c, --phase, --discipline as above, and
+  -f, --format <console|json>  json: { valid, requirements, revitParameters, problems }
 
 Options of ids: -c, --phase, --discipline, -o as above, and
       --schema <IFC2X3|IFC4|IFC4X3_ADD2>  the IFC schema of the IDS (default: IFC4)
@@ -160,11 +173,11 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const [command, model] = positionals;
-  const arity = ["ids", "init", "mapping", "export"].includes(command ?? "") ? 1 : 2;
+  const arity = ["ids", "init", "mapping", "export", "validate", "agents", "mcp"].includes(command ?? "") ? 1 : 2;
   const skillsCall =
     command === "skills" &&
     (positionals.length === 1 || (positionals.length === 2 && model === "install") || (positionals.length === 3 && model === "show"));
-  if (values.help || (!skillsCall && (!["check", "snapshot", "ids", "init", "mapping", "export"].includes(command ?? "") || positionals.length !== arity))) {
+  if (values.help || (!skillsCall && (!["check", "snapshot", "ids", "init", "mapping", "export", "validate", "agents", "mcp"].includes(command ?? "") || positionals.length !== arity))) {
     (values.help ? console.log : console.error)(usage);
     return values.help ? 0 : 2;
   }
@@ -232,10 +245,30 @@ export async function main(argv: string[]): Promise<number> {
     }
     writeFileSync(values.config!, language === "de" ? INIT_CONFIG_DE : INIT_CONFIG);
     console.log(nextSteps(values.config, language));
+    writeInstructions(dirname(values.config), values.force);
+    return 0;
+  }
+  if (command === "validate" && values.format === "sarif") {
+    console.error(`validate writes console or json\n\n${usage}`);
+    return 2;
+  }
+  if (command === "agents") return writeInstructions(dirname(values.config), values.force) ? 0 : 1;
+  if (command === "mcp") {
+    // The protocol owns stdout; whatever a library prints goes to stderr.
+    console.log = console.error;
+    await serveMcp(process.stdin, (line) => void process.stdout.write(line + "\n"), {
+      config: values.config,
+      context,
+      language,
+      guide: instructions(),
+      readModel,
+      exportFiles: (folder, out) => exportCommand({ config: values.config, output: folder, schema: values.schema }, context, language, out),
+    });
     return 0;
   }
 
   try {
+    if (command === "validate") return validateCommand(values.config, context, values.format!);
     if (command === "export") return exportCommand(values, context, language);
     if (command === "mapping") return mappingCommand(values, parsed.values.config !== undefined);
     if (command === "ids") {
@@ -301,6 +334,9 @@ function nextSteps(config: string, language: Language): string {
   return language === "de"
     ? `${config} angelegt: Beispiel-Anforderungen. Zuerst an die Anforderungen des Projekts anpassen, dann:
 
+  npx bimlint validate${c}
+      prüft, ob die Datei selbst stimmt
+
   npx bimlint export${c} --lang de
       schreibt daraus Excel, IDS und die gemeinsam genutzten Parameter für Revit
 
@@ -309,6 +345,9 @@ function nextSteps(config: string, language: Language): string {
 
 Alles läuft auf diesem Rechner; das Modell wird nirgends hochgeladen.`
     : `wrote ${config}: example requirements. Change them to those of your project, then:
+
+  npx bimlint validate${c}
+      checks the file itself
 
   npx bimlint export${c}
       writes them as Excel, IDS and the shared parameter file for Revit
@@ -319,11 +358,23 @@ Alles läuft auf diesem Rechner; das Modell wird nirgends hochgeladen.`
 Everything runs on this computer; the model is not uploaded anywhere.`;
 }
 
+/** Checks the requirements themselves: exit code 0 when they are valid, else 2. */
+function validateCommand(config: string, context: Record<string, string>, format: string): number {
+  const result = validateFile(config, context);
+  if (format === "json") console.log(JSON.stringify(result, null, 2));
+  else {
+    for (const p of result.problems) console.error(`${p.severity}: ${p.text}`);
+    if (result.valid) console.log(`${config} is valid: ${result.requirements} requirements, ${result.revitParameters} Revit parameters in this context`);
+  }
+  return result.valid ? 0 : 2;
+}
+
 /** bimlint export: the requirements as the files other people and Revit read. */
 function exportCommand(
   values: { config: string; output?: string; schema?: string; "shared-parameters"?: string; force?: boolean },
   context: Record<string, string>,
   language: Language,
+  out: Output = console,
 ): number {
   const schema = values.schema as IfcSchema;
   if (!["IFC2X3", "IFC4", "IFC4X3_ADD2"].includes(schema)) {
@@ -379,22 +430,22 @@ function exportCommand(
   } catch (e) {
     throw new ConfigError(`${folder}: ${(e as Error).message}`);
   }
-  for (const [path, , what] of files) console.log(`${path}\n    ${what}`);
+  for (const [path, , what] of files) out.log(`${path}\n    ${what}`);
 
   for (const p of parameters.filter((p) => p.typeGuessed)) {
-    console.error(
+    out.error(
       de
         ? `prüfen: ${p.name} wird als Text angelegt, die Anforderungen nennen keinen Datentyp (dataType). In Revit lässt er sich später nicht ändern.`
         : `check: ${p.name} is written as text, the requirements state no dataType. Revit cannot change it later.`,
     );
   }
   if (mapped.length) {
-    console.error(de ? `ohne neuen Parameter, im Mapping schon zugeordnet: ${mapped.join(", ")}` : `no new parameter, the mapping already names one: ${mapped.join(", ")}`);
+    out.error(de ? `ohne neuen Parameter, im Mapping schon zugeordnet: ${mapped.join(", ")}` : `no new parameter, the mapping already names one: ${mapped.join(", ")}`);
   }
   const lost = ids.notCarried;
   if (lost.length) {
-    console.error(de ? "In der IDS nicht ausdrückbar (bimlint prüft es trotzdem):" : "Not in the IDS, which cannot say it (bimlint still checks it):");
-    for (const n of lost) console.error(`    ${n.rule}: ${n.what}${n.ruleDropped ? (de ? " (Regel fehlt in der IDS)" : " (rule not exported)") : ""}`);
+    out.error(de ? "In der IDS nicht ausdrückbar (bimlint prüft es trotzdem):" : "Not in the IDS, which cannot say it (bimlint still checks it):");
+    for (const n of lost) out.error(`    ${n.rule}: ${n.what}${n.ruleDropped ? (de ? " (Regel fehlt in der IDS)" : " (rule not exported)") : ""}`);
   }
   return 0;
 }

@@ -4,8 +4,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { loadProject, parseSharedParameters, parseUserDefinedPropertySets } from "@bimlint/core";
+import { loadProject, MemoryFs, validateRequirements, parseSharedParameters, parseUserDefinedPropertySets } from "@bimlint/core";
 import { formatPropertySets, formatSharedParameters, neededParameters } from "../src/revit-files.js";
+import { Readable } from "node:stream";
+import { readIfcFile } from "@bimlint/ifc";
+import { instructions } from "../src/agents.js";
+import { serveMcp } from "../src/mcp.js";
 import { main } from "../src/main.js";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
@@ -307,5 +311,110 @@ requirements:
   assert.deepEqual(sets.map((s) => [s.name, s.classes]), [["Office", ["IfcDoor"]]]);
   assert.deepEqual(sets[0]!.properties.find((p) => p.name === "a:b")?.parameter, "Office.a_b");
   assert.equal(parseSharedParameters(formatSharedParameters(parameters)).size, 9);
+  rmSync(dir, { recursive: true });
+});
+
+/** Runs a command and gives its exit code and output. */
+async function run(args: string[]): Promise<{ code: number; out: string; err: string }> {
+  const { log, error } = console;
+  const out: string[] = [];
+  const err: string[] = [];
+  console.log = (m: string) => void out.push(m);
+  console.error = (m: string) => void err.push(m);
+  try {
+    return { code: await main(args), out: out.join("\n"), err: err.join("\n") };
+  } finally {
+    Object.assign(console, { log, error });
+  }
+}
+
+test("validate: exit code and problems, for people and as JSON", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-validate-"));
+  const config = join(dir, "bimlint.yaml");
+  assert.equal((await run(["init", "-c", config])).code, 0);
+  const good = await run(["validate", "-c", config]);
+  assert.equal(good.code, 0);
+  assert.match(good.out, /is valid: 6 requirements, 3 Revit parameters/);
+  writeFileSync(config, readFileSync(config, "utf8").replace("title: Doors", "titel: Doors"));
+  const bad = await run(["validate", "-c", config, "-f", "json"]);
+  assert.equal(bad.code, 2);
+  const result = JSON.parse(bad.out);
+  assert.equal(result.valid, false);
+  assert.ok(result.problems.every((p: { line?: number; file?: string }) => p.line && p.file === config));
+  assert.equal((await run(["validate", "-c", join(dir, "none.yaml")])).code, 2);
+  assert.equal((await run(["validate", "-c", config, "-f", "sarif"])).code, 2);
+  rmSync(dir, { recursive: true });
+});
+
+test("init and agents write AGENTS.md, and leave a file of somebody else alone", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-agents-"));
+  const config = join(dir, "bimlint.yaml");
+  await run(["init", "-c", config]);
+  const agents = join(dir, "AGENTS.md");
+  assert.match(readFileSync(agents, "utf8"), /^<!-- Written by bimlint .*\n# Working with BIM requirements/);
+  assert.match(readFileSync(join(dir, "CLAUDE.md"), "utf8"), /@AGENTS\.md/);
+  assert.equal((await run(["agents", "-c", config])).code, 0);
+  writeFileSync(agents, "mine\n");
+  assert.equal((await run(["agents", "-c", config])).code, 1);
+  assert.equal(readFileSync(agents, "utf8"), "mine\n");
+  rmSync(dir, { recursive: true });
+});
+
+test("the example of the skill edit-requirements is valid", () => {
+  const yaml = /```yaml\n([\s\S]*?)```/.exec(instructions())![1]!;
+  const project = loadProject("/p/bimlint.yaml", { fs: new MemoryFs({ "/p/bimlint.yaml": yaml }) });
+  assert.deepEqual(validateRequirements(project), []);
+  // Every kind of value the table shows.
+  const values = [...instructions().matchAll(/^\| `(\{ dataType.*?\})` \|/gm)].map((m) => m[1]);
+  assert.equal(values.length, 4);
+  for (const v of values) {
+    const text = `bimlint: "0.1"\nrequirements: [{ id: a, title: A, for: { class: IfcDoor }, require: { P.x: ${v} } }]\n`;
+    assert.deepEqual(validateRequirements(loadProject("/p/b.yaml", { fs: new MemoryFs({ "/p/b.yaml": text }) })), [], v);
+  }
+});
+
+test("mcp: reads, changes and checks one project, and refuses a change that is not valid", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bimlint-mcp-"));
+  const config = join(dir, "bimlint.yaml");
+  await run(["init", "-c", config]);
+  const before = readFileSync(config, "utf8");
+  const door = { id: "door-width", title: "Doors are wide enough", for: { class: "IfcDoor" }, require: { "Project.Width": { dataType: "IfcLengthMeasure", min: "800 mm" } } };
+  const call = (name: string, args: object = {}) => ({ method: "tools/call", params: { name, arguments: args } });
+  const requests = [
+    { method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } },
+    { method: "tools/list" },
+    call("put_requirement", { requirement: { ...door, for: { klass: "IfcDoor" } } }),
+    call("put_requirement", { requirement: door }),
+    call("read_requirements"),
+    call("export_requirements"),
+    call("check_model", { path: join(example, "model.ifc"), limit: 1 }),
+    call("check_model", { path: "/etc/passwd" }),
+    call("remove_requirement", { id: "local/door-width" }),
+    call("none"),
+    { method: "resources/list" },
+  ];
+  const input = [...requests.map((r, i) => JSON.stringify({ jsonrpc: "2.0", id: i, ...r })), '{"jsonrpc":"2.0","method":"notifications/initialized"}', "{"].join("\n");
+  const answers: { id: number; result?: any; error?: { code: number } }[] = [];
+  await serveMcp(Readable.from([input]), (l) => void answers.push(JSON.parse(l)), {
+    config, context: {}, language: "en", guide: "guide",
+    readModel: async (path) => readIfcFile(path),
+    exportFiles: (folder, out) => (out.log(folder), 0),
+  });
+  const text = (i: number) => answers[i]!.result.content[0].text as string;
+  assert.equal(answers.length, requests.length + 1);
+  assert.equal(answers[0]!.result.protocolVersion, "2025-06-18");
+  assert.equal(answers[1]!.result.tools.length, 7);
+  assert.equal(answers[2]!.result.isError, true);
+  assert.match(text(2), /Not saved[\s\S]*unknown key "klass"/);
+  assert.equal(text(3), "Saved door-width.");
+  assert.match(text(4), /local\/door-width: Doors are wide enough/);
+  assert.equal(text(5), join(dir, "bimlint-export"));
+  assert.equal(JSON.parse(text(6)).problems.length, 1);
+  assert.equal(answers[7]!.result.isError, true);
+  assert.match(text(8), /^Removed/);
+  assert.equal(answers[9]!.error!.code, -32602);
+  assert.equal(answers[10]!.error!.code, -32601);
+  assert.equal(answers[11]!.error!.code, -32700);
+  assert.equal(readFileSync(config, "utf8"), before);
   rmSync(dir, { recursive: true });
 });

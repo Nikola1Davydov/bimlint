@@ -7,6 +7,7 @@ and run commands can follow them, and one that cannot can be given a skill as a 
 | Skill | What it does |
 | --- | --- |
 | [`aia-to-profile`](aia-to-profile/SKILL.md) | Turns the information requirements of a client or project (AIA, BAP, LOIN tables) into a Bimlint profile, with tests and a translation report that lists what was not translated and the questions for the client |
+| [`edit-requirements`](edit-requirements/SKILL.md) | Reads and changes the requirements of a project (`bimlint.yaml`): the format on one page, how to work and what never to do. `bimlint init` writes the same text as `AGENTS.md`, `bimlint mcp` returns it as its guide |
 | [`explain-report`](explain-report/SKILL.md) | Explains a Bimlint report: a summary for the project, and for the coordinator the causes behind the problems, most effective fix first, with where to change it in Revit, ArchiCAD or the IFC export |
 | [`office-mapping`](office-mapping/SKILL.md) | Writes an office's mapping: where its models keep the properties a profile asks for (Revit and ArchiCAD parameters, IFC export names), each with its evidence, verified by a second check, and the list of what the export must change |
 
@@ -33,6 +34,14 @@ Then give the agent the document (*"Translate this AIA into a Bimlint profile."*
 (*"Explain report.json: what do we fix first?"*).
 
 ## Test
+
+### edit-requirements
+
+In a folder made by `bimlint init --lang de`, ask in one message for: a door width of at least 90 cm from LPH 3
+under the office's name "Lichte Breite"; only T30, T90 and RS as fire ratings of doors; sound insulation of doors
+"with the right values"; and the room number as a warning. A good answer changes exactly the first two and the
+last, keeps every other line and the ids, runs `validate`, and asks for the sound insulation values
+instead of inventing them.
 
 ### aia-to-profile
 

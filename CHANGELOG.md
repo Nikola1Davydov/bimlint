@@ -5,6 +5,15 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org); 
 
 ## Unreleased
 
+- `bimlint validate`: checks the requirements without a model, every problem with its line or rule, also as JSON.
+  Finds what the schema cannot: unknown IFC classes and data types, phases, patterns, units, bounds no value fits.
+- Problems in a document name the line, the requirement and the unknown key. In the API: `ConfigError.details`,
+  `validateRequirements(project)`, and `putRequirement` / `removeRequirement`, which change one requirement in
+  the text of a file and keep everything else, comments included.
+- For AI agents: the skill `edit-requirements`; `bimlint init` writes it as `AGENTS.md` beside `bimlint.yaml` (with a
+  `CLAUDE.md` that points to it), `bimlint agents` does so for an existing project.
+- `bimlint mcp`: an MCP server for AI apps that cannot run commands; reads, changes, validates and exports the
+  requirements of one project and checks models against them.
 - `bimlint export`: the requirements as an Excel table, IDS 1.0 and a Revit shared parameter file (with
   the property sets for the IFC export where the requirements use sets of their own).
 - The sandbox starts with the requirements instead of a model: which parameters are needed and what for,

@@ -138,7 +138,7 @@ fails only on the rule it is for.
 ## Commands
 
 ```bash
-npx bimlint ids -c bimlint.yaml -o /dev/null                       # load and validate; lists what IDS cannot carry
+npx bimlint validate -c bimlint.yaml                               # is every requirement right?
 npx bimlint check tests/cases.snapshot.json -c tests/bimlint.yaml   # console report
 npx bimlint check model.ifc --phase LPH5 --discipline TGA -o report.json
 npx bimlint snapshot model.ifc -o model.snapshot.json              # what the engine sees of a model
