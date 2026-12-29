@@ -1,6 +1,7 @@
 // The requirements checked by themselves, for people, agents and editors.
 
 import { ConfigError, loadProject, validateRequirements } from "@bimlint/core";
+import type { ProjectFs } from "@bimlint/core";
 import { neededParameters } from "./revit-files.js";
 
 export interface ValidationProblem {
@@ -21,7 +22,7 @@ export interface Validation {
   problems: ValidationProblem[];
 }
 
-export function validateFile(config: string, context: Record<string, string> = {}): Validation {
+export function validateFile(config: string, context: Record<string, string> = {}, fs?: ProjectFs): Validation {
   const failed = (e: unknown): Validation => {
     if (!(e instanceof ConfigError)) throw e;
     const problems = e.details.map((p, i): ValidationProblem => ({ severity: "error", ...p, text: e.problems[i]! }));
@@ -29,7 +30,7 @@ export function validateFile(config: string, context: Record<string, string> = {
   };
   let project;
   try {
-    project = loadProject(config, { context });
+    project = loadProject(config, { context, ...(fs ? { fs } : {}) });
   } catch (e) {
     return failed(e);
   }

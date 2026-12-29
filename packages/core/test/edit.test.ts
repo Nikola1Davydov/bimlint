@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ConfigError, loadProject, MemoryFs, putRequirement, removeRequirement, validateRequirements } from "../src/index.js";
+import { ConfigError, loadProject, MemoryFs, putRequirement, removeRequirement, setValue, validateRequirements } from "../src/index.js";
 
 const FILE = `# head
 bimlint: "0.1"
@@ -48,6 +48,25 @@ test("putRequirement: a changed one keeps its place and the comments of what did
   assert.match(out, /# the walls\n  - id: wall\n    title: Walls *# said by the client\n/);
   assert.ok(out.endsWith(FILE.slice(FILE.indexOf("  - id: door"))));
   assert.deepEqual(load(out).rules.map((r) => [r.id, r.requirement.severity]), [["local/wall", "info"], ["local/door", undefined]]);
+});
+
+test("putRequirement: one value changes one line", () => {
+  const door = { id: "door", title: "Doors", for: { class: "IfcDoor" }, require: { "Pset_DoorCommon.FireRating": ["T30", "T60"] as unknown } };
+  const changed = (r: object) => {
+    const [a, b] = [FILE.split("\n"), putRequirement(FILE, r as typeof door).split("\n")];
+    return b.filter((l) => !a.includes(l));
+  };
+  assert.deepEqual(changed(door), []);
+  assert.deepEqual(changed({ ...door, title: "All doors" }), ["    title: All doors"]);
+  assert.deepEqual(changed({ ...door, severity: "info" }), ["    severity: info"]);
+  assert.match(putRequirement(FILE, { ...door, severity: "info" }), /title: Doors\n    severity: info\n    for:/);
+  assert.deepEqual(changed({ ...door, require: { "Pset_DoorCommon.FireRating": ["T90"] } }).map((l) => l.trim()), ["Pset_DoorCommon.FireRating: [ T90 ] # DIN 4102"]);
+  assert.deepEqual(changed({ ...door, require: { "Project.Fire": ["T30", "T60"] } }).map((l) => l.trim()), ["Project.Fire: [ T30, T60 ] # DIN 4102"]);
+});
+
+test("setValue: a value in place, or a new one", () => {
+  assert.equal(setValue("a: 1 # x\ncontext: { phase: LPH3 }   # now\n", ["context", "phase"], "LPH5"), "a: 1 # x\ncontext: { phase: LPH5 }   # now\n");
+  assert.equal(setValue('bimlint: "0.1"\n', ["context", "phase"], "LPH5"), 'bimlint: "0.1"\ncontext: { phase: LPH5 }\n');
 });
 
 test("putRequirement: files without a list, or with an empty one", () => {

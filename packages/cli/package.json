@@ -27,6 +27,14 @@
   "bin": {
     "bimlint": "dist/src/cli.js"
   },
+  "exports": {
+    "./export": {
+      "types": "./dist/src/export.d.ts",
+      "default": "./dist/src/export.js"
+    },
+    "./skills/*": "./skills/*",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist/src",
     "skills",

@@ -9,7 +9,8 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org); 
   Finds what the schema cannot: unknown IFC classes and data types, phases, patterns, units, bounds no value fits.
 - Problems in a document name the line, the requirement and the unknown key. In the API: `ConfigError.details`,
   `validateRequirements(project)`, and `putRequirement` / `removeRequirement`, which change one requirement in
-  the text of a file and keep everything else, comments included.
+  the text of a file and keep everything else, comments and layout included (`setValue` does so for one value).
+- `bimlint/export` for other programs, also in a browser: the Excel, Revit and description functions of the command line.
 - For AI agents: the skill `edit-requirements`; `bimlint init` writes it as `AGENTS.md` beside `bimlint.yaml` (with a
   `CLAUDE.md` that points to it), `bimlint agents` does so for an existing project.
 - `bimlint mcp`: an MCP server for AI apps that cannot run commands; reads, changes, validates and exports the
